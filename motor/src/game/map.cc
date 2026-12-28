@@ -40,6 +40,7 @@
 #include "plib/gnw/intrface.h"
 #include "plib/gnw/memory.h"
 #include "plib/gnw/svga.h"
+#include "plib/gnw/textmap.h"
 
 namespace fallout {
 
@@ -792,6 +793,12 @@ int map_scroll(int dx, int dy)
         step = pitch;
     }
 
+    if (step > 0) {
+        textMapCopy(src, pitch, width, height, dest, pitch, false);
+    } else {
+        textMapCopy(src - pitch * (height - 1), pitch, width, height, dest - pitch * (height - 1), pitch, false);
+    }
+
     for (int y = 0; y < height; y++) {
         memmove(dest, src, width);
         dest += step;
@@ -1244,7 +1251,7 @@ int map_leave_map(MapTransition* transition)
 int map_check_state()
 {
     int town;
-    WorldMapContext ctx;
+    WorldMapContext ctx = {};
 
     if (map_state.map == 0) {
         return 0;
@@ -1318,9 +1325,7 @@ void map_fix_critter_combat_data()
             continue;
         }
 
-        if (object->data.critter.combat.whoHitMeCid == -1) {
-            object->data.critter.combat.whoHitMe = NULL;
-        }
+        // PT-BR: nothing to fix, `whoHitMe` is always valid.
     }
 }
 

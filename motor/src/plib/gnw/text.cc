@@ -10,6 +10,27 @@
 
 namespace fallout {
 
+// PT-BR: .FON fonts only have the first 128 glyphs. Accented characters
+// (Windows-1252) fall back to the closest ASCII letter instead of reading out
+// of bounds.
+static unsigned char normalizeGlyph(char c, int glyphCount)
+{
+    static const char kLatin1[] = "AAAAAAACEEEEIIIIDNOOOOOxOUUUUYPsaaaaaaaceeeeiiiidnooooo/ouuuuypy";
+
+    unsigned char ch = static_cast<unsigned char>(c);
+    if (ch < glyphCount) {
+        return ch;
+    }
+
+    if (ch >= 0xC0) {
+        ch = static_cast<unsigned char>(kLatin1[ch - 0xC0]);
+    } else {
+        ch = '?';
+    }
+
+    return ch < glyphCount ? ch : 0;
+}
+
 // The maximum number of text fonts.
 #define TEXT_FONT_MAX 10
 
@@ -320,9 +341,9 @@ void GNW_text_to_buf(unsigned char* buf, const char* str, int swidth, int fullw,
 
     unsigned char* ptr = buf;
     while (*str != '\0') {
-        char ch = *str++;
+        unsigned char ch = normalizeGlyph(*str++, curr_font->num);
         if (ch < curr_font->num) {
-            FontInfo* glyph = &(curr_font->info[ch & 0xFF]);
+            FontInfo* glyph = &(curr_font->info[ch]);
 
             unsigned char* end;
             if ((color & FONT_MONO) != 0) {
@@ -386,8 +407,9 @@ static int GNW_text_width(const char* str)
     len = 0;
 
     for (i = 0; str[i] != '\0'; i++) {
-        if (str[i] < curr_font->num) {
-            fi = &(curr_font->info[str[i]]);
+        unsigned char ch = normalizeGlyph(str[i], curr_font->num);
+        if (ch < curr_font->num) {
+            fi = &(curr_font->info[ch]);
             len += curr_font->spacing + fi->width;
         }
     }
@@ -398,7 +420,7 @@ static int GNW_text_width(const char* str)
 // 0x4C1C64
 static int GNW_text_char_width(char c)
 {
-    return curr_font->info[c].width;
+    return curr_font->info[normalizeGlyph(c, curr_font->num)].width;
 }
 
 // 0x4C1C78

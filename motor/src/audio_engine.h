@@ -13,6 +13,8 @@ namespace fallout {
 
 bool audioEngineInit();
 void audioEngineExit();
+void audioEngineLogStatus();
+bool audioEngineIsSilent();
 void audioEnginePause();
 void audioEngineResume();
 int audioEngineCreateSoundBuffer(unsigned int size, int bitsPerSample, int channels, int rate);

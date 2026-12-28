@@ -52,6 +52,12 @@ void win_shaded_box(int id, int ulx, int uly, int lrx, int lry, int color1, int 
 void win_fill(int win, int x, int y, int width, int height, int color);
 void win_show(int win);
 void win_hide(int win);
+
+// PT-BR: marks a 640x480 window as a fixed screen, see `Window`.
+void win_set_fixed_screen(int win, int rows);
+void win_set_fixed_picture(int win, const Rect* area);
+bool win_get_fixed_screen(Rect* area, bool* isPicturePtr);
+bool win_any_visible();
 void win_move(int win_index, int x, int y);
 void win_draw(int win);
 void win_draw_rect(int win, const Rect* rect);

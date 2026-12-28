@@ -3,10 +3,13 @@
 #include <stdio.h>
 #include <string.h>
 
+#include <algorithm>
+
 #include "int/memdbg.h"
 #include "plib/color/color.h"
 #include "plib/db/db.h"
 #include "plib/gnw/text.h"
+#include "plib/gnw/textmap.h"
 
 namespace fallout {
 
@@ -245,7 +248,7 @@ int FMtext_char_width(char c)
     if (c == ' ') {
         width = gCurrentFont->wordSpacing;
     } else {
-        width = gCurrentFont->glyphs[c].width;
+        width = gCurrentFont->glyphs[(unsigned char)c].width;
     }
 
     return width;
@@ -304,6 +307,221 @@ int FMtext_curr()
     return gCurrentFontNum;
 }
 
+// PT-BR: letters of the original game are thin and dim, which is hard to read
+// on modern monitors. This mode makes edges stronger, uses lighter colors for
+// labels on metal, and draws a dark outline behind them.
+static bool gClearText = true;
+
+void FMtext_set_clear(bool enabled)
+{
+    gClearText = enabled;
+}
+
+bool FMtext_get_clear()
+{
+    return gClearText;
+}
+
+// Finds lighter color, returns `true` if it needs an outline (labels on rusty
+// metal).
+static bool getClearTextColor(int color, int* clearColorPtr)
+{
+    static const int colors[][3] = {
+        // golden label
+        { 18979, (28 << 10) | (25 << 5) | 7, 1 },
+        // the same label, pressed or disabled
+        { 14723, (19 << 10) | (17 << 5) | 4, 1 },
+        { 21091, (28 << 10) | (25 << 5) | 7, 1 },
+        // inactive line on a green screen
+        { 1313, (3 << 10) | (14 << 5) | 3, 0 },
+    };
+
+    for (const auto& pair : colors) {
+        if (colorTable[pair[0]] == color) {
+            *clearColorPtr = colorTable[pair[1]];
+            return pair[2] != 0;
+        }
+    }
+
+    return false;
+}
+
+static void FMtext_to_buf_clear(unsigned char* buf, const char* string, int length, int pitch, int color)
+{
+    // Shades of a letter, from 0 (transparent) to 7 (solid).
+    // The small font of dialogues needs more contrast instead of weight, light
+    // pixels are the only difference between its "a" and "o".
+    static const unsigned char largeShades[8] = { 0, 1, 3, 4, 5, 6, 7, 7 };
+    static const unsigned char smallShades[8] = { 0, 0, 1, 2, 4, 6, 7, 7 };
+    const unsigned char* shades = gCurrentFont == &(gFontCache[1]) ? smallShades : largeShades;
+
+    int textColor = color & 0xFF;
+    bool hasOutline = getClearTextColor(textColor, &textColor) || (color & FONT_SHADOW) != 0;
+
+    unsigned char* palette = getColorBlendTable(textColor);
+    unsigned char* blackPalette = hasOutline ? getColorBlendTable(colorTable[0]) : NULL;
+
+    int height = gCurrentFont->maxHeight;
+    int monospacedCharacterWidth = (color & FONT_MONO) != 0 ? FMtext_max() : 0;
+
+    // Outline of all letters goes first, so it never covers neighbours.
+    int end = 0;
+    for (int pass = hasOutline ? 0 : 1; pass < 2; pass++) {
+        int position = 0;
+        end = 0;
+        for (const char* pch = string; *pch != '\0'; pch++) {
+            unsigned char ch = static_cast<unsigned char>(*pch);
+            int characterWidth = ch == ' ' ? gCurrentFont->wordSpacing : gCurrentFont->glyphs[ch].width;
+
+            int left = position;
+            if ((color & FONT_MONO) != 0) {
+                end = position + monospacedCharacterWidth;
+                left += (monospacedCharacterWidth - characterWidth - gCurrentFont->letterSpacing) / 2;
+            } else {
+                end = position + characterWidth + gCurrentFont->letterSpacing;
+            }
+
+            if (end > length) {
+                end = position;
+                break;
+            }
+
+            InterfaceFontGlyph* glyph = &(gCurrentFont->glyphs[ch]);
+            unsigned char* data = gCurrentFont->data + glyph->offset;
+            int top = height - glyph->height;
+
+            for (int y = 0; y < glyph->height; y++) {
+                for (int x = 0; x < glyph->width; x++) {
+                    int shade = *data++;
+                    if (shade == 0) {
+                        continue;
+                    }
+                    if (shade < 8) {
+                        shade = shades[shade];
+                        if (shade == 0) {
+                            continue;
+                        }
+                    }
+
+                    if (pass == 1) {
+                        unsigned char* dest = buf + pitch * (top + y) + left + x;
+                        *dest = palette[(shade << 8) + *dest];
+                        continue;
+                    }
+
+                    // Stays inside of the box of the text, callers erase
+                    // exactly this area.
+                    for (int dy = -1; dy <= 1; dy++) {
+                        for (int dx = -1; dx <= 1; dx++) {
+                            int destX = left + x + dx;
+                            int destY = top + y + dy;
+                            if (destX < 0 || destX >= length || destY < 0 || destY >= height) {
+                                continue;
+                            }
+
+                            // Heavier at the bottom right, like a shadow.
+                            int weight = dx + dy > 0 ? 3 : 1;
+                            unsigned char* dest = buf + pitch * destY + destX;
+                            *dest = blackPalette[(std::min(shade, weight) << 8) + *dest];
+                        }
+                    }
+                }
+            }
+
+            position = end;
+        }
+    }
+
+    if ((color & FONT_UNDERLINE) != 0) {
+        memset(buf + pitch * (height - 1), textColor, end);
+    }
+
+    if (blackPalette != NULL) {
+        freeColorBlendTable(colorTable[0]);
+    }
+    freeColorBlendTable(textColor);
+}
+
+// PT-BR: rows of a capital letter, from `top` to `bottom`.
+static void getCapitalRows(int* topPtr, int* bottomPtr)
+{
+    InterfaceFontGlyph* glyph = &(gCurrentFont->glyphs['H']);
+    unsigned char* data = gCurrentFont->data + glyph->offset;
+    int offset = gCurrentFont->maxHeight - glyph->height;
+    *topPtr = gCurrentFont->maxHeight;
+    *bottomPtr = 0;
+    for (int y = 0; y < glyph->height; y++) {
+        for (int x = 0; x < glyph->width; x++) {
+            if (data[glyph->width * y + x] >= 3) {
+                *topPtr = std::min(*topPtr, offset + y);
+                *bottomPtr = std::max(*bottomPtr, offset + y + 1);
+            }
+        }
+    }
+}
+
+// PT-BR: remembers where every word is, so it can be drawn again in high
+// resolution.
+static void describeText(const char* string, int length, int color, TextMapLayout* layout, int* widthPtr)
+{
+    layout->font = gCurrentFontNum + 100;
+    layout->color = color & 0xFF;
+    layout->outline = (color & FONT_SHADOW) != 0;
+    if (gClearText && getClearTextColor(layout->color, &(layout->color))) {
+        layout->outline = true;
+    }
+    getCapitalRows(&(layout->top), &(layout->bottom));
+
+    bool isMono = (color & FONT_MONO) != 0;
+    int position = 0;
+    bool isWord = false;
+    for (const char* pch = string; *pch != '\0'; pch++) {
+        unsigned char ch = static_cast<unsigned char>(*pch);
+        int width = ch == ' ' ? gCurrentFont->wordSpacing : gCurrentFont->glyphs[ch].width;
+        int left = position;
+        int end;
+        if (isMono) {
+            end = position + FMtext_max();
+            left += (FMtext_max() - width - gCurrentFont->letterSpacing) / 2;
+        } else {
+            end = position + width + gCurrentFont->letterSpacing;
+        }
+        if (end > length) {
+            break;
+        }
+
+        if (ch == ' ' || width == 0) {
+            isWord = false;
+        } else {
+            if (!isWord || isMono) {
+                TextMapWord word;
+                word.left = left;
+                word.width = 0;
+                layout->words.push_back(word);
+                isWord = true;
+            }
+            TextMapWord* word = &(layout->words.back());
+            word->text += *pch;
+            word->width = left + width - word->left;
+        }
+        position = end;
+    }
+
+    layout->underline = (color & FONT_UNDERLINE) != 0 ? position : 0;
+
+    // Titles and labels of buttons.
+    if (layout->font >= 102) {
+        layout->align = (color & FONT_ALIGN_LEFT) != 0 ? TEXT_MAP_ALIGN_LEFT : TEXT_MAP_ALIGN_CENTER;
+        if (!layout->words.empty()) {
+            layout->left = layout->words.front().left;
+            layout->length = layout->words.back().left + layout->words.back().width - layout->left;
+        }
+    }
+    *widthPtr = position;
+}
+
+static void drawText(unsigned char* buf, const char* string, int length, int pitch, int color);
+
 // 0x43ADB8
 void FMtext_to_buf(unsigned char* buf, const char* string, int length, int pitch, int color)
 {
@@ -311,11 +529,29 @@ void FMtext_to_buf(unsigned char* buf, const char* string, int length, int pitch
         return;
     }
 
+    TextMapLayout layout;
+    int width;
+    describeText(string, length, color, &layout, &width);
+
+    // Old shadow is outside of the text.
+    int shadow = !gClearText && (color & FONT_SHADOW) != 0 ? 1 : 0;
+    textMapBegin(buf, pitch, width + shadow, gCurrentFont->maxHeight + shadow);
+    drawText(buf, string, length, pitch, color);
+    textMapEnd(layout);
+}
+
+static void drawText(unsigned char* buf, const char* string, int length, int pitch, int color)
+{
+    if (gClearText) {
+        FMtext_to_buf_clear(buf, string, length, pitch, color);
+        return;
+    }
+
     if ((color & FONT_SHADOW) != 0) {
         color &= ~FONT_SHADOW;
         // NOTE: Other font options preserved. This is different from text font
         // shadows.
-        FMtext_to_buf(buf + pitch + 1, string, length, pitch, (color & ~0xFF) | colorTable[0]);
+        drawText(buf + pitch + 1, string, length, pitch, (color & ~0xFF) | colorTable[0]);
     }
 
     unsigned char* palette = getColorBlendTable(color & 0xFF);

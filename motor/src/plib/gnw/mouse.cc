@@ -1,5 +1,7 @@
 #include "plib/gnw/mouse.h"
 
+#include <algorithm>
+
 #include "plib/color/color.h"
 #include "plib/gnw/dxinput.h"
 #include "plib/gnw/gnw.h"
@@ -122,6 +124,12 @@ static char mouse_trans;
 
 static int gMouseWheelX = 0;
 static int gMouseWheelY = 0;
+
+static double gWindowScale = 1.0;
+
+// PT-BR: sensitivity as it was set by player, without window scale.
+static double gBaseSensitivity = 1.0;
+static bool gAbsoluteMouse = false;
 
 // 0x4B4780
 int GNW_mouse_init()
@@ -497,9 +505,32 @@ void mouse_info()
         y = 0;
     }
 
+    // PT-BR: follow the system cursor.
+    int cursorX;
+    int cursorY;
+    if (dxinput_get_absolute_position(&cursorX, &cursorY) && svgaWindowToScreen(&cursorX, &cursorY)) {
+        cursorX = std::min(std::max(cursorX, scr_view.ulx), scr_view.lrx);
+        cursorY = std::min(std::max(cursorY, scr_view.uly), scr_view.lry);
+        x = cursorX - (mouse_x + mouse_hotx);
+        y = cursorY - (mouse_y + mouse_hoty);
+        gAbsoluteMouse = true;
+    } else {
+        gAbsoluteMouse = false;
+    }
+
     // Adjust for mouse senstivity.
-    x = (int)(x * mouse_sensitivity);
-    y = (int)(y * mouse_sensitivity);
+    // PT-BR: keep the fractional part, otherwise slow movements are lost when the
+    // sensitivity is below 1.0 (e.g. when the picture is scaled up).
+    static double remainderX = 0.0;
+    static double remainderY = 0.0;
+    double scaledX = x * mouse_sensitivity + remainderX;
+    double scaledY = y * mouse_sensitivity + remainderY;
+    if (!gAbsoluteMouse) {
+        x = (int)scaledX;
+        y = (int)scaledY;
+        remainderX = scaledX - x;
+        remainderY = scaledY - y;
+    }
 
     if (vcr_state == VCR_STATE_PLAYING) {
         if (((vcr_terminate_flags & VCR_TERMINATE_ON_MOUSE_PRESS) != 0 && buttons != 0)
@@ -690,16 +721,16 @@ void mouse_set_position(int x, int y)
 // 0x4B52C0
 static void mouse_clip()
 {
-    if (mouse_hotx + mouse_x < scr_size.ulx) {
-        mouse_x = scr_size.ulx - mouse_hotx;
-    } else if (mouse_hotx + mouse_x > scr_size.lrx) {
-        mouse_x = scr_size.lrx - mouse_hotx;
+    if (mouse_hotx + mouse_x < scr_view.ulx) {
+        mouse_x = scr_view.ulx - mouse_hotx;
+    } else if (mouse_hotx + mouse_x > scr_view.lrx) {
+        mouse_x = scr_view.lrx - mouse_hotx;
     }
 
-    if (mouse_hoty + mouse_y < scr_size.uly) {
-        mouse_y = scr_size.uly - mouse_hoty;
-    } else if (mouse_hoty + mouse_y > scr_size.lry) {
-        mouse_y = scr_size.lry - mouse_hoty;
+    if (mouse_hoty + mouse_y < scr_view.uly) {
+        mouse_y = scr_view.uly - mouse_hoty;
+    } else if (mouse_hoty + mouse_y > scr_view.lry) {
+        mouse_y = scr_view.lry - mouse_hoty;
     }
 }
 
@@ -798,7 +829,8 @@ bool mouse_is_disabled()
 void mouse_set_sensitivity(double value)
 {
     if (value > 0 && value < 2.0) {
-        mouse_sensitivity = value;
+        gBaseSensitivity = value;
+        mouse_sensitivity = value / gWindowScale;
     }
 }
 
@@ -872,6 +904,34 @@ void convertMouseWheelToArrowKey(int* keyCodePtr)
                 *keyCodePtr = KEY_ARROW_DOWN;
             }
         }
+    }
+}
+
+void mouseSetWindowScale(double scale)
+{
+    gWindowScale = scale;
+    mouse_sensitivity = gBaseSensitivity / gWindowScale;
+}
+
+// PT-BR: visible part of the screen has changed, keep the cursor inside.
+void mouseViewChanged()
+{
+    if (!have_mouse) {
+        return;
+    }
+
+    if (mouse_is_hidden) {
+        mouse_clip();
+        return;
+    }
+
+    int x;
+    int y;
+    mouse_get_position(&x, &y);
+    if (x < scr_view.ulx || x > scr_view.lrx || y < scr_view.uly || y > scr_view.lry) {
+        mouse_hide();
+        mouse_clip();
+        mouse_show();
     }
 }
 

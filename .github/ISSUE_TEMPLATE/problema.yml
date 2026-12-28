@@ -1,0 +1,37 @@
+name: Problema no jogo
+description: O jogo fechou, travou ou alguma tela saiu errada
+labels: ["problema"]
+body:
+  - type: textarea
+    id: relato
+    attributes:
+      label: O que aconteceu
+      description: Conte o que você estava fazendo e o que apareceu na tela.
+    validations:
+      required: true
+  - type: dropdown
+    id: loja
+    attributes:
+      label: De onde é o seu Fallout
+      options: [Steam, GOG, Outra]
+    validations:
+      required: true
+  - type: input
+    id: sistema
+    attributes:
+      label: Windows e placa de vídeo
+      placeholder: "Windows 10, GeForce GTX 1650"
+    validations:
+      required: true
+  - type: input
+    id: tela
+    attributes:
+      label: Resolução do monitor
+      placeholder: "1920x1080, dois monitores"
+  - type: textarea
+    id: arquivos
+    attributes:
+      label: Arquivos
+      description: >
+        Se o jogo fechou sozinho, arraste para cá o falha-ptbr.txt, que fica na pasta do Fallout.
+        Uma captura de tela ajuda quando o problema é de imagem.

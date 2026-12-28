@@ -48,7 +48,6 @@ int GNW95_input_init();
 void GNW95_input_exit();
 void GNW95_process_message();
 void GNW95_clear_time_stamps();
-void GNW95_lost_focus();
 
 void beginTextInput();
 void endTextInput();

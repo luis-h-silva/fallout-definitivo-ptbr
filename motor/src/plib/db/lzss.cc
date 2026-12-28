@@ -7,6 +7,7 @@
 
 #include "plib/db/lzss.h"
 
+#include <stdlib.h>
 #include <string.h>
 
 namespace fallout {
@@ -33,13 +34,19 @@ static unsigned char* decode_buffer_end;
 // 0x6B0C70
 static unsigned char ring_buffer[4116];
 
+// PT-BR: see `lzss_decode_to_buf`.
+static unsigned char* decode_dest_end;
+static bool decode_has_errors;
+
 // 0x4CA260
-int lzss_decode_to_buf(FILE* in, unsigned char* dest, unsigned int length)
+int lzss_decode_to_buf(FILE* in, unsigned char* dest, unsigned int length, unsigned int size)
 {
     unsigned char* curr;
     unsigned char byte;
 
     curr = dest;
+    decode_dest_end = dest + size;
+    decode_has_errors = false;
     memset(ring_buffer, ' ', 4078);
     ring_buffer_index = 4078;
     decode_buffer_end = decode_buffer;
@@ -123,7 +130,7 @@ int lzss_decode_to_buf(FILE* in, unsigned char* dest, unsigned int length)
         lzss_decode_chunk_to_buf(byte & 0x80, &curr, &length);
     } while (0);
 
-    return curr - dest;
+    return decode_has_errors ? -1 : curr - dest;
 }
 
 // 0x4CB570
@@ -236,6 +243,17 @@ static inline void lzss_fill_decode_buffer(FILE* stream)
         }
 
         bytes_read = fread(decode_buffer_end, 1, bytes_to_read, stream);
+#ifdef FALLOUT_SELFTEST
+        // Every n-th read fails.
+        static int badReads = getenv("SELFTEST_BADREAD") != NULL ? atoi(getenv("SELFTEST_BADREAD")) : 0;
+        static int reads = 0;
+        if (badReads != 0 && ++reads % badReads == 0) bytes_read /= 2;
+#endif
+        if (bytes_read != bytes_to_read) {
+            memset(decode_buffer_end + bytes_read, 0, bytes_to_read - bytes_read);
+            bytes_read = bytes_to_read;
+            decode_has_errors = true;
+        }
         decode_buffer_end += bytes_read;
         decode_bytes_left -= bytes_read;
     }
@@ -252,6 +270,11 @@ static inline void lzss_decode_chunk_to_buf(unsigned int type, unsigned char** d
 
     if (type != 0) {
         *length -= 1;
+        if (*dest >= decode_dest_end) {
+            decode_buffer_position++;
+            decode_has_errors = true;
+            return;
+        }
         *(*dest) = *decode_buffer_position++;
         ring_buffer[ring_buffer_index] = *(*dest)++;
         ring_buffer_index += 1;
@@ -265,6 +288,10 @@ static inline void lzss_decode_chunk_to_buf(unsigned int type, unsigned char** d
 
         for (index = 0; index < chunk_length; index++) {
             dict_index = (dict_offset + index) & 0xFFF;
+            if (*dest >= decode_dest_end) {
+                decode_has_errors = true;
+                return;
+            }
             *(*dest) = ring_buffer[dict_index];
             ring_buffer[ring_buffer_index] = *(*dest)++;
             ring_buffer_index += 1;

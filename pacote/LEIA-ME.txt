@@ -1,0 +1,143 @@
+﻿FALLOUT: VERSÃO DEFINITIVA PT-BR 1.0
+====================================
+
+Mod para o Fallout 1 da Steam (também deve servir no da GOG).
+Troca o motor de 1997 por uma versão moderna e corrigida do Fallout
+Community Edition e coloca os textos em português do Brasil.
+Os arquivos do jogo não vêm aqui: você precisa ter o Fallout instalado.
+
+
+INSTALAR
+--------
+Pelo instalador (.exe): abra, confira a pasta do jogo e clique em Avançar.
+Pelo ZIP: extraia tudo e dê dois cliques em INSTALAR.bat.
+Os dois fazem a mesma coisa. Feche o jogo antes e use só um deles.
+
+Depois, abra o Fallout pela Steam e clique em Jogar. O launcher não é alterado.
+Para abrir direto, sem passar por ele, use o fallout-ptbr.exe na pasta do jogo.
+
+Na primeira vez, o Windows pode mostrar "O Windows protegeu o computador",
+porque o programa não tem assinatura digital paga. Clique em Mais informações
+e em Executar assim mesmo. O antivírus também pode analisar o jogo por até um
+minuto na primeira abertura.
+
+
+DESINSTALAR
+-----------
+Se usou o instalador: Configurações do Windows, Aplicativos, Fallout: Versão
+Definitiva PT-BR, Desinstalar.
+Se usou o ZIP: DESINSTALAR.bat.
+A pasta do jogo volta a ser exatamente como era. Jogos salvos ficam.
+
+
+AJUSTES DO MOD
+--------------
+Tudo fica numa tela só, dentro do jogo:
+ - no menu principal, em OPÇÕES;
+ - durante a partida, tecla O (ou ESC) e depois MOD PT-BR.
+Modo de tela (tela cheia sem moldura, janela sem moldura ou janela), monitor,
+tamanho da imagem, imagem em HD, textos realçados, destaque de itens,
+salvamento automático, abertura e as preferências normais do jogo.
+
+Alt+Enter troca entre tela cheia e janela a qualquer momento.
+
+Ajustes raros ficam só no fallout-ptbr.ini, com explicação em cada linha:
+menus com as bordas originais ou esticados, velocidade do ponteiro do Windows
+e o registro para descobrir problemas.
+
+
+O QUE MUDA
+----------
+Tela
+ - Tela cheia sem moldura na resolução do monitor, sem trocar o modo de vídeo.
+ - Imagem em HD: a placa de vídeo redesenha vídeos, menus e cenário em tempo
+   real. Se ela não der conta, o jogo percebe e usa a imagem comum.
+ - Menu principal em alta resolução, ocupando a tela toda.
+ - Textos em HD: menus, diálogos, mensagens, números e rótulos desenhados na
+   resolução do monitor, com letra parecida com a original.
+ - Vídeos na tela inteira, sem corte e sem borda. A imagem alarga aos poucos
+   perto das bordas.
+ - Diálogos, Pip-Boy, ficha, salvar/carregar, preferências e mapa-múndi em
+   tela cheia, com laterais de metal.
+ - Letras mais claras e com contorno, inclusive nos rótulos do painel. Dá para
+   voltar ao original em Realçar textos.
+ - Escolha de monitor. Com Alt+Tab o jogo continua na tela e rodando.
+ - Painel largo com as laterais.
+
+Texto
+ - Diálogos com NPC, menus, itens, Pip-Boy, finais e legendas dos vídeos.
+ - Vozes originais em inglês, com legendas ligadas e em alta resolução.
+ - Os textos que aparecem na TV da abertura também têm legenda.
+ - Rótulos que passavam por cima de números e botões foram ajustados.
+ - Falas que o próprio jogo original perdia voltaram (15 respostas do
+   "Me fale sobre", 10 provocações de combate e uma linha de holodisco).
+
+Conforto
+ - O texto ao lado dos botõezinhos vermelhos também é clicável.
+ - Segure SHIFT esquerdo: destaca itens, baús e corpos com itens.
+ - CTRL + clique: move a pilha inteira ao saquear e negociar.
+ - Roda do mouse no Pip-Boy, na revisão da conversa e nas mensagens.
+ - Move até 9999 itens de uma vez (antes 999).
+ - Salva sozinho no espaço 10 ao entrar num mapa novo. Nunca sobrescreve
+   um jogo que você salvou.
+ - F6 salva rápido, F7 carrega rápido (já existiam no original).
+
+Som
+ - Volta a tocar em placas e fones 5.1, onde a versão comunitária ficava muda.
+ - Volume de fábrica um pouco mais alto. O ajuste fica em PREFERÊNCIAS.
+
+Estabilidade
+ - Crash ao trocar de mapa, ou salvar, depois de uma luta.
+ - Crash quando um personagem morria fora da tela.
+ - Crash em conversas com fala sem arquivo de sincronia labial.
+ - Crash em animações que usavam um objeto já apagado.
+ - Crash ao sair do mapa depois de um script terminar.
+ - Crash ao mexer o mouse enquanto um jogo salvo carregava.
+ - Crash aleatório depois de parar o mouse na última linha do mapa, em cima de
+   um objeto (o menu de ação invadia a memória vizinha).
+ - Combate que parava para sempre quando alguém era derrubado no meio de outro
+   movimento.
+ - Crash ao carregar um jogo salvo com companheiro duplicado no mapa.
+ - Congelamento aleatório no controle de quadros.
+ - Tela preta em computador sem placa de som ativa. Agora o jogo abre e avisa.
+ - Textos com acento lendo memória errada.
+ - Clique muito rápido que se perdia.
+ - Retângulo preto com pedaços do mapa em volta no carregamento rápido.
+ - Nome do lugar cortado na tela de salvar e carregar.
+
+
+PROBLEMAS
+---------
+Se o jogo fechar sozinho, ele grava falha-ptbr.txt na pasta do Fallout.
+Se a Steam atualizar ou "verificar os arquivos", instale o mod de novo.
+Sem som: se o jogo avisar no menu que o Windows não abriu nenhuma saída de som,
+  use Reiniciar no Windows (Desligar e ligar pode não resolver). Se não avisar,
+  confira o dispositivo de saída e o volume em PREFERÊNCIAS.
+  Com LOG=1 no fallout-ptbr.ini, o jogo grava em registro-ptbr.txt qual
+  dispositivo usou.
+Se algum ajuste de tela der errado, apague o fallout-ptbr.ini.
+Imagem estranha ou lenta: desligue Imagem em HD nos ajustes do mod.
+Jogos salvos do original 1.1/1.2 devem abrir, mas guarde uma cópia antes.
+
+
+CRÉDITOS E LICENÇAS
+-------------------
+Motor: Fallout Community Edition, de Alexander Batalov. ESTA É UMA VERSÃO
+  MODIFICADA (Sustainable Use License 1.0).
+Correções do motor: astro1961, dje4321, glebm, IrishAdo, korri123, luisMolina95,
+  MrHuu, Norfolc, PeakKS, ryandeering, sevdestruct, TheGreatSilurus e Zenkibou.
+Tradução e telas em português: MaiconVts (CC BY-NC-SA 4.0), adaptada.
+Biografias dos personagens prontos: Julio-Rats (CC BY-NC-SA 4.0), adaptadas.
+Arte em alta resolução: High Resolution Patch, de Mash, com arte de Continuum e
+  Pixote (Simon Rawlins).
+Listas de correções consultadas: TeamX e Fallout Fixt, de Sduibek.
+Imagem em HD: rede treinada com o Real-ESRGAN, de Xintao Wang e outros.
+Bibliotecas: SDL2, adecode, fpattern e stb_truetype. Letras dos textos em HD:
+  Oxanium, League Gothic, Barlow e Saira.
+
+Links, licenças e o que veio de cada um estão em CREDITOS.txt e na tela
+CRÉDITOS do jogo.
+
+Uso gratuito e não comercial. Os textos e telas deste pacote seguem a
+CC BY-NC-SA 4.0. Fallout pertence à Bethesda Softworks. Projeto de fã, sem
+ligação com a Bethesda ou a Interplay.

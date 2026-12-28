@@ -614,7 +614,7 @@ void gdialog_enter(Object* target, int a2)
                 if (a2) {
                     display_print(messageListItem.text);
                 } else {
-                    debug_printf(messageListItem.text);
+                    debug_printf("%s", messageListItem.text);
                 }
             } else {
                 debug_printf("\nError: gdialog: Can't find message!");
@@ -629,7 +629,7 @@ void gdialog_enter(Object* target, int a2)
                 if (a2) {
                     display_print(messageListItem.text);
                 } else {
-                    debug_printf(messageListItem.text);
+                    debug_printf("%s", messageListItem.text);
                 }
             } else {
                 debug_printf("\nError: gdialog: Can't find message!");
@@ -1218,6 +1218,11 @@ static int gdAddReviewOptionChosen(int messageListId, int messageId)
         return -1;
     }
 
+    if (curReviewSlot <= 0) {
+        // PT-BR: there is no reply to attach this option to.
+        return -1;
+    }
+
     GameDialogReviewEntry* entry = &(reviewList[curReviewSlot - 1]);
     entry->optionMessageListId = messageListId;
     entry->optionMessageId = messageId;
@@ -1231,6 +1236,11 @@ static int gdAddReviewOptionChosenStr(const char* string)
 {
     if (curReviewSlot >= DIALOG_REVIEW_ENTRIES_CAPACITY) {
         debug_printf("\nError: Ran out of review slots!");
+        return -1;
+    }
+
+    if (curReviewSlot <= 0) {
+        // PT-BR: there is no reply to attach this option to.
         return -1;
     }
 
@@ -2057,7 +2067,7 @@ static void head_bk()
         lips_bkg_proc();
 
         if (lips_draw_head) {
-            talk_to_display_frame(lipsFp, head_phoneme_lookup[head_phoneme_current]);
+            talk_to_display_frame(lipsFp, head_phoneme_lookup[head_phoneme_current < PHONEME_COUNT ? head_phoneme_current : 0]);
             lips_draw_head = false;
         }
 
@@ -2256,6 +2266,8 @@ static int gdialog_review()
         sharedFpsLimiter.mark();
 
         int keyCode = get_input();
+
+        convertMouseWheelToArrowKey(&keyCode);
 
         if (keyCode == KEY_ESCAPE) {
             break;
@@ -3153,6 +3165,8 @@ static int talk_to_create_background_window()
         WINDOW_DONT_MOVE_TOP);
 
     if (dialogueBackWindow != -1) {
+        // PT-BR: all other windows of the dialogue are inside of this one.
+        win_set_fixed_screen(dialogueBackWindow, GAME_DIALOG_WINDOW_HEIGHT);
         return 0;
     }
 
@@ -3686,7 +3700,7 @@ static int about_init()
                                             mesg.text,
                                             background_width - 56,
                                             background_width,
-                                            colorTable[18979]);
+                                            colorTable[18979] | FONT_ALIGN_LEFT);
 
                                         mesg.num = 103;
                                         if (message_search(&msg_file, &mesg) == 1) {
@@ -3694,7 +3708,7 @@ static int about_init()
                                                 mesg.text,
                                                 background_width - 181,
                                                 background_width,
-                                                colorTable[18979]);
+                                                colorTable[18979] | FONT_ALIGN_LEFT);
                                             message_exit(&msg_file);
 
                                             fid = art_id(OBJ_TYPE_INTERFACE, 8, 0, 0, 0);

@@ -249,7 +249,10 @@ int stat_get_base_direct(Object* critter, int stat)
     Proto* proto;
 
     if (stat >= 0 && stat < SAVEABLE_STAT_COUNT) {
-        proto_ptr(critter->pid, &proto);
+        // PT-BR: walls and scenery can be a target too, but they have no stats.
+        if (critter == NULL || PID_TYPE(critter->pid) != OBJ_TYPE_CRITTER || proto_ptr(critter->pid, &proto) == -1) {
+            return 0;
+        }
         return proto->critter.data.baseStats[stat];
     } else {
         switch (stat) {
@@ -270,7 +273,10 @@ int stat_get_bonus(Object* critter, int stat)
 {
     if (stat >= 0 && stat < SAVEABLE_STAT_COUNT) {
         Proto* proto;
-        proto_ptr(critter->pid, &proto);
+        // PT-BR: walls and scenery can be a target too, but they have no stats.
+        if (critter == NULL || PID_TYPE(critter->pid) != OBJ_TYPE_CRITTER || proto_ptr(critter->pid, &proto) == -1) {
+            return 0;
+        }
         return proto->critter.data.bonusStats[stat];
     }
 
@@ -304,7 +310,10 @@ int stat_set_base(Object* critter, int stat, int value)
             return -3;
         }
 
-        proto_ptr(critter->pid, &proto);
+        // PT-BR: walls and scenery can be a target too, but they have no stats.
+        if (critter == NULL || PID_TYPE(critter->pid) != OBJ_TYPE_CRITTER || proto_ptr(critter->pid, &proto) == -1) {
+            return 0;
+        }
         proto->critter.data.baseStats[stat] = value;
 
         if (stat >= STAT_STRENGTH && stat <= STAT_LUCK) {
@@ -360,7 +369,10 @@ int stat_set_bonus(Object* critter, int stat, int value)
 
     if (stat >= 0 && stat < SAVEABLE_STAT_COUNT) {
         Proto* proto;
-        proto_ptr(critter->pid, &proto);
+        // PT-BR: walls and scenery can be a target too, but they have no stats.
+        if (critter == NULL || PID_TYPE(critter->pid) != OBJ_TYPE_CRITTER || proto_ptr(critter->pid, &proto) == -1) {
+            return 0;
+        }
         proto->critter.data.bonusStats[stat] = value;
 
         if (stat >= STAT_STRENGTH && stat <= STAT_LUCK) {

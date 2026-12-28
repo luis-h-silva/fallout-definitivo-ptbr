@@ -5,7 +5,9 @@
 
 namespace fallout {
 
-int lzss_decode_to_buf(FILE* in, unsigned char* dest, unsigned int length);
+// PT-BR: never writes more than `size` bytes to `dest`. Returns -1 when the file
+// cannot be read or its data does not fit.
+int lzss_decode_to_buf(FILE* in, unsigned char* dest, unsigned int length, unsigned int size);
 void lzss_decode_to_file(FILE* in, FILE* out, unsigned int length);
 
 } // namespace fallout

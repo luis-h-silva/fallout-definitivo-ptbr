@@ -803,6 +803,66 @@ int SaveGame(int mode)
     return rc;
 }
 
+// PT-BR: automatic saves live in the last slot.
+#define AUTOSAVE_SLOT 9
+#define AUTOSAVE_DESCRIPTION "AUTOSAVE"
+
+// Saves the game into the last slot the same way quick save does. Slot which
+// contains player's own save is never overwritten.
+int AutoSaveGame()
+{
+    ls_error_code = 0;
+
+    if (!config_get_string(&game_config, GAME_CONFIG_SYSTEM_KEY, GAME_CONFIG_MASTER_PATCHES_KEY, &patches)) {
+        patches = emgpath;
+    }
+
+    LoadSaveSlotData* ptr = &(LSData[AUTOSAVE_SLOT]);
+
+    char path[COMPAT_MAX_PATH];
+    snprintf(path, sizeof(path), "%s\\%s%.2d\\%s", "SAVEGAME", "SLOT", AUTOSAVE_SLOT + 1, "SAVE.DAT");
+
+    flptr = db_fopen(path, "rb");
+    if (flptr != NULL) {
+        int rc = LoadHeader(AUTOSAVE_SLOT);
+        db_fclose(flptr);
+
+        if (rc == -1 || strncmp(ptr->description, AUTOSAVE_DESCRIPTION, strlen(AUTOSAVE_DESCRIPTION)) != 0) {
+            return 0;
+        }
+    }
+
+    memset(ptr->description, 0, sizeof(ptr->description));
+    strcpy(ptr->description, AUTOSAVE_DESCRIPTION);
+
+    int oldSlotCursor = slot_cursor;
+    slot_cursor = AUTOSAVE_SLOT;
+
+    thumbnail_image[1] = NULL;
+    int rc = QuickSnapShot();
+    if (rc == 1) {
+        rc = SaveSlot() == 0 ? 1 : -1;
+    }
+
+    if (thumbnail_image[1] != NULL) {
+        mem_free(snapshot);
+        thumbnail_image[1] = NULL;
+    }
+
+    slot_cursor = oldSlotCursor;
+    gmouse_set_cursor(MOUSE_CURSOR_ARROW);
+
+    return rc;
+}
+
+#ifdef FALLOUT_SELFTEST
+int selftest_load_autosave()
+{
+    slot_cursor = AUTOSAVE_SLOT;
+    return LoadSlot(slot_cursor);
+}
+#endif
+
 // 0x46E6C8
 static int QuickSnapShot()
 {
@@ -861,17 +921,17 @@ int LoadGame(int mode)
     }
 
     if (mode == LOAD_SAVE_MODE_QUICK && quick_done) {
-        int quickSaveWindowX = (screenGetWidth() - LS_WINDOW_WIDTH) / 2;
-        int quickSaveWindowY = (screenGetHeight() - LS_WINDOW_HEIGHT) / 2;
-        int window = win_add(quickSaveWindowX,
-            quickSaveWindowY,
-            LS_WINDOW_WIDTH,
-            LS_WINDOW_HEIGHT,
+        // PT-BR: covers the whole screen, a 640x480 window leaves pieces of the
+        // old map and interface around it.
+        int window = win_add(0,
+            0,
+            screenGetWidth(),
+            screenGetHeight(),
             256,
-            WINDOW_MODAL | WINDOW_DONT_MOVE_TOP);
+            WINDOW_MODAL | WINDOW_MOVE_ON_TOP);
         if (window != -1) {
             unsigned char* windowBuffer = win_get_buf(window);
-            buf_fill(windowBuffer, LS_WINDOW_WIDTH, LS_WINDOW_HEIGHT, LS_WINDOW_WIDTH, colorTable[0]);
+            buf_fill(windowBuffer, screenGetWidth(), screenGetHeight(), screenGetWidth(), colorTable[0]);
             win_draw(window);
             renderPresent();
         }
@@ -1361,6 +1421,8 @@ static int LSGameStart(int windowType)
         return -1;
     }
 
+    win_set_fixed_screen(lsgwin, LS_WINDOW_HEIGHT);
+
     lsgbuf = win_get_buf(lsgwin);
     memcpy(lsgbuf, lsbmp[LOAD_SAVE_FRM_BACKGROUND], LS_WINDOW_WIDTH * LS_WINDOW_HEIGHT);
 
@@ -1390,15 +1452,15 @@ static int LSGameStart(int windowType)
     char* msg;
 
     msg = getmsg(&lsgame_msgfl, &lsgmesg, messageId);
-    text_to_buf(lsgbuf + LS_WINDOW_WIDTH * 27 + 48, msg, LS_WINDOW_WIDTH, LS_WINDOW_WIDTH, colorTable[18979]);
+    text_to_buf(lsgbuf + LS_WINDOW_WIDTH * 27 + 48, msg, LS_WINDOW_WIDTH, LS_WINDOW_WIDTH, colorTable[18979] | FONT_ALIGN_LEFT);
 
     // DONE
     msg = getmsg(&lsgame_msgfl, &lsgmesg, 104);
-    text_to_buf(lsgbuf + LS_WINDOW_WIDTH * 348 + 410, msg, LS_WINDOW_WIDTH, LS_WINDOW_WIDTH, colorTable[18979]);
+    text_to_buf(lsgbuf + LS_WINDOW_WIDTH * 348 + 410, msg, LS_WINDOW_WIDTH, LS_WINDOW_WIDTH, colorTable[18979] | FONT_ALIGN_LEFT);
 
     // CANCEL
     msg = getmsg(&lsgame_msgfl, &lsgmesg, 105);
-    text_to_buf(lsgbuf + LS_WINDOW_WIDTH * 348 + 515, msg, LS_WINDOW_WIDTH, LS_WINDOW_WIDTH, colorTable[18979]);
+    text_to_buf(lsgbuf + LS_WINDOW_WIDTH * 348 + 515, msg, LS_WINDOW_WIDTH, LS_WINDOW_WIDTH, colorTable[18979] | FONT_ALIGN_LEFT);
 
     int btn;
 
@@ -1415,6 +1477,7 @@ static int LSGameStart(int windowType)
         lsbmp[LOAD_SAVE_FRM_RED_BUTTON_PRESSED],
         NULL,
         BUTTON_FLAG_TRANSPARENT);
+    win_button_set_label(btn, 82);
     if (btn != -1) {
         win_register_button_sound_func(btn, gsound_red_butt_press, gsound_red_butt_release);
     }
@@ -1432,6 +1495,7 @@ static int LSGameStart(int windowType)
         lsbmp[LOAD_SAVE_FRM_RED_BUTTON_PRESSED],
         NULL,
         BUTTON_FLAG_TRANSPARENT);
+    win_button_set_label(btn, 82);
     if (btn != -1) {
         win_register_button_sound_func(btn, gsound_red_butt_press, gsound_red_butt_release);
     }
@@ -1990,6 +2054,8 @@ static void DrawInfoBox(int a1)
                     char c = *ending;
                     *ending = '\0';
                     text_to_buf(lsgbuf + LS_WINDOW_WIDTH * y + 399, beginning, 164, LS_WINDOW_WIDTH, color);
+                    // PT-BR: without this the second line was always empty.
+                    *ending = c;
                     y += v2 + 2;
                 }
             }
@@ -2089,7 +2155,7 @@ static int GetComment(int a1)
         msg,
         ginfo[LOAD_SAVE_FRM_BOX].width,
         ginfo[LOAD_SAVE_FRM_BOX].width,
-        colorTable[18979]);
+        colorTable[18979] | FONT_ALIGN_LEFT);
 
     // CANCEL
     msg = getmsg(&lsgame_msgfl, &lsgmesg, 105);
@@ -2097,7 +2163,7 @@ static int GetComment(int a1)
         msg,
         ginfo[LOAD_SAVE_FRM_BOX].width,
         ginfo[LOAD_SAVE_FRM_BOX].width,
-        colorTable[18979]);
+        colorTable[18979] | FONT_ALIGN_LEFT);
 
     // DESCRIPTION
     msg = getmsg(&lsgame_msgfl, &lsgmesg, 130);
@@ -2130,6 +2196,7 @@ static int GetComment(int a1)
         lsbmp[LOAD_SAVE_FRM_RED_BUTTON_PRESSED],
         NULL,
         BUTTON_FLAG_TRANSPARENT);
+    win_button_set_label(btn, 72);
     if (btn == -1) {
         win_register_button_sound_func(btn, gsound_red_butt_press, gsound_red_butt_release);
     }
@@ -2148,6 +2215,7 @@ static int GetComment(int a1)
         lsbmp[LOAD_SAVE_FRM_RED_BUTTON_PRESSED],
         NULL,
         BUTTON_FLAG_TRANSPARENT);
+    win_button_set_label(btn, 72);
     if (btn == -1) {
         win_register_button_sound_func(btn, gsound_red_butt_press, gsound_red_butt_release);
     }

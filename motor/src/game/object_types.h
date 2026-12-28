@@ -198,10 +198,12 @@ typedef struct CritterCombatData {
     int damageLastTurn; // obj_pud.combat_data.damage_last_turn
     int aiPacket; // obj_pud.combat_data.ai_packet
     int team; // obj_pud.combat_data.team_num
-    union {
-        Object* whoHitMe; // obj_pud.combat_data.who_hit_me
-        int whoHitMeCid;
-    };
+    // PT-BR: the original engine keeps both values in the same memory, which
+    // means after loading a map or a saved game critters can have small number
+    // instead of a pointer. It crashes the game later (on leaving a map, on
+    // saving, in combat). Pointer is now always either valid or NULL.
+    Object* whoHitMe; // obj_pud.combat_data.who_hit_me
+    int whoHitMeCid; // only used while saving/loading
 } CritterCombatData;
 
 typedef struct CritterObjectData {

@@ -15,7 +15,6 @@ extern ScreenBlitFunc* scr_blit;
 extern SDL_Window* gSdlWindow;
 extern SDL_Surface* gSdlSurface;
 extern SDL_Renderer* gSdlRenderer;
-extern SDL_Texture* gSdlTexture;
 extern SDL_Surface* gSdlTextureSurface;
 extern FpsLimiter sharedFpsLimiter;
 
@@ -29,6 +28,50 @@ int screenGetWidth();
 int screenGetHeight();
 void handleWindowSizeChanged();
 void renderPresent();
+
+// PT-BR: resolves automatic values (0) in video options using actual monitor.
+void svgaResolveVideoOptions(VideoOptions* video_options);
+void svgaToggleFullscreen();
+void svgaSetWindowMode(int mode);
+int svgaGetWindowMode();
+void svgaSetDisplay(int display);
+int svgaGetDisplay();
+void svgaSetSharpFilter(bool enabled);
+void svgaSetSmoothMovies(bool enabled);
+void svgaSetHd(bool enabled);
+bool svgaIsHdEnabled();
+bool svgaIsHdAvailable();
+
+// PT-BR: high resolution picture which is shown under the game screen, pixels
+// with color 0 are transparent. `NULL` removes it.
+void svgaSetUnderlay(const unsigned char* data, int width, int height);
+
+// PT-BR: area of the screen available for the mouse, it's smaller than
+// `scr_size` when an old fixed screen is enlarged.
+extern Rect scr_view;
+
+// PT-BR: old 640x480 screens (menu, movies, character creation).
+void svgaUpdateView();
+int svgaGetFixedScreenMode();
+void svgaSetFixedScreenMode(int mode);
+int svgaGetFixedScreenVisibleRows(int rows);
+void svgaSetSplash(bool enabled);
+bool svgaWindowToScreen(int* x, int* y);
+
+// PT-BR: draws what is on the sides of old screens on a wide monitor.
+typedef bool(SideArtFunc)(int width, int height, unsigned char* left, unsigned char* right);
+void svgaSetSideArtFunc(SideArtFunc* func);
+
+// PT-BR: number of black columns in the movie itself.
+void svgaSetPictureEdges(int left, int right);
+
+// PT-BR: subtitle over a movie or a picture, `NULL` removes it.
+void svgaSetSubtitle(const char* text);
+
+// PT-BR: fades the picture to a single color and back without drawing it again.
+void svgaBeginFade(const unsigned char* palette, const unsigned char* color);
+void svgaSetFade(double value);
+void svgaEndFade();
 
 } // namespace fallout
 

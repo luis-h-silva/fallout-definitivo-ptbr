@@ -825,6 +825,7 @@ bool setup_inventory(int inventoryWindowType)
                 buttonDownData,
                 NULL,
                 BUTTON_FLAG_TRANSPARENT);
+            win_button_set_label(btn, -85);
             break;
         case INVENTORY_WINDOW_TYPE_USE_ITEM_ON:
             // Cancel button
@@ -841,6 +842,7 @@ bool setup_inventory(int inventoryWindowType)
                 buttonDownData,
                 NULL,
                 BUTTON_FLAG_TRANSPARENT);
+            win_button_set_label(btn, -72);
             break;
         case INVENTORY_WINDOW_TYPE_LOOT:
             // Done button
@@ -857,6 +859,7 @@ bool setup_inventory(int inventoryWindowType)
                 buttonDownData,
                 NULL,
                 BUTTON_FLAG_TRANSPARENT);
+            win_button_set_label(btn, -72);
             break;
         }
 
@@ -4081,6 +4084,11 @@ int inven_steal_container(Object* a1, Object* a2)
     return rc;
 }
 
+static bool inven_is_quick_move()
+{
+    return keys[SDL_SCANCODE_LCTRL] != KEY_STATE_UP || keys[SDL_SCANCODE_RCTRL] != KEY_STATE_UP;
+}
+
 // 0x4676C0
 int move_inventory(Object* a1, int a2, Object* a3, bool a4)
 {
@@ -4133,6 +4141,9 @@ int move_inventory(Object* a1, int a2, Object* a3, bool a4)
         win_draw_rect(i_wid, &rect);
     }
 
+    // PT-BR: Ctrl+click moves the whole stack at once, no dragging needed.
+    bool isQuickMove = inven_is_quick_move();
+
     CacheEntry* inventoryFrmHandle;
     int inventoryFid = item_inv_fid(a1);
     Art* inventoryFrm = art_ptr_lock(inventoryFid, &inventoryFrmHandle);
@@ -4162,9 +4173,11 @@ int move_inventory(Object* a1, int a2, Object* a3, bool a4)
     MessageListItem messageListItem;
 
     if (a4) {
-        if (mouseHitTestInWindow(i_wid, INVENTORY_LOOT_RIGHT_SCROLLER_X, INVENTORY_LOOT_RIGHT_SCROLLER_Y, INVENTORY_LOOT_RIGHT_SCROLLER_MAX_X, INVENTORY_SLOT_HEIGHT * inven_cur_disp + INVENTORY_LOOT_RIGHT_SCROLLER_Y)) {
+        if (isQuickMove || mouseHitTestInWindow(i_wid, INVENTORY_LOOT_RIGHT_SCROLLER_X, INVENTORY_LOOT_RIGHT_SCROLLER_Y, INVENTORY_LOOT_RIGHT_SCROLLER_MAX_X, INVENTORY_SLOT_HEIGHT * inven_cur_disp + INVENTORY_LOOT_RIGHT_SCROLLER_Y)) {
             int quantityToMove;
-            if (quantity > 1) {
+            if (isQuickMove) {
+                quantityToMove = quantity;
+            } else if (quantity > 1) {
                 quantityToMove = do_move_timer(INVENTORY_WINDOW_TYPE_MOVE_ITEMS, a1, quantity);
             } else {
                 quantityToMove = 1;
@@ -4191,9 +4204,11 @@ int move_inventory(Object* a1, int a2, Object* a3, bool a4)
             }
         }
     } else {
-        if (mouseHitTestInWindow(i_wid, INVENTORY_LOOT_LEFT_SCROLLER_X, INVENTORY_LOOT_LEFT_SCROLLER_Y, INVENTORY_LOOT_LEFT_SCROLLER_MAX_X, INVENTORY_SLOT_HEIGHT * inven_cur_disp + INVENTORY_LOOT_LEFT_SCROLLER_Y)) {
+        if (isQuickMove || mouseHitTestInWindow(i_wid, INVENTORY_LOOT_LEFT_SCROLLER_X, INVENTORY_LOOT_LEFT_SCROLLER_Y, INVENTORY_LOOT_LEFT_SCROLLER_MAX_X, INVENTORY_SLOT_HEIGHT * inven_cur_disp + INVENTORY_LOOT_LEFT_SCROLLER_Y)) {
             int quantityToMove;
-            if (quantity > 1) {
+            if (isQuickMove) {
+                quantityToMove = quantity;
+            } else if (quantity > 1) {
                 quantityToMove = do_move_timer(INVENTORY_WINDOW_TYPE_MOVE_ITEMS, a1, quantity);
             } else {
                 quantityToMove = 1;
@@ -4306,6 +4321,9 @@ static void barter_move_inventory(Object* a1, int quantity, int a3, int a4, Obje
         win_draw_rect(i_wid, &rect);
     }
 
+    // PT-BR: Ctrl+click moves the whole stack at once, no dragging needed.
+    bool isQuickMove = inven_is_quick_move();
+
     CacheEntry* inventoryFrmHandle;
     int inventoryFid = item_inv_fid(a1);
     Art* inventoryFrm = art_ptr_lock(inventoryFid, &inventoryFrmHandle);
@@ -4334,8 +4352,8 @@ static void barter_move_inventory(Object* a1, int quantity, int a3, int a4, Obje
     MessageListItem messageListItem;
 
     if (a7) {
-        if (mouseHitTestInWindow(i_wid, INVENTORY_TRADE_INNER_LEFT_SCROLLER_TRACKING_X, INVENTORY_TRADE_INNER_LEFT_SCROLLER_TRACKING_Y, INVENTORY_TRADE_INNER_LEFT_SCROLLER_TRACKING_MAX_X, INVENTORY_SLOT_HEIGHT * inven_cur_disp + INVENTORY_TRADE_INNER_LEFT_SCROLLER_TRACKING_Y)) {
-            int quantityToMove = quantity > 1 ? do_move_timer(INVENTORY_WINDOW_TYPE_MOVE_ITEMS, a1, quantity) : 1;
+        if (isQuickMove || mouseHitTestInWindow(i_wid, INVENTORY_TRADE_INNER_LEFT_SCROLLER_TRACKING_X, INVENTORY_TRADE_INNER_LEFT_SCROLLER_TRACKING_Y, INVENTORY_TRADE_INNER_LEFT_SCROLLER_TRACKING_MAX_X, INVENTORY_SLOT_HEIGHT * inven_cur_disp + INVENTORY_TRADE_INNER_LEFT_SCROLLER_TRACKING_Y)) {
+            int quantityToMove = isQuickMove ? quantity : (quantity > 1 ? do_move_timer(INVENTORY_WINDOW_TYPE_MOVE_ITEMS, a1, quantity) : 1);
             if (quantityToMove != -1) {
                 if (item_move_force(inven_dude, a6, a1, quantityToMove) == -1) {
                     // There is no space left for that item.
@@ -4347,8 +4365,8 @@ static void barter_move_inventory(Object* a1, int quantity, int a3, int a4, Obje
             }
         }
     } else {
-        if (mouseHitTestInWindow(i_wid, INVENTORY_TRADE_INNER_RIGHT_SCROLLER_TRACKING_X, INVENTORY_TRADE_INNER_RIGHT_SCROLLER_TRACKING_Y, INVENTORY_TRADE_INNER_RIGHT_SCROLLER_TRACKING_MAX_X, INVENTORY_SLOT_HEIGHT * inven_cur_disp + INVENTORY_TRADE_INNER_RIGHT_SCROLLER_TRACKING_Y)) {
-            int quantityToMove = quantity > 1 ? do_move_timer(INVENTORY_WINDOW_TYPE_MOVE_ITEMS, a1, quantity) : 1;
+        if (isQuickMove || mouseHitTestInWindow(i_wid, INVENTORY_TRADE_INNER_RIGHT_SCROLLER_TRACKING_X, INVENTORY_TRADE_INNER_RIGHT_SCROLLER_TRACKING_Y, INVENTORY_TRADE_INNER_RIGHT_SCROLLER_TRACKING_MAX_X, INVENTORY_SLOT_HEIGHT * inven_cur_disp + INVENTORY_TRADE_INNER_RIGHT_SCROLLER_TRACKING_Y)) {
+            int quantityToMove = isQuickMove ? quantity : (quantity > 1 ? do_move_timer(INVENTORY_WINDOW_TYPE_MOVE_ITEMS, a1, quantity) : 1);
             if (quantityToMove != -1) {
                 if (item_move_force(a5, a6, a1, quantityToMove) == -1) {
                     // You cannot pick that up. You are at your maximum weight capacity.
@@ -4399,6 +4417,9 @@ static void barter_move_from_table_inventory(Object* a1, int quantity, int a3, O
         win_draw_rect(i_wid, &rect);
     }
 
+    // PT-BR: Ctrl+click moves the whole stack at once, no dragging needed.
+    bool isQuickMove = inven_is_quick_move();
+
     CacheEntry* inventoryFrmHandle;
     int inventoryFid = item_inv_fid(a1);
     Art* inventoryFrm = art_ptr_lock(inventoryFid, &inventoryFrmHandle);
@@ -4427,8 +4448,8 @@ static void barter_move_from_table_inventory(Object* a1, int quantity, int a3, O
     MessageListItem messageListItem;
 
     if (a6) {
-        if (mouseHitTestInWindow(i_wid, INVENTORY_TRADE_LEFT_SCROLLER_TRACKING_X, INVENTORY_TRADE_LEFT_SCROLLER_TRACKING_Y, INVENTORY_TRADE_LEFT_SCROLLER_TRACKING_MAX_X, INVENTORY_SLOT_HEIGHT * inven_cur_disp + INVENTORY_TRADE_LEFT_SCROLLER_TRACKING_Y)) {
-            int quantityToMove = quantity > 1 ? do_move_timer(INVENTORY_WINDOW_TYPE_MOVE_ITEMS, a1, quantity) : 1;
+        if (isQuickMove || mouseHitTestInWindow(i_wid, INVENTORY_TRADE_LEFT_SCROLLER_TRACKING_X, INVENTORY_TRADE_LEFT_SCROLLER_TRACKING_Y, INVENTORY_TRADE_LEFT_SCROLLER_TRACKING_MAX_X, INVENTORY_SLOT_HEIGHT * inven_cur_disp + INVENTORY_TRADE_LEFT_SCROLLER_TRACKING_Y)) {
+            int quantityToMove = isQuickMove ? quantity : (quantity > 1 ? do_move_timer(INVENTORY_WINDOW_TYPE_MOVE_ITEMS, a1, quantity) : 1);
             if (quantityToMove != -1) {
                 if (item_move_force(a5, inven_dude, a1, quantityToMove) == -1) {
                     // There is no space left for that item.
@@ -4440,8 +4461,8 @@ static void barter_move_from_table_inventory(Object* a1, int quantity, int a3, O
             }
         }
     } else {
-        if (mouseHitTestInWindow(i_wid, INVENTORY_TRADE_RIGHT_SCROLLER_TRACKING_X, INVENTORY_TRADE_RIGHT_SCROLLER_TRACKING_Y, INVENTORY_TRADE_RIGHT_SCROLLER_TRACKING_MAX_X, INVENTORY_SLOT_HEIGHT * inven_cur_disp + INVENTORY_TRADE_RIGHT_SCROLLER_TRACKING_Y)) {
-            int quantityToMove = quantity > 1 ? do_move_timer(INVENTORY_WINDOW_TYPE_MOVE_ITEMS, a1, quantity) : 1;
+        if (isQuickMove || mouseHitTestInWindow(i_wid, INVENTORY_TRADE_RIGHT_SCROLLER_TRACKING_X, INVENTORY_TRADE_RIGHT_SCROLLER_TRACKING_Y, INVENTORY_TRADE_RIGHT_SCROLLER_TRACKING_MAX_X, INVENTORY_SLOT_HEIGHT * inven_cur_disp + INVENTORY_TRADE_RIGHT_SCROLLER_TRACKING_Y)) {
+            int quantityToMove = isQuickMove ? quantity : (quantity > 1 ? do_move_timer(INVENTORY_WINDOW_TYPE_MOVE_ITEMS, a1, quantity) : 1);
             if (quantityToMove != -1) {
                 if (item_move_force(a5, a4, a1, quantityToMove) == -1) {
                     // You cannot pick that up. You are at your maximum weight capacity.
@@ -5071,22 +5092,23 @@ void draw_amount(int value, int inventoryWindowType)
     unsigned char* windowBuffer = win_get_buf(mt_wid);
 
     if (inventoryWindowType == INVENTORY_WINDOW_TYPE_MOVE_ITEMS) {
-        rect.ulx = 153;
+        rect.ulx = 147;
         rect.uly = 45;
-        rect.lrx = 195;
+        rect.lrx = 199;
         rect.lry = 69;
 
-        int ranks[3];
-        ranks[2] = value % 10;
-        ranks[1] = value / 10 % 10;
-        ranks[0] = value / 100 % 10;
+        int ranks[4];
+        ranks[3] = value % 10;
+        ranks[2] = value / 10 % 10;
+        ranks[1] = value / 100 % 10;
+        ranks[0] = value / 1000 % 10;
 
         windowBuffer += rect.uly * windowWidth + rect.ulx;
 
-        for (int index = 0; index < 3; index++) {
+        for (int index = 0; index < 4; index++) {
             unsigned char* src = data + 14 * ranks[index];
             buf_to_buf(src, 14, 24, 336, windowBuffer, windowWidth);
-            windowBuffer += 14;
+            windowBuffer += 13;
         }
     } else {
         rect.ulx = 133;
@@ -5113,8 +5135,8 @@ static int do_move_timer(int inventoryWindowType, Object* item, int max)
     int min;
     if (inventoryWindowType == INVENTORY_WINDOW_TYPE_MOVE_ITEMS) {
         value = 1;
-        if (max > 999) {
-            max = 999;
+        if (max > 9999) {
+            max = 9999;
         }
         min = 1;
     } else {
@@ -5180,7 +5202,7 @@ static int do_move_timer(int inventoryWindowType, Object* item, int max)
                     value = 0;
                 }
 
-                value = 10 * value % 1000 + number;
+                value = 10 * value % 10000 + number;
                 v5 = true;
 
                 draw_amount(value, inventoryWindowType);

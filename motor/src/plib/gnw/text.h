@@ -7,6 +7,11 @@ namespace fallout {
 #define FONT_UNDERLINE 0x20000
 #define FONT_MONO 0x40000
 
+// PT-BR: the text starts at some place, like after a button. Without it titles
+// and labels are centered. It matters only for texts in high resolution, they
+// are smaller than the original ones.
+#define FONT_ALIGN_LEFT 0x80000
+
 typedef void text_font_func(int font);
 typedef void text_to_buf_func(unsigned char* buf, const char* str, int swidth, int fullw, int color);
 typedef int text_height_func();

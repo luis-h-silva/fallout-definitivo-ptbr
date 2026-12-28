@@ -1,5 +1,6 @@
 #include "game/gmouse.h"
 
+#include <algorithm>
 #include <assert.h>
 #include <stdio.h>
 #include <string.h>
@@ -20,12 +21,14 @@
 #include "game/skilldex.h"
 #include "game/tile.h"
 #include "platform_compat.h"
+#include "selftest.h"
 #include "plib/color/color.h"
 #include "plib/gnw/gnw.h"
 #include "plib/gnw/grbuf.h"
 #include "plib/gnw/input.h"
 #include "plib/gnw/rect.h"
 #include "plib/gnw/svga.h"
+#include "plib/gnw/winmain.h"
 #include "plib/gnw/text.h"
 
 namespace fallout {
@@ -1230,6 +1233,8 @@ int gmouse_set_cursor(int cursor)
     }
 
     if (!shouldUpdate) {
+        // PT-BR: was never unlocked.
+        art_ptr_unlock(mouseCursorFrmHandle);
         return -1;
     }
 
@@ -1245,6 +1250,7 @@ int gmouse_set_cursor(int cursor)
 
     unsigned char* mouseCursorFrmData = art_frame_data(mouseCursorFrm, frame, 0);
     if (mouse_set_shape(mouseCursorFrmData, width, height, width, offsetX, offsetY, 0) != 0) {
+        art_ptr_unlock(mouseCursorFrmHandle);
         return -1;
     }
 
@@ -1641,7 +1647,10 @@ int gmouse_3d_build_pick_frame(int x, int y, int menuItem, int width, int height
 
     int maxX = x + menuItemFrmWidth + arrowFrmWidth - 1;
     int maxY = y + menuItemFrmHeight - 1;
-    int shiftY = maxY - height + 2;
+    // PT-BR: on the last row of the map the arrow was one row lower than the end
+    // of this picture. It was written over the next picture in the cache, which
+    // crashed the game later, in some other place.
+    int shiftY = std::min(maxY - height + 2, gmouse_3d_pick_frame_height - arrowFrmHeight);
 
     if (maxX < width) {
         menuItemFrmDest += arrowFrmWidth;
@@ -1723,19 +1732,22 @@ int gmouse_3d_build_menu_frame(int x, int y, const int* menuItems, int menuItems
         }
     }
 
-    int fid = art_id(OBJ_TYPE_INTERFACE, gmouse_3d_mode_nums[GAME_MOUSE_MODE_ARROW], 0, 0, 0);
     CacheEntry* arrowFrmHandle;
-    Art* arrowFrm = art_ptr_lock(fid, &arrowFrmHandle);
+    int arrowFid = art_id(OBJ_TYPE_INTERFACE, gmouse_3d_mode_nums[GAME_MOUSE_MODE_ARROW], 0, 0, 0);
+    Art* arrowFrm = art_ptr_lock(arrowFid, &arrowFrmHandle);
     if (arrowFrm == NULL) {
-        // FIXME: Unlock arts.
+        for (int index = 0; index < menuItemsLength; index++) {
+            art_ptr_unlock(menuItemFrmHandles[index]);
+        }
         return -1;
     }
 
-    int arrowWidth = art_frame_width(arrowFrm, 0, 0);
-    int arrowHeight = art_frame_length(arrowFrm, 0, 0);
+    unsigned char* arrowFrmData = art_frame_data(arrowFrm, 0, 0);
+    int arrowFrmWidth = art_frame_width(arrowFrm, 0, 0);
+    int arrowFrmHeight = art_frame_length(arrowFrm, 0, 0);
 
-    int menuItemWidth = art_frame_width(menuItemFrms[0], 0, 0);
-    int menuItemHeight = art_frame_length(menuItemFrms[0], 0, 0);
+    int menuItemFrmWidth = art_frame_width(menuItemFrms[0], 0, 0);
+    int menuItemFrmHeight = art_frame_length(menuItemFrms[0], 0, 0);
 
     gmouse_3d_menu_frame_hot_x = 0;
     gmouse_3d_menu_frame_hot_y = 0;
@@ -1743,42 +1755,53 @@ int gmouse_3d_build_menu_frame(int x, int y, const int* menuItems, int menuItems
     gmouse_3d_menu_frame->xOffsets[0] = gmouse_3d_menu_frame_width / 2;
     gmouse_3d_menu_frame->yOffsets[0] = gmouse_3d_menu_frame_height - 1;
 
-    int v60 = y + menuItemsLength * menuItemHeight - 1;
-    int v24 = v60 - height + 2;
-    unsigned char* v22 = gmouse_3d_menu_frame_data;
-    unsigned char* v58 = v22;
+    // PT-BR: see `gmouse_3d_build_pick_frame`.
+    while (menuItemsLength > 1 && menuItemsLength * menuItemFrmHeight > gmouse_3d_menu_frame_height) {
+        art_ptr_unlock(menuItemFrmHandles[--menuItemsLength]);
+    }
 
-    unsigned char* arrowData;
-    if (x + arrowWidth + menuItemWidth - 1 < width) {
-        arrowData = art_frame_data(arrowFrm, 0, 0);
-        v58 = v22 + arrowWidth;
-        if (height <= v60) {
-            gmouse_3d_menu_frame_hot_y += v24;
-            v22 += gmouse_3d_menu_frame_width * v24;
-            gmouse_3d_menu_frame->yOffsets[0] -= v24;
+    int maxY = y + menuItemsLength * menuItemFrmHeight - 1;
+    int shiftY = std::min(maxY - height + 2, gmouse_3d_menu_frame_height - arrowFrmHeight);
+    unsigned char* arrowFrmDest = gmouse_3d_menu_frame_data;
+    unsigned char* menuItemFrmDest = arrowFrmDest;
+
+    if (x + arrowFrmWidth + menuItemFrmWidth - 1 < width) {
+        menuItemFrmDest += arrowFrmWidth;
+        if (height <= maxY) {
+            gmouse_3d_menu_frame_hot_y += shiftY;
+            arrowFrmDest += gmouse_3d_menu_frame_width * shiftY;
+            gmouse_3d_menu_frame->yOffsets[0] -= shiftY;
         }
     } else {
         // Mirrored arrow (from left to right).
-        fid = art_id(OBJ_TYPE_INTERFACE, 285, 0, 0, 0);
-        arrowFrm = art_ptr_lock(fid, &arrowFrmHandle);
-        arrowData = art_frame_data(arrowFrm, 0, 0);
+        art_ptr_unlock(arrowFrmHandle);
+
+        arrowFid = art_id(OBJ_TYPE_INTERFACE, 285, 0, 0, 0);
+        arrowFrm = art_ptr_lock(arrowFid, &arrowFrmHandle);
+        arrowFrmData = art_frame_data(arrowFrm, 0, 0);
+        arrowFrmDest += menuItemFrmWidth;
+
         gmouse_3d_menu_frame->xOffsets[0] = -gmouse_3d_menu_frame->xOffsets[0];
-        gmouse_3d_menu_frame_hot_x += menuItemWidth + arrowWidth;
-        if (v60 >= height) {
-            gmouse_3d_menu_frame_hot_y += v24;
-            gmouse_3d_menu_frame->yOffsets[0] -= v24;
-            v22 += gmouse_3d_menu_frame_width * v24;
+        gmouse_3d_menu_frame_hot_x += menuItemFrmWidth + arrowFrmWidth;
+
+        if (maxY >= height) {
+            gmouse_3d_menu_frame_hot_y += shiftY;
+            gmouse_3d_menu_frame->yOffsets[0] -= shiftY;
+            arrowFrmDest += gmouse_3d_menu_frame_width * shiftY;
         }
     }
 
     memset(gmouse_3d_menu_frame_data, 0, gmouse_3d_menu_frame_size);
-    buf_to_buf(arrowData, arrowWidth, arrowHeight, arrowWidth, v22, gmouse_3d_pick_frame_width);
+    buf_to_buf(arrowFrmData, arrowFrmWidth, arrowFrmHeight, arrowFrmWidth, arrowFrmDest, gmouse_3d_pick_frame_width);
 
-    unsigned char* v38 = v58;
+    memcpy(gmouse_3d_menu_frame_actions, menuItems, sizeof(*gmouse_3d_menu_frame_actions) * menuItemsLength);
+    gmouse_3d_menu_available_actions = menuItemsLength;
+    gmouse_3d_menu_actions_start = menuItemFrmDest;
+
     for (int index = 0; index < menuItemsLength; index++) {
         unsigned char* data = art_frame_data(menuItemFrms[index], 0, 0);
-        buf_to_buf(data, menuItemWidth, menuItemHeight, menuItemWidth, v38, gmouse_3d_pick_frame_width);
-        v38 += gmouse_3d_menu_frame_width * menuItemHeight;
+        buf_to_buf(data, menuItemFrmWidth, menuItemFrmHeight, menuItemFrmWidth, menuItemFrmDest, gmouse_3d_pick_frame_width);
+        menuItemFrmDest += gmouse_3d_menu_frame_width * menuItemFrmHeight;
     }
 
     art_ptr_unlock(arrowFrmHandle);
@@ -1786,10 +1809,6 @@ int gmouse_3d_build_menu_frame(int x, int y, const int* menuItems, int menuItems
     for (int index = 0; index < menuItemsLength; index++) {
         art_ptr_unlock(menuItemFrmHandles[index]);
     }
-
-    memcpy(gmouse_3d_menu_frame_actions, menuItems, sizeof(*gmouse_3d_menu_frame_actions) * menuItemsLength);
-    gmouse_3d_menu_available_actions = menuItemsLength;
-    gmouse_3d_menu_actions_start = v58;
 
     Sound* sound = gsound_load_sound("iaccuxx1", NULL);
     if (sound != NULL) {
@@ -2302,6 +2321,11 @@ static int gmouse_check_scrolling(int x, int y, int cursor)
         return -1;
     }
 
+    // PT-BR: the player is using another window, the cursor stays where it was.
+    if (!GNW95_isActive) {
+        return -1;
+    }
+
     int flags = 0;
 
     if (x <= scr_size.ulx) {
@@ -2393,10 +2417,37 @@ void gmouse_remove_item_outline(Object* object)
     }
 }
 
+// Called again and again while a file is being read.
 void gameMouseRefreshImmediately()
 {
-    gmouse_bk_process();
+    // PT-BR: this function used to call `gmouse_bk_process`, which moves the
+    // cursor over the map, or even scrolls it, and draws the map again. Drawing
+    // needs definitions of objects, which are not there yet in the middle of
+    // loading. They are read from a file, which calls this function again, and
+    // so on until there are no free file handles and the game crashes. It was
+    // enough to move the mouse while a saved game was being loaded.
+    static bool isRefreshing = false;
+    if (isRefreshing) {
+        return;
+    }
+    isRefreshing = true;
+
+#ifdef FALLOUT_SELFTEST
+    if (selftest_shake_mouse()) {
+        isRefreshing = false;
+        gmouse_bk_process();
+        renderPresent();
+        return;
+    }
+#endif
+
+    if (gmouse_initialized && gmouse_current_cursor >= FIRST_GAME_MOUSE_ANIMATED_CURSOR) {
+        mouse_info();
+        gmouse_set_cursor(gmouse_current_cursor);
+    }
     renderPresent();
+
+    isRefreshing = false;
 }
 
 } // namespace fallout

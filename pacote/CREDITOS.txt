@@ -1,0 +1,139 @@
+﻿CRÉDITOS
+========
+Fallout: Versão Definitiva PT-BR 1.0.0
+Montagem e adaptação: luis-h-silva (https://github.com/luis-h-silva)
+
+Este mod reúne e adapta o trabalho de muita gente. Abaixo está quem fez o quê,
+onde encontrar e sob qual licença. As licenças completas estão em licencas/.
+
+
+O JOGO
+------
+Fallout (1997), criado pela Interplay Productions. A marca e o jogo pertencem
+hoje à Bethesda Softworks. A equipe original está na tela CRÉDITOS do jogo.
+Este é um projeto de fã, gratuito, sem ligação com a Bethesda ou a Interplay.
+É preciso ter a sua própria cópia do jogo.
+
+
+MOTOR
+-----
+Fallout Community Edition, de Alexander Batalov
+  https://github.com/alexbatalov/fallout1-ce
+  Licença: Sustainable Use License 1.0 (só distribuição gratuita e não comercial)
+  Também contribuíram com a versão usada como base (commit 0609bcf):
+  Gleb Mazovetskiy, Aidan Dodds, Austin Hurst, Christopher May-Townsend,
+  Woodrow Douglass e λP.(P izzy).
+
+ESTA É UMA VERSÃO MODIFICADA DO MOTOR. Todas as mudanças estão em
+codigo-fonte/alteracoes-no-motor.patch.
+
+
+CORREÇÕES ESCRITAS POR OUTRAS PESSOAS
+-------------------------------------
+Propostas feitas ao Community Edition que este mod incorpora. O número é o do
+pull request em https://github.com/alexbatalov/fallout1-ce/pull/NÚMERO
+
+  #138  Zenkibou (Damien Thébault)      resolução mínima com escala 2x
+  #148  PeakKS                          sensibilidade do mouse com ampliação
+  #185  dje4321                         textos com formatação insegura
+  #187  dje4321                         formatação ao examinar personagens
+  #192  Norfolc (Alexander Riman)       mover até 9999 itens de uma vez
+  #195  glebm (Gleb Mazovetskiy)        leitura dos vídeos
+  #221  MrHuu                           cursor espelhado no menu de ações
+  #227  luisMolina95                    escala de tela do Windows (DPI)
+  #234  IrishAdo                        formatação ao examinar criaturas
+  #236  TheGreatSilurus                 largura de letras acentuadas
+  #238  ryandeering (Ryan Deering)      inimigos que não eram detectados
+  #242  korri123 (Kormákur)             crash na inteligência de combate
+  #252  sevdestruct (Sev)               painel largo e laterais
+  #256  astro1961 (Ruslan Aldokhin)     leitura errada com letras acentuadas
+
+Do projeto de astro1961 (Ruslan Aldokhin) vieram também a roda do mouse no
+Pip-Boy, na revisão e nas mensagens, e a base do destaque de itens com Shift:
+  https://github.com/astro1961/fallout1-ce
+
+
+TRADUÇÃO
+--------
+Textos, legendas e telas em português: MaiconVts (Maicon Vitor Theodoro da Silva)
+  https://github.com/MaiconVts/fallout1-traducao-ptbr
+  Licença: CC BY-NC-SA 4.0
+  Mudanças feitas aqui: rótulos encurtados para caber nas telas, falas e linhas
+  de combate com numeração repetida corrigidas, uma página do Pip-Boy ajustada,
+  alguns termos que estavam em inglês traduzidos, telas de seleção de personagem
+  e do mapa-múndi redesenhadas e textos novos da tela de ajustes. A dublagem do
+  projeto não está incluída aqui.
+
+Biografias dos personagens prontos: Julio-Rats
+  https://github.com/Julio-Rats/Fallout-1-PT-BR
+  Licença: CC BY-NC-SA 4.0
+  Mudanças feitas aqui: "Vault" virou "Refúgio" e algumas linhas foram
+  encurtadas para caber na tela.
+
+Por causa da licença, os textos e as telas deste pacote também são distribuídos
+sob a CC BY-NC-SA 4.0:
+  https://creativecommons.org/licenses/by-nc-sa/4.0/deed.pt-br
+
+
+ARTE EM ALTA RESOLUÇÃO
+----------------------
+Fallout 1 High Resolution Patch, de Mash (Matt Wells)
+  Já vem na instalação da Steam. O autor permite incluir e modificar a arte em
+  outros mods, desde que não seja vendida nem apresentada como própria.
+  O leia-me original dele está em licencas/.
+  - Continuum: arte do painel largo. O HR_IFACE_800.FRM deste pacote é essa arte
+    com os rótulos em português feitos por MaiconVts.
+  - Pixote (Simon Rawlins): laterais de metal e menu principal em alta resolução.
+    O mod usa os arquivos da sua instalação, eles não vêm neste pacote.
+
+
+CONSULTA
+--------
+Listas de correções lidas para saber quais defeitos procurar. Nenhum arquivo
+delas está neste pacote:
+  - Patch não oficial 1.3.5, da TeamX
+  - Fallout Fixt, de Sduibek: https://github.com/Sduibek/fixtsrc
+
+
+IMAGEM EM HD
+------------
+A rede neural que redesenha a imagem foi treinada para este mod. Quem ensinou
+foi o modelo realesr-general-x4v3, do Real-ESRGAN: ela aprendeu a repetir o que
+ele faz com os vídeos e as telas do jogo. O modelo não está neste pacote.
+  Real-ESRGAN, de Xintao Wang, Liangbin Xie, Chao Dong e Ying Shan
+  https://github.com/xinntao/Real-ESRGAN
+  Licença: BSD de 3 cláusulas
+
+Sem a placa de vídeo, os vídeos usam um filtro escrito a partir do método de
+D. Zhou, X. Shen e W. Dong: interpolação cúbica direcional (DCCI), IET Image
+Processing, 2012.
+
+
+BIBLIOTECAS E FERRAMENTAS
+-------------------------
+  SDL2, de Sam Lantinga e colaboradores        licença zlib
+    https://github.com/libsdl-org/SDL
+  adecode, de Alexander Batalov                licença MIT
+    https://github.com/alexbatalov/adecode
+  fpattern, de David R. Tribble                licença MIT
+    https://github.com/alexbatalov/fpattern
+  stb_truetype, de Sean Barrett                licença MIT ou domínio público
+    https://github.com/nothings/stb
+  Fonte Barlow, de Jeremy Tribby e outros      SIL Open Font License 1.1
+    https://github.com/jpt/barlow
+    Usada nas legendas dos vídeos e em rótulos.
+  Fonte Oxanium, de Severin Meyer              SIL Open Font License 1.1
+    https://github.com/sevmeyer/oxanium
+    Usada nos textos do jogo.
+  Fonte League Gothic, de The League of Moveable Type   SIL OFL 1.1
+    https://github.com/theleagueof/league-gothic
+    Usada nos títulos e botões.
+  Fonte Saira, de Omnibus-Type                 SIL Open Font License 1.1
+    https://github.com/Omnibus-Type/Saira
+    Usada no rodapé do menu e na placa SKILLDEX.
+    As quatro fontes vão dentro do programa, só com as letras necessárias.
+  MinGW-w64, usado para compilar               licenças em licencas/
+  Fonte Liberation Sans, da Red Hat, usada para desenhar textos em duas telas
+
+
+Faltou alguém ou algum crédito está errado? Avise para corrigir.

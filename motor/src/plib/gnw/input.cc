@@ -7,12 +7,14 @@
 #include "platform_compat.h"
 #include "plib/color/color.h"
 #include "plib/gnw/button.h"
+#include "plib/gnw/debug.h"
 #include "plib/gnw/dxinput.h"
 #include "plib/gnw/gnw.h"
 #include "plib/gnw/grbuf.h"
 #include "plib/gnw/intrface.h"
 #include "plib/gnw/memory.h"
 #include "plib/gnw/svga.h"
+#include "selftest.h"
 #include "plib/gnw/text.h"
 #include "plib/gnw/touch.h"
 #include "plib/gnw/vcr.h"
@@ -186,13 +188,14 @@ int get_input()
 
     GNW95_process_message();
 
-    if (!GNW95_isActive) {
-        GNW95_lost_focus();
-    }
-
+    // PT-BR: the original engine stops here until the window is active again.
+    // Now the game goes on, it can be on another monitor.
     process_bk();
 
     v3 = get_input_buffer();
+#ifdef FALLOUT_SELFTEST
+    v3 = selftest_input(v3);
+#endif
     if (v3 == -1 && mouse_get_buttons() & 0x33) {
         mouse_get_position(&input_mx, &input_my);
         return -2;
@@ -631,7 +634,7 @@ void register_screendump(int new_screendump_key, ScreenDumpFunc* new_screendump_
 // 0x4B3BB8
 unsigned int get_time()
 {
-    return SDL_GetTicks();
+    return selftest_ticks();
 }
 
 // 0x4B3BC4
@@ -656,9 +659,14 @@ void pause_for_tocks(unsigned int delay)
 // 0x4B3C00
 void block_for_tocks(unsigned int ms)
 {
-    unsigned int start = SDL_GetTicks();
+    unsigned int start = selftest_ticks();
     unsigned int diff;
     do {
+        // PT-BR: do not burn CPU while waiting.
+#ifndef FALLOUT_SELFTEST
+        SDL_Delay(1);
+#endif
+
         // NOTE: Uninline
         diff = elapsed_time(start);
     } while (diff < ms);
@@ -667,7 +675,7 @@ void block_for_tocks(unsigned int ms)
 // 0x4B3C28
 unsigned int elapsed_time(unsigned int start)
 {
-    unsigned int end = SDL_GetTicks();
+    unsigned int end = selftest_ticks();
 
     // NOTE: Uninline.
     return elapsed_tocks(end, start);
@@ -1096,6 +1104,7 @@ void GNW95_process_message()
             handleMouseEvent(&e);
             break;
         case SDL_FINGERDOWN:
+            debug_printf("touch at %f, %f\n", e.tfinger.x, e.tfinger.y);
             touch_handle_start(&(e.tfinger));
             break;
         case SDL_FINGERMOTION:
@@ -1106,6 +1115,14 @@ void GNW95_process_message()
             break;
         case SDL_KEYDOWN:
         case SDL_KEYUP:
+            // PT-BR: Alt+Enter toggles full screen.
+            if (e.key.keysym.scancode == SDL_SCANCODE_RETURN && (e.key.keysym.mod & KMOD_ALT) != 0) {
+                if (e.type == SDL_KEYDOWN && e.key.repeat == 0) {
+                    svgaToggleFullscreen();
+                }
+                break;
+            }
+
             if (!kb_is_disabled()) {
                 keyboardData.key = e.key.keysym.scancode;
                 keyboardData.down = (e.key.state & SDL_PRESSED) != 0;
@@ -1122,13 +1139,15 @@ void GNW95_process_message()
                 win_refresh_all(&scr_size);
                 break;
             case SDL_WINDOWEVENT_FOCUS_GAINED:
+                debug_printf("focus gained\n");
                 GNW95_isActive = true;
+                SDL_GetRelativeMouseState(NULL, NULL);
                 win_refresh_all(&scr_size);
-                audioEngineResume();
                 break;
             case SDL_WINDOWEVENT_FOCUS_LOST:
+                debug_printf("focus lost\n");
                 GNW95_isActive = false;
-                audioEnginePause();
+                kb_clear();
                 break;
             }
             break;
@@ -1137,6 +1156,9 @@ void GNW95_process_message()
             break;
         }
     }
+
+    handleMouseEventsEnd();
+    audioEngineLogStatus();
 
     touch_process_gesture();
 
@@ -1199,26 +1221,6 @@ static void GNW95_process_key(KeyboardData* data)
         }
 
         kb_simulate_key(data);
-    }
-}
-
-// 0x4B4734
-void GNW95_lost_focus()
-{
-    if (focus_func != NULL) {
-        focus_func(0);
-    }
-
-    while (!GNW95_isActive) {
-        GNW95_process_message();
-
-        if (idle_func != NULL) {
-            idle_func();
-        }
-    }
-
-    if (focus_func != NULL) {
-        focus_func(1);
     }
 }
 

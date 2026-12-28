@@ -1,0 +1,47 @@
+# Mudanças
+
+## 1.0.0
+
+### Crashes e travamentos corrigidos
+- Ao trocar de mapa, ou salvar, depois de uma luta.
+- Quando um personagem morria fora da tela.
+- Em conversas com fala sem arquivo de sincronia labial.
+- Em animações que usavam um objeto já apagado.
+- Ao sair do mapa depois de um script terminar.
+- Ao mexer o mouse enquanto um jogo salvo carregava. O cursor redesenhava o mapa no meio da leitura e abria arquivos até acabar o limite.
+- Sons abertos enquanto um mapa carregava. Em 40 dos 864 efeitos sonoros, a leitura passava do fim do espaço reservado e escrevia de 5 a 109 KB por cima de outros dados. O crash vinha depois, sem ligação aparente. O mesmo trecho agora confere cada leitura do arquivo do jogo.
+- Aleatório, depois de parar o mouse na última linha do mapa em cima de um objeto. A seta do menu de ação era desenhada uma linha abaixo do fim da própria imagem e estragava a imagem vizinha na memória. O crash vinha depois, em outro lugar.
+- Combate que nunca terminava quando alguém era derrubado no meio de outro movimento. Também há um limite de tempo: se alguma animação travar, a luta continua.
+- Ao carregar um jogo salvo com companheiros duplicados no mapa. A busca continuava a partir de um personagem já apagado.
+- Vida negativa no painel lia memória fora da imagem dos números.
+- Congelamento no controle de quadros.
+- Tela preta em computador sem placa de som ativa.
+
+### Tela
+- Imagem em HD: uma rede neural pequena amplia vídeos, menus e cenário 3 vezes na placa de vídeo (OpenGL 3.0). Na abertura, o jogo confere se a placa dá o resultado certo e mede a velocidade. Se algo falhar, usa a ampliação comum.
+- Sem HD: ampliação por número inteiro no jogo e um filtro que segue os contornos nos vídeos.
+- Tela cheia sem moldura, janela sem moldura ou janela, e escolha de monitor na hora.
+- O jogo continua na tela e rodando quando outro programa está em uso. O original parava tudo.
+- Textos em HD: tudo o que o jogo escreve, e 170 rótulos e números que são parte das imagens, é apagado da imagem antiga e desenhado de novo com letra vetorial.
+- Tamanho dos textos por hierarquia: título, seção e corpo de texto têm alturas diferentes, com o alinhamento original.
+- Vídeos na tela inteira, sem corte e sem borda. O centro fica quase na proporção original e a diferença vai para perto das bordas.
+- Diálogos, Pip-Boy, ficha, salvar, preferências e mapa-múndi com laterais de metal no lugar das bordas pretas.
+- Menu principal em alta resolução.
+- Realce do texto, com opção de desligar.
+- Painel largo com as laterais.
+- Corrigidos o retângulo preto no carregamento rápido e o nome do lugar cortado na tela de salvar.
+
+### Texto
+- Tradução completa em português do Brasil, com rótulos ajustados para caber nas telas.
+- Legendas dos vídeos desenhadas na resolução do monitor.
+- Botões "CANCEL" do mapa automático, do tiro mirado e de usar item agora em português, e "AP" virou "PA".
+- Acentos das letras maiúsculas do tamanho certo nos títulos e botões.
+- Legendas para os textos que aparecem na TV da abertura, como "Buy War Bonds".
+- Recuperadas 15 respostas do "Me fale sobre", 10 provocações de combate e uma linha de holodisco.
+
+### Conforto
+- Tela única de ajustes do mod, rótulos clicáveis, SHIFT destaca itens, CTRL + clique move a pilha, roda do mouse no Pip-Boy e nas mensagens, salvamento automático no espaço 10.
+
+### Som
+- Áudio em placas e fones 5.1.
+- Se o Windows não abrir nenhuma saída, o jogo tenta as outras formas de tocar e avisa no menu.

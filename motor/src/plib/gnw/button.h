@@ -14,6 +14,7 @@ int win_register_right_button(int btn, int rightMouseDownEventCode, int rightMou
 int win_register_button_sound_func(int btn, ButtonCallback* pressSoundFunc, ButtonCallback* releaseSoundFunc);
 int win_register_button_mask(int btn, unsigned char* mask);
 bool win_button_down(int btn);
+void win_button_set_label(int btn, int width);
 int GNW_check_buttons(Window* window, int* keyCodePtr);
 int win_button_winID(int btn);
 int win_last_button_winID();

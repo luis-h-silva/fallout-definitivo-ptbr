@@ -342,6 +342,7 @@ static Button* button_create(int win, int x, int y, int width, int height, int m
     button->pressSoundFunc = NULL;
     button->releaseSoundFunc = NULL;
     button->buttonGroup = NULL;
+    button->labelWidth = 0;
     button->prev = NULL;
 
     button->next = w->buttonListHead;
@@ -725,6 +726,14 @@ int GNW_check_buttons(Window* w, int* keyCodePtr)
 // 0x4C52CC
 static bool button_under_mouse(Button* button, Rect* rect)
 {
+    if (button->labelWidth != 0
+        && mouse_click_in(rect->ulx - (button->labelWidth < 0 ? -button->labelWidth : 4),
+            rect->uly - 3,
+            rect->lrx + (button->labelWidth > 0 ? button->labelWidth : 4),
+            rect->lry + 3)) {
+        return true;
+    }
+
     if (!mouse_click_in(rect->ulx, rect->uly, rect->lrx, rect->lry)) {
         return false;
     }
@@ -741,6 +750,20 @@ static bool button_under_mouse(Button* button, Rect* rect)
 
     int width = button->rect.lrx - button->rect.ulx + 1;
     return button->mask[width * y + x] != 0;
+}
+
+// PT-BR: makes the text next to a small button a part of the button, negative
+// width is for text on the left side.
+void win_button_set_label(int btn, int width)
+{
+    if (!GNW_win_init_flag) {
+        return;
+    }
+
+    Button* button = GNW_find_button(btn, NULL);
+    if (button != NULL) {
+        button->labelWidth = width;
+    }
 }
 
 // 0x4C5334

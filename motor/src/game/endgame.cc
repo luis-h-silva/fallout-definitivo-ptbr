@@ -358,6 +358,7 @@ static int endgame_init()
     if (endgame_window == -1) {
         return -1;
     }
+    win_set_fixed_picture(endgame_window, NULL);
 
     endgame_window_buffer = win_get_buf(endgame_window);
     if (endgame_window_buffer == NULL) {
@@ -808,6 +809,8 @@ static int endgame_load_subtitles(const char* filePath)
 // 0x439640
 static void endgame_show_subtitles()
 {
+    svgaSetSubtitle(NULL);
+
     if (endgame_subtitle_count <= endgame_current_subtitle) {
         if (endgame_subtitle_loaded) {
             endgame_subtitle_done = true;
@@ -822,6 +825,11 @@ static void endgame_show_subtitles()
 
     char* text = endgame_subtitle_text[endgame_current_subtitle];
     if (text == NULL) {
+        return;
+    }
+
+    if (svgaGetFixedScreenMode() != FIXED_SCREEN_MODE_BORDERS) {
+        svgaSetSubtitle(text);
         return;
     }
 
@@ -859,6 +867,8 @@ static void endgame_show_subtitles()
 // 0x439820
 static void endgame_clear_subtitles()
 {
+    svgaSetSubtitle(NULL);
+
     for (int index = 0; index < endgame_subtitle_count; index++) {
         if (endgame_subtitle_text[index] != NULL) {
             mem_free(endgame_subtitle_text[index]);

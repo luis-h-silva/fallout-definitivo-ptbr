@@ -1,0 +1,75 @@
+# Guia do projeto para assistentes de IA
+
+Leia este arquivo antes de responder sobre o projeto ou mudar qualquer coisa nele.
+
+## O que é
+
+**Fallout: Versão Definitiva PT-BR** é um mod gratuito, de fã, para o Fallout 1 (1997) no Windows atual. Ele troca o executável do jogo por uma versão modificada do [Fallout Community Edition](https://github.com/alexbatalov/fallout1-ce) (C++ e SDL2) e instala textos e telas em português do Brasil.
+
+- **Para quem:** quem já tem o Fallout 1, principalmente pela Steam, e quer jogar em português, em tela cheia e sem travar.
+- **O que não é:** o jogo completo. Não há executável original, música, vídeo, mapa ou arquivo `.DAT` aqui, e eles não podem ser adicionados.
+- **Situação:** versão 1.0.0. Testada no Windows 10 com a versão da Steam. A da GOG não foi testada.
+- **Idioma:** documentação, commits e textos do jogo em português do Brasil. Comentários no código em inglês, como no projeto original. Os trechos deste mod são marcados com `// PT-BR:`.
+
+## Onde fica cada coisa
+
+| Caminho | Conteúdo |
+|---|---|
+| `motor/` | Código do jogo. A tag `motor-original` guarda o Community Edition sem mudanças (commit `0609bcf`). |
+| `dados/DATA/` | Textos (`TEXT/PORTUGUESE`), telas com rótulos traduzidos (`ART/INTRFACE`) e biografias (`PREMADE`). |
+| `pacote/` | O que vai no ZIP: `INSTALAR.bat`, `DESINSTALAR.bat`, `ferramentas/instalador.ps1`, leia-me, créditos e licenças. |
+| `instalador/` | Script do Inno Setup. Segue as mesmas regras do `instalador.ps1`. |
+| `ferramentas/` | `montar.sh` (compila e empacota), `validar.py` (confere os textos), `robo.sh` (teste automático), `hd/` (treino da rede de imagem e tabela de rótulos). |
+| `docs/` | Como compilar e imagens. |
+| `saida/` | Gerado. Fica fora do Git. |
+
+Partes do motor que são deste mod:
+
+| Arquivo em `motor/src/` | Função |
+|---|---|
+| `plib/gnw/svga.cc` | Janela, tela cheia, ampliação e composição do quadro final. |
+| `plib/gnw/hd.cc` | Rede neural que amplia a imagem em OpenGL 3.0. Só recalcula as áreas que mudaram. |
+| `plib/gnw/textmap.cc` | Anota cada texto que o jogo desenha e acompanha as cópias entre buffers. |
+| `plib/gnw/hdtext.cc` | Desenha esses textos com letra vetorial. A escala de cada fonte fica na tabela `HdWordFont`. |
+| `game/hdlabels.cc`, `game/hdlabels_data.h` | Rótulos que são parte das imagens. O segundo arquivo é gerado por `ferramentas/hd/rotulos.py`: não edite à mão. |
+| `game/modopt.cc`, `game/modcfg.cc` | Tela de ajustes do mod e leitura do `fallout-ptbr.ini`. |
+| `selftest.cc` | Robô de teste. Só entra na compilação com `-DSELFTEST=ON`. |
+
+## Comandos
+
+```bash
+./ferramentas/montar.sh                                   # compila para Windows e gera o ZIP em saida/
+python3 ferramentas/validar.py INGLES dados/DATA/TEXT/PORTUGUESE   # confere os textos
+./ferramentas/robo.sh /caminho/do/Fallout 1 0-66          # percorre os mapas com ASAN e UBSAN
+git diff motor-original main -- motor                     # tudo o que mudou no motor
+```
+
+Pré-requisitos e opções do robô estão em [docs/COMPILAR.md](docs/COMPILAR.md).
+
+## Regras
+
+1. **Textos do jogo são `cp1252` com fim de linha do Windows.** Salvar em UTF-8 estraga os acentos. O número em `{número}{}{texto}` é a chave da frase: não mude, não repita. Preserve `%s` e `%d`.
+2. **O texto precisa caber na caixa.** Encurte em vez de deixar cortar. A largura é a da fonte do jogo, não a do editor.
+3. **A imagem do jogo é de 8 bits com paleta.** Desenhe nos buffers originais. O HD é aplicado depois, em `svga.cc`.
+4. **Confira limites de memória.** O código de 1997 escreve fora do lugar em vários pontos, e foi essa a causa da maioria dos crashes. Mudança em leitura de arquivo, mapa, combate, conversa ou tela precisa passar no robô sem erro do ASAN.
+5. **Não quebre jogo salvo.** O formato é o do jogo original.
+6. **Opção nova vai para a tela de ajustes do mod**, em `modopt.cc`. Nada de tecla ou botão espalhado.
+7. **Instalar e desinstalar são simétricos.** Depois de remover, a pasta do jogo volta a ser idêntica. Se mudar o `instalador.ps1`, mude o `fallout-ptbr.iss` junto.
+8. **Crédito é obrigatório.** Trabalho de outra pessoa entra em `pacote/CREDITOS.txt` com nome, link e licença, e a licença vai para `pacote/licencas/`.
+9. **Nada de uso comercial.** O motor segue a Sustainable Use License 1.0 e os textos, a CC BY-NC-SA 4.0. Veja [LICENSE.md](LICENSE.md).
+
+## Termos
+
+| No jogo original | Aqui |
+|---|---|
+| Vault | Refúgio |
+| Vault Dweller | Habitante do Refúgio |
+| Overseer | Supervisor |
+| Water chip | Chip de água |
+| Action Points (AP) | Pontos de Ação (PA) |
+
+Nomes próprios, como Pip-Boy, Shady Sands e Junktown, ficam como no original.
+
+## Onde continuar lendo
+
+[README.md](README.md) para quem vai jogar, [CHANGELOG.md](CHANGELOG.md) para as mudanças, [CONTRIBUTING.md](CONTRIBUTING.md) para enviar correções e [pacote/CREDITOS.txt](pacote/CREDITOS.txt) para os créditos completos.

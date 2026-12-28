@@ -6,6 +6,8 @@ namespace fallout {
 int FMInit();
 void FMExit();
 void FMtext_font(int font);
+void FMtext_set_clear(bool enabled);
+bool FMtext_get_clear();
 int FMtext_height();
 int FMtext_width(const char* string);
 int FMtext_char_width(char c);

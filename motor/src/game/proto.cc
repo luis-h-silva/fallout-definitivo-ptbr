@@ -204,6 +204,10 @@ int proto_list_str(int pid, char* proto_path)
     strcat(path, ".lst");
 
     DB_FILE* stream = db_fopen(path, "rt");
+    if (stream == NULL) {
+        debug_printf("\nError: Can't open %s!\n", path);
+        return -1;
+    }
 
     int i = 1;
     char string[256];
@@ -415,6 +419,7 @@ static int proto_read_CombatData(CritterCombatData* data, DB_FILE* stream)
     if (db_freadInt32(stream, &(data->aiPacket)) == -1) return -1;
     if (db_freadInt32(stream, &(data->team)) == -1) return -1;
     if (db_freadInt32(stream, &(data->whoHitMeCid)) == -1) return -1;
+    data->whoHitMe = NULL;
 
     return 0;
 }

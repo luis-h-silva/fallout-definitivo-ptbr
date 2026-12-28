@@ -3,6 +3,7 @@
 #include <string.h>
 
 #include "plib/color/color.h"
+#include "plib/gnw/textmap.h"
 
 namespace fallout {
 
@@ -241,6 +242,8 @@ void buf_fill(unsigned char* buf, int width, int height, int pitch, int a5)
 {
     int y;
 
+    textMapErase(buf, width, height, pitch);
+
     for (y = 0; y < height; y++) {
         memset(buf, a5, width);
         buf += pitch;
@@ -328,11 +331,15 @@ void buf_outline(unsigned char* buf, int width, int height, int pitch, int color
             ptr += pitch;
         }
     }
+
+    textMapOutline(buf, width, height, pitch);
 }
 
 // 0x4CDB50
 void srcCopy(unsigned char* dest, int destPitch, unsigned char* src, int srcPitch, int width, int height)
 {
+    textMapCopy(src, srcPitch, width, height, dest, destPitch, false);
+
     for (int y = 0; y < height; y++) {
         memcpy(dest, src, width);
         dest += destPitch;
@@ -343,6 +350,8 @@ void srcCopy(unsigned char* dest, int destPitch, unsigned char* src, int srcPitc
 // 0x4CDC75
 void transSrcCopy(unsigned char* dest, int destPitch, unsigned char* src, int srcPitch, int width, int height)
 {
+    textMapCopy(src, srcPitch, width, height, dest, destPitch, true);
+
     int destSkip = destPitch - width;
     int srcSkip = srcPitch - width;
 

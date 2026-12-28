@@ -1643,9 +1643,28 @@ static int anim_set_end(int animationSequenceIndex)
         }
     }
 
+    // PT-BR: objects erased below must not be touched afterwards, original code
+    // reads them after they have been freed.
+    Object* erased[ANIMATION_DESCRIPTION_LIST_CAPACITY];
+    int erasedLength = 0;
+    auto is_erased = [&](Object* object) {
+        for (int index = 0; index < erasedLength; index++) {
+            if (erased[index] == object) {
+                return true;
+            }
+        }
+        return false;
+    };
+
     for (i = 0; i < animationSequence->length; i++) {
         animationDescription = &(animationSequence->animations[i]);
         if (animationDescription->kind == ANIM_KIND_HIDE && ((i < animationSequence->animationIndex) || (animationDescription->extendedFlags & ANIMATION_SEQUENCE_FORCED))) {
+            if (is_erased(animationDescription->owner)) {
+                continue;
+            }
+
+            erased[erasedLength++] = animationDescription->owner;
+
             Rect rect;
             int elevation = animationDescription->owner->elevation;
             obj_erase_object(animationDescription->owner, &rect);
@@ -1663,7 +1682,7 @@ static int anim_set_end(int animationSequenceIndex)
             // TODO: Check.
             if (animationDescription->kind != ANIM_KIND_26) {
                 Object* owner = animationDescription->owner;
-                if (FID_TYPE(owner->fid) == OBJ_TYPE_CRITTER) {
+                if (!is_erased(owner) && FID_TYPE(owner->fid) == OBJ_TYPE_CRITTER) {
                     int j = 0;
                     for (; j < i; j++) {
                         AnimationDescription* ad = &(animationSequence->animations[j]);
@@ -2700,6 +2719,15 @@ static void object_straight_move(int index)
         int lastFrame = art_frame_max_frame(art) - 1;
         art_ptr_unlock(cacheHandle);
 
+        // PT-BR: frame stays the same when the picture is changed. A critter
+        // knocked down in the middle of a longer animation started falling from
+        // a frame which does not exist, never got to the last one, and combat
+        // was waiting for it forever.
+        if (object->frame > lastFrame) {
+            obj_set_frame(object, 0, &temp);
+            rect_min_bound(&dirtyRect, &temp, &dirtyRect);
+        }
+
         if ((sad_entry->flags & ANIM_SAD_NO_ANIM) == 0) {
             if ((sad_entry->flags & ANIM_SAD_WAIT_FOR_COMPLETION) == 0 || object->frame < lastFrame) {
                 obj_inc_frame(object, &temp);
@@ -2720,7 +2748,7 @@ static void object_straight_move(int index)
         }
 
         if (sad_entry->field_20 == sad_entry->field_1C) {
-            if ((sad_entry->flags & ANIM_SAD_WAIT_FOR_COMPLETION) == 0 || object->frame == lastFrame) {
+            if ((sad_entry->flags & ANIM_SAD_WAIT_FOR_COMPLETION) == 0 || object->frame >= lastFrame) {
                 sad_entry->field_20 = -1000;
             }
         }

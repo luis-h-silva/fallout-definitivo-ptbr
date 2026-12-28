@@ -4,12 +4,18 @@
 #include <stdlib.h>
 #include <string.h>
 
+#include <algorithm>
+#include <vector>
+
 #include "game/anim.h"
 #include "game/game.h"
+#include "game/fontmgr.h"
 #include "game/gconfig.h"
+#include "game/hdlabels.h"
 #include "game/object.h"
 #include "game/proto.h"
 #include "platform_compat.h"
+#include "plib/color/color.h"
 #include "plib/gnw/debug.h"
 #include "plib/gnw/grbuf.h"
 #include "plib/gnw/memory.h"
@@ -380,6 +386,14 @@ void scale_art(int fid, unsigned char* dest, int width, int height, int pitch)
     art_ptr_unlock(handle);
 }
 
+// PT-BR: see `hdlabels.h`.
+static void registerLabels(int fid, Art* art)
+{
+    if (art != NULL && FID_TYPE(fid) == OBJ_TYPE_INTERFACE) {
+        hdLabelsRegister(fid & 0xFFF, art_frame_data(art, 0, 0), art_frame_width(art, 0, 0), art_frame_length(art, 0, 0));
+    }
+}
+
 // 0x41892C
 Art* art_ptr_lock(int fid, CacheEntry** handlePtr)
 {
@@ -389,6 +403,7 @@ Art* art_ptr_lock(int fid, CacheEntry** handlePtr)
 
     Art* art = NULL;
     cache_lock(&art_cache, fid, (void**)&art, handlePtr);
+    registerLabels(fid, art);
     return art;
 }
 
@@ -401,6 +416,7 @@ unsigned char* art_ptr_lock_data(int fid, int frame, int direction, CacheEntry**
     art = NULL;
     if (handlePtr) {
         cache_lock(&art_cache, fid, (void**)&art, handlePtr);
+        registerLabels(fid, art);
     }
 
     if (art != NULL) {
@@ -437,6 +453,8 @@ unsigned char* art_lock(int fid, CacheEntry** handlePtr, int* widthPtr, int* hei
     if (*heightPtr == -1) {
         return NULL;
     }
+
+    registerLabels(fid, art);
 
     // NOTE: Uninline.
     return art_frame_data(art, 0, 0);
@@ -1095,6 +1113,140 @@ Art* load_frame(const char* path)
     return reinterpret_cast<Art*>(data);
 }
 
+static bool isPicture(const char* fileName, const char* name)
+{
+    size_t length = strlen(name);
+    return compat_strnicmp(fileName, name, length) == 0 && compat_stricmp(fileName + length, ".frm") == 0;
+}
+
+// PT-BR: labels painted on the interface use three dim golden colors which are
+// almost invisible on rusty metal. Makes them as light as other labels, see
+// `FMtext_set_clear`.
+static void highlightLabels(const char* path, Art* art)
+{
+    // Colors 80-82 are used only for labels, but also as a noise on edges of
+    // metal plates, `skip` is the number of top rows without labels. Colors
+    // 61-65 are used for labels and for golden frames, `left` and `right` are
+    // columns where they are labels.
+    static const struct {
+        const char* name;
+        int skip;
+        int left;
+        int right;
+    } pictures[] = {
+        { "iface", 0, 470, 516 },
+        { "hr_iface_800", 0, 630, 676 },
+        { "invbutup", 0, 0, 999 }, { "invbutdn", 0, 0, 999 },
+        { "optiup", 0, 0, 999 }, { "optidn", 0, 0, 999 },
+        { "mapup", 0, 0, 999 }, { "mapdn", 0, 0, 999 },
+        { "chaup", 0, 0, 999 }, { "chadn", 0, 0, 999 },
+        { "pipup", 0, 0, 999 }, { "pipdn", 0, 0, 999 },
+        { "endturnu", 0, 0, 999 }, { "endturnd", 0, 0, 999 },
+        { "endcmbtu", 0, 0, 999 }, { "endcmbtd", 0, 0, 999 },
+        { "invbox", 30, 0, 0 },
+        { "loot", 300, 0, 0 },
+        { "use", 30, 0, 0 },
+        { "barter", 100, 0, 0 },
+        { "movemult", 100, 0, 0 },
+        { "di_talk", 16, 560, 640 },
+        { "di_done1", 0, 0, 0 }, { "di_done2", 0, 0, 0 },
+        { "about", 16, 0, 0 },
+        { "review", 30, 0, 0 },
+        { "pip", 300, 0, 0 },
+        { "automap", 30, 0, 0 },
+        { "edtrcrte", 30, 0, 57 },
+        { "edtredt", 30, 0, 57 },
+        { "pickchar", 300, 0, 0 },
+        { "wmapbox", 400, 0, 0 },
+    };
+
+    // Labels on transparent background, everything is a letter.
+    static const char* const labels[] = {
+        "burst", "kick", "punch", "reload", "single", "swing", "throw", "thrust",
+        "unarmed", "useon", "uset", "movepnt", "mvepnt", "mvenum",
+    };
+
+    const char* name = strrchr(path, '\\');
+    name = name != NULL ? name + 1 : path;
+
+    int skip = -1;
+    int left = 0;
+    int right = 0;
+    for (const auto& picture : pictures) {
+        if (isPicture(name, picture.name)) {
+            skip = picture.skip;
+            left = picture.left;
+            right = picture.right;
+            break;
+        }
+    }
+
+    bool isLabel = false;
+    for (const char* label : labels) {
+        if (isPicture(name, label)) {
+            isLabel = true;
+            break;
+        }
+    }
+
+    if (skip == -1 && !isLabel) {
+        return;
+    }
+
+    std::vector<unsigned char> mask;
+    for (int index = 0; index < art_frame_max_frame(art); index++) {
+        int width = art_frame_width(art, index, 0);
+        int height = art_frame_length(art, index, 0);
+        unsigned char* data = art_frame_data(art, index, 0);
+        if (data == NULL || width <= 0 || height <= 0) {
+            continue;
+        }
+
+        if (isLabel) {
+            // Golden shades by brightness, 59 is the lightest one.
+            for (int offset = 0; offset < width * height; offset++) {
+                if (data[offset] != 0) {
+                    const unsigned char* color = cmap + data[offset] * 3;
+                    int brightness = (color[0] * 2 + color[1] * 3 + color[2]) / 6;
+                    data[offset] = 63 - std::min(std::max((brightness - 10) / 4, 0), 4);
+                }
+            }
+            continue;
+        }
+
+        mask.assign(width * height, 0);
+        for (int offset = 0; offset < width * height; offset++) {
+            int x = offset % width;
+            int color = data[offset];
+            mask[offset] = (color >= 80 && color <= 82) || (color >= 61 && color <= 65 && x >= left && x < right);
+        }
+
+        for (int y = skip; y < height; y++) {
+            for (int x = 0; x < width; x++) {
+                if (mask[width * y + x] == 0) {
+                    continue;
+                }
+
+                // Letters are solid, noise is not.
+                int count = 0;
+                for (int dy = -2; dy <= 2; dy++) {
+                    for (int dx = -2; dx <= 2; dx++) {
+                        if (x + dx >= 0 && x + dx < width && y + dy >= 0 && y + dy < height) {
+                            count += mask[width * (y + dy) + x + dx];
+                        }
+                    }
+                }
+
+                if (count >= 6) {
+                    // The same shades but lighter.
+                    unsigned char* color = &(data[width * y + x]);
+                    *color = *color >= 80 ? *color - 21 : std::max(*color - 3, 59);
+                }
+            }
+        }
+    }
+}
+
 // 0x419600
 int load_frame_into(const char* path, unsigned char* data)
 {
@@ -1126,6 +1278,11 @@ int load_frame_into(const char* path, unsigned char* data)
     }
 
     db_fclose(stream);
+
+    if (FMtext_get_clear()) {
+        highlightLabels(path, art);
+    }
+
     return 0;
 }
 

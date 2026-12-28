@@ -1,5 +1,7 @@
 #include "game/lip_sync.h"
 
+#include <algorithm>
+
 #include <stdio.h>
 #include <string.h>
 
@@ -120,7 +122,7 @@ void lips_bkg_proc()
             }
 
             speech_marker = &(lip_info.markers[v5]);
-            if (v1 < speech_marker->position) {
+            if (v5 != 0 && v1 < speech_marker->position) {
                 v0 = 0;
                 head_phoneme_current = lip_info.phonemes[0];
 
@@ -154,11 +156,11 @@ int lips_play_speech()
     }
 
     int v2 = head_marker_current;
-    while (1) {
+    while (v2 < lip_info.marker_count) {
         head_marker_current = v2;
 
         SpeechMarker* speechEntry = &(lip_info.markers[v2]);
-        if (lip_info.field_20 <= speechEntry->position) {
+        if (lip_info.field_20 <= speechEntry->position || v2 + 1 >= lip_info.marker_count) {
             break;
         }
 
@@ -331,11 +333,32 @@ int lips_load_file(const char* audioFileName, const char* headFileName)
         }
     }
 
-    lip_info.phonemes = (unsigned char*)mem_malloc(lip_info.phoneme_count);
+    // PT-BR: some phrases do not have a .LIP file. Original code used leftovers
+    // from the previous phrase and uninitialized memory in this case, crashing
+    // the game in the middle of a conversation. Play such phrases without
+    // moving the lips.
+    if (stream != NULL
+        && (lip_info.phoneme_count <= 0 || lip_info.phoneme_count > 65536
+            || lip_info.marker_count <= 0 || lip_info.marker_count > 65536)) {
+        db_fclose(stream);
+        stream = NULL;
+    }
+
+    if (stream == NULL) {
+        lip_info.phoneme_count = 1;
+        lip_info.marker_count = 1;
+        lip_info.flags = 0;
+        lip_info.field_1C = 0;
+    }
+
+    // There is one phoneme for every marker, make sure it is always so.
+    int phonemesSize = std::max(lip_info.phoneme_count, lip_info.marker_count) + 1;
+    lip_info.phonemes = (unsigned char*)mem_malloc(phonemesSize);
     if (lip_info.phonemes == NULL) {
         debug_printf("Out of memory in lips_load_file.'\n");
         return -1;
     }
+    memset(lip_info.phonemes, 0, phonemesSize);
 
     if (stream != NULL) {
         for (i = 0; i < lip_info.phoneme_count; i++) {
@@ -349,6 +372,7 @@ int lips_load_file(const char* audioFileName, const char* headFileName)
             unsigned char phoneme = lip_info.phonemes[i];
             if (phoneme >= PHONEME_COUNT) {
                 debug_printf("\nLoad error: Speech phoneme %d is invalid (%d)!", i, phoneme);
+                lip_info.phonemes[i] = 0;
             }
         }
     }
@@ -358,6 +382,7 @@ int lips_load_file(const char* audioFileName, const char* headFileName)
         debug_printf("Out of memory in lips_load_file.'\n");
         return -1;
     }
+    memset(lip_info.markers, 0, sizeof(*speech_marker) * lip_info.marker_count);
 
     if (stream != NULL) {
         for (i = 0; i < lip_info.marker_count; i++) {

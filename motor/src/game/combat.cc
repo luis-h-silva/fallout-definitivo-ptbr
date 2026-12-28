@@ -44,6 +44,14 @@
 
 namespace fallout {
 
+// Milliseconds.
+#ifdef FALLOUT_SELFTEST
+// Clock of the test runs 40 times faster while frames are drawn at the same pace.
+#define COMBAT_ANIMATION_TIMEOUT (40 * 15000)
+#else
+#define COMBAT_ANIMATION_TIMEOUT 45000
+#endif
+
 #define CALLED_SHOT_WINDOW_X 108
 #define CALLED_SHOT_WINDOW_Y 20
 #define CALLED_SHOT_WINDOW_WIDTH 424
@@ -1629,9 +1637,7 @@ int combat_load(DB_FILE* stream)
         obj = obj_find_first();
         while (obj != NULL) {
             if (PID_TYPE(obj->pid) == OBJ_TYPE_CRITTER) {
-                if (obj->data.critter.combat.whoHitMeCid == -1) {
-                    obj->data.critter.combat.whoHitMe = NULL;
-                }
+                obj->data.critter.combat.whoHitMe = NULL;
             }
             obj = obj_find_next();
         }
@@ -2129,8 +2135,23 @@ void combat_end()
 // 0x420698
 void combat_turn_run()
 {
+    unsigned int start = get_time();
     while (combat_turn_running > 0) {
         sharedFpsLimiter.mark();
+
+        // PT-BR: no attack takes that long, some animation got stuck. Finish all
+        // of them, otherwise the only way out is to close the game.
+        if (elapsed_time(start) > COMBAT_ANIMATION_TIMEOUT) {
+            debug_printf("\nCombat animation is stuck, %d left.\n", combat_turn_running);
+#ifdef FALLOUT_SELFTEST
+            fprintf(stderr, "SELFTEST STUCK combat animation\n");
+#endif
+            anim_stop();
+            while (combat_turn_running > 0) {
+                combat_anim_finished();
+            }
+            break;
+        }
 
         process_bk();
 
@@ -3690,7 +3711,7 @@ void combat_display(Attack* attack)
         strcpy(you, messageListItem.text);
     }
 
-    int baseMessageId;
+    int baseMessageId = 600;
     if (mainCritter == obj_dude) {
         mainCritterName = you;
         baseMessageId = 500;
@@ -3704,6 +3725,7 @@ void combat_display(Attack* attack)
     }
 
     char text[280];
+    text[0] = '\0';
     if (attack->defender != NULL
         && attack->oops != NULL
         && attack->defender != attack->oops
@@ -4026,7 +4048,7 @@ static void combat_display_flags(char* dest, int flags, Object* critter)
         return;
     }
 
-    int bit = 1;
+    unsigned int bit = 1;
     int flagsListLength = 0;
     int flagsList[32];
     for (int index = 0; index < 32; index++) {

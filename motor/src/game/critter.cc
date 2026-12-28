@@ -753,8 +753,12 @@ void critter_kill(Object* critter, int anim, bool refresh_window)
         shouldChangeFid = true;
     }
 
+    // PT-BR: rects used to be uninitialized when appearance does not change,
+    // which made the screen refresh write outside of the screen buffer.
     Rect updatedRect;
     Rect tempRect;
+    obj_bound(critter, &updatedRect);
+    tempRect = updatedRect;
 
     if (shouldChangeFid) {
         obj_set_frame(critter, 0, &updatedRect);

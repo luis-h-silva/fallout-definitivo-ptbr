@@ -1,3 +1,6 @@
+> **Versão modificada.** Este é o Fallout Community Edition alterado para o mod Fallout: Versão Definitiva PT-BR.
+> O projeto original está em https://github.com/alexbatalov/fallout1-ce. Não relate lá os problemas desta versão.
+
 # Fallout Community Edition
 
 Fallout Community Edition is a fully working re-implementation of Fallout, with the same original gameplay, engine bugfixes, and some quality of life improvements, that works (mostly) hassle-free on multiple platforms.

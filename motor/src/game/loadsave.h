@@ -22,6 +22,13 @@ typedef enum LoadSaveMode {
 void InitLoadSave();
 void ResetLoadSave();
 int SaveGame(int mode);
+
+// PT-BR: automatic save when entering a new map.
+int AutoSaveGame();
+
+#ifdef FALLOUT_SELFTEST
+int selftest_load_autosave();
+#endif
 int LoadGame(int mode);
 int isLoadingGame();
 void KillOldMaps();

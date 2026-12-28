@@ -27,6 +27,23 @@ namespace fallout {
 #define GAME_MOVIE_WINDOW_HEIGHT 480
 
 static char* gmovie_subtitle_func(char* movieFilePath);
+static void gmovie_frame_func(int frame);
+
+// PT-BR: frames which have their own black edges.
+typedef struct MovieEdges {
+    int movie;
+    int firstFrame;
+    int lastFrame;
+    int left;
+    int right;
+} MovieEdges;
+
+static const MovieEdges movie_edges[] = {
+    // "Vault of the Future"
+    { MOVIE_INTRO, 306, 376, 8, 12 },
+};
+
+static int gmovie_current = -1;
 
 // 0x5053FC
 static const char* movie_list[MOVIE_COUNT] = {
@@ -61,6 +78,7 @@ int gmovie_init()
     movieSetVolume(volume);
 
     movieSetSubtitleFunc(gmovie_subtitle_func);
+    movieSetFrameFunc(gmovie_frame_func);
 
     memset(gmovie_played_list, 0, sizeof(gmovie_played_list));
 
@@ -129,6 +147,10 @@ int gmovie_play(int game_movie, int game_movie_flags)
         return -1;
     }
 
+    // PT-BR: all movies are 432x320 in the center of the window.
+    Rect movieArea = { 104, 80, 535, 399 };
+    win_set_fixed_picture(win, &movieArea);
+
     if ((game_movie_flags & GAME_MOVIE_STOP_MUSIC) != 0) {
         gsound_background_stop();
     } else if ((game_movie_flags & GAME_MOVIE_PAUSE_MUSIC) != 0) {
@@ -185,6 +207,7 @@ int gmovie_play(int game_movie, int game_movie_flags)
 
     moviefx_start(movieFilePath);
 
+    gmovie_current = game_movie;
     movieRun(win, movieFilePath);
 
     int v11 = 0;
@@ -251,6 +274,20 @@ int gmovie_play(int game_movie, int game_movie_flags)
     }
 
     return 0;
+}
+
+static void gmovie_frame_func(int frame)
+{
+    int left = 0;
+    int right = 0;
+    for (int index = 0; index < (int)(sizeof(movie_edges) / sizeof(movie_edges[0])); index++) {
+        const MovieEdges* edges = &(movie_edges[index]);
+        if (edges->movie == gmovie_current && frame >= edges->firstFrame && frame <= edges->lastFrame) {
+            left = edges->left;
+            right = edges->right;
+        }
+    }
+    svgaSetPictureEdges(left, right);
 }
 
 // 0x44EB04

@@ -157,6 +157,7 @@ int win_init(VideoOptions* video_options, int flags)
     if (GNW_input_init(flags) == -1) {
         return WINDOW_MANAGER_ERR_INITIALIZING_INPUT;
     }
+    mouseSetWindowScale(video_options->scale);
 
     GNW_intr_init();
 
@@ -313,6 +314,7 @@ int win_add(int x, int y, int width, int height, int color, int flags)
     w->clickedButton = 0;
     w->menuBar = NULL;
     w->blitProc = trans_buf_to_buf;
+    w->isFixedScreen = false;
     w->color = color;
     window_index[index] = num_windows;
     num_windows++;
@@ -712,6 +714,10 @@ void win_show(int win)
 
         window[v3] = w;
         window_index[w->id] = v3;
+        GNW_win_refresh(w, &(w->rect), NULL);
+    } else if ((w->flags & WINDOW_HIDDEN) == 0) {
+        // Match Fallout 2 CE's fix for DONT_MOVE_TOP windows that need an
+        // explicit redraw when shown from a hidden state.
         GNW_win_refresh(w, &(w->rect), NULL);
     }
 }
@@ -1128,6 +1134,66 @@ int win_get_top_win(int x, int y)
     }
 
     return -1;
+}
+
+// PT-BR: marks a 640x480 window as a fixed screen, only top `rows` are
+// important, the rest can be cut to fill a wide monitor.
+void win_set_fixed_screen(int win, int rows)
+{
+    Rect area = { 0, 0, 639, rows - 1 };
+    win_set_fixed_picture(win, &area);
+
+    Window* w = GNW_find(win);
+    if (w != NULL) {
+        w->fixedScreenIsPicture = false;
+    }
+}
+
+// PT-BR: marks a window which only shows a picture or a movie, there are no
+// controls. Default area is 640x480.
+void win_set_fixed_picture(int win, const Rect* area)
+{
+    static const Rect whole = { 0, 0, 639, 479 };
+
+    Window* w = GNW_find(win);
+    if (w != NULL) {
+        w->isFixedScreen = true;
+        w->fixedScreenIsPicture = true;
+        w->fixedScreenArea = area != NULL ? *area : whole;
+
+        // Some windows are larger, their content is in the center.
+        rectOffset(&(w->fixedScreenArea), (w->width - 640) / 2, (w->height - 480) / 2);
+    }
+}
+
+// PT-BR: finds the topmost visible fixed screen.
+bool win_get_fixed_screen(Rect* area, bool* isPicturePtr)
+{
+    if (!GNW_win_init_flag) {
+        return false;
+    }
+
+    for (int index = num_windows - 1; index >= 1; index--) {
+        Window* w = window[index];
+        if ((w->flags & WINDOW_HIDDEN) == 0 && w->isFixedScreen) {
+            rectCopy(area, &(w->fixedScreenArea));
+            rectOffset(area, w->rect.ulx, w->rect.uly);
+            *isPicturePtr = w->fixedScreenIsPicture;
+            return true;
+        }
+    }
+
+    return false;
+}
+
+bool win_any_visible()
+{
+    for (int index = num_windows - 1; index >= 1; index--) {
+        if ((window[index]->flags & WINDOW_HIDDEN) == 0) {
+            return true;
+        }
+    }
+    return false;
 }
 
 // 0x4C39D0

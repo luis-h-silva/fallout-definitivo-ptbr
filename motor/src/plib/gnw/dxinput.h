@@ -29,6 +29,12 @@ bool dxinput_flush_keyboard_buffer();
 bool dxinput_read_keyboard_buffer(KeyboardData* keyboardData);
 
 void handleMouseEvent(SDL_Event* event);
+void handleMouseEventsEnd();
+
+// PT-BR: use position of the system cursor instead of raw movement.
+extern bool gUseAbsoluteMouse;
+bool dxinput_get_absolute_position(int* x, int* y);
+void dxinput_set_absolute_mouse(bool enabled);
 
 } // namespace fallout
 

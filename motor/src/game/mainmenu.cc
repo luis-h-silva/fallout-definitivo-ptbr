@@ -7,6 +7,7 @@
 #include "game/art.h"
 #include "game/game.h"
 #include "game/gsound.h"
+#include "game/modopt.h"
 #include "game/options.h"
 #include "game/palette.h"
 #include "game/version.h"
@@ -15,6 +16,7 @@
 #include "plib/gnw/gnw.h"
 #include "plib/gnw/grbuf.h"
 #include "plib/gnw/input.h"
+#include "plib/gnw/memory.h"
 #include "plib/gnw/svga.h"
 #include "plib/gnw/text.h"
 
@@ -27,12 +29,22 @@ typedef enum MainMenuButton {
     MAIN_MENU_BUTTON_INTRO,
     MAIN_MENU_BUTTON_NEW_GAME,
     MAIN_MENU_BUTTON_LOAD_GAME,
+    MAIN_MENU_BUTTON_OPTIONS,
     MAIN_MENU_BUTTON_CREDITS,
     MAIN_MENU_BUTTON_EXIT,
     MAIN_MENU_BUTTON_COUNT,
 } MainMenuButton;
 
+// PT-BR: position of the panel with buttons in the original picture.
+#define MAIN_MENU_PANEL_X 401
+#define MAIN_MENU_PANEL_Y 21
+#define MAIN_MENU_PANEL_WIDTH 219
+#define MAIN_MENU_PANEL_HEIGHT 281
+
 static int main_menu_fatal_error();
+static bool main_menu_load_high_resolution_art();
+static void main_menu_free_high_resolution_art();
+static void main_menu_draw_footer(const char* text, int x, int y, int pitch);
 static void main_menu_play_sound(const char* fileName);
 
 // 0x505A84
@@ -50,6 +62,11 @@ static unsigned char* button_up_data = NULL;
 // 0x505A94
 static unsigned char* button_down_data = NULL;
 
+// PT-BR: art from the high resolution patch which is a part of Steam and GOG
+// versions: full picture without frame and panel with buttons.
+static Art* high_resolution_background = NULL;
+static Art* high_resolution_panel = NULL;
+
 // 0x505A98
 bool in_main_menu = false;
 
@@ -64,6 +81,7 @@ static int button_values[MAIN_MENU_BUTTON_COUNT] = {
     KEY_LOWERCASE_I,
     KEY_LOWERCASE_N,
     KEY_LOWERCASE_L,
+    KEY_LOWERCASE_O,
     KEY_LOWERCASE_C,
     KEY_LOWERCASE_E,
 };
@@ -73,6 +91,7 @@ static int return_values[MAIN_MENU_BUTTON_COUNT] = {
     MAIN_MENU_INTRO,
     MAIN_MENU_NEW_GAME,
     MAIN_MENU_LOAD_GAME,
+    MAIN_MENU_OPTIONS,
     MAIN_MENU_CREDITS,
     MAIN_MENU_EXIT,
 };
@@ -105,12 +124,16 @@ int main_menu_create()
 
     loadColorTable("color.pal");
 
-    int mainMenuWindowX = (screenGetWidth() - MAIN_MENU_WINDOW_WIDTH) / 2;
-    int mainMenuWindowY = (screenGetHeight() - MAIN_MENU_WINDOW_HEIGHT) / 2;
-    main_window = win_add(mainMenuWindowX,
-        mainMenuWindowY,
-        MAIN_MENU_WINDOW_WIDTH,
-        MAIN_MENU_WINDOW_HEIGHT,
+    const char* options_text = mod_options_button_text(true);
+    bool use_high_resolution_art = svgaGetFixedScreenMode() != FIXED_SCREEN_MODE_BORDERS
+        && main_menu_load_high_resolution_art();
+
+    int window_width = use_high_resolution_art ? screenGetWidth() : MAIN_MENU_WINDOW_WIDTH;
+    int window_height = use_high_resolution_art ? screenGetHeight() : MAIN_MENU_WINDOW_HEIGHT;
+    main_window = win_add((screenGetWidth() - window_width) / 2,
+        (screenGetHeight() - window_height) / 2,
+        window_width,
+        window_height,
         0,
         WINDOW_HIDDEN | WINDOW_MOVE_ON_TOP);
     if (main_window == -1) {
@@ -120,20 +143,41 @@ int main_menu_create()
 
     main_window_buf = win_get_buf(main_window);
 
-    // mainmenu.frm
-    int backgroundFid = art_id(OBJ_TYPE_INTERFACE, 140, 0, 0, 0);
-    background_data = art_ptr_lock_data(backgroundFid, 0, 0, &background_key);
-    if (background_data == NULL) {
-        // NOTE: Uninline.
-        return main_menu_fatal_error();
-    }
+    int panel_x = MAIN_MENU_PANEL_X;
+    int panel_y = MAIN_MENU_PANEL_Y;
+    int footer_y = 460;
+    if (use_high_resolution_art) {
+        // Everything except the panel is transparent.
+        panel_x = window_width - MAIN_MENU_PANEL_WIDTH - 30;
+        panel_y = 26;
+        footer_y = window_height - 20;
+        buf_fill(main_window_buf, window_width, window_height, window_width, 0);
+        trans_buf_to_buf(art_frame_data(high_resolution_panel, 0, 0),
+            MAIN_MENU_PANEL_WIDTH,
+            MAIN_MENU_PANEL_HEIGHT,
+            MAIN_MENU_PANEL_WIDTH,
+            main_window_buf + window_width * panel_y + panel_x,
+            window_width);
+    } else {
+        int visible_rows = panel_y + MAIN_MENU_PANEL_HEIGHT + 10;
+        win_set_fixed_screen(main_window, visible_rows);
+        footer_y = svgaGetFixedScreenVisibleRows(visible_rows) - 20;
 
-    buf_to_buf(background_data, MAIN_MENU_WINDOW_WIDTH,
-        MAIN_MENU_WINDOW_HEIGHT,
-        MAIN_MENU_WINDOW_WIDTH,
-        main_window_buf,
-        MAIN_MENU_WINDOW_WIDTH);
-    art_ptr_unlock(background_key);
+        // mainmenu.frm
+        int backgroundFid = art_id(OBJ_TYPE_INTERFACE, 140, 0, 0, 0);
+        background_data = art_ptr_lock_data(backgroundFid, 0, 0, &background_key);
+        if (background_data == NULL) {
+            // NOTE: Uninline.
+            return main_menu_fatal_error();
+        }
+
+        buf_to_buf(background_data, MAIN_MENU_WINDOW_WIDTH,
+            MAIN_MENU_WINDOW_HEIGHT,
+            MAIN_MENU_WINDOW_WIDTH,
+            main_window_buf,
+            MAIN_MENU_WINDOW_WIDTH);
+        art_ptr_unlock(background_key);
+    }
 
     int oldFont = text_curr();
     text_font(100);
@@ -141,14 +185,14 @@ int main_menu_create()
     // Copyright.
     msg.num = 14;
     if (message_search(&misc_message_file, &msg)) {
-        win_print(main_window, msg.text, 0, 15, 460, colorTable[21204] | 0x4000000 | 0x2000000);
+        main_menu_draw_footer(msg.text, 15, footer_y, window_width);
     }
 
     // Version.
     char version[VERSION_MAX];
     getverstr(version, sizeof(version));
     len = text_width(version);
-    win_print(main_window, version, 0, 615 - len, 460, colorTable[21204] | 0x4000000 | 0x2000000);
+    main_menu_draw_footer(version, window_width - 25 - len, footer_y, window_width);
 
     // menuup.frm
     fid = art_id(OBJ_TYPE_INTERFACE, 299, 0, 0, 0);
@@ -170,10 +214,22 @@ int main_menu_create()
         buttons[index] = -1;
     }
 
+    // Without the translation there is no text for options, leave the last row
+    // empty like in the original.
+    int rows[MAIN_MENU_BUTTON_COUNT];
+    int row = 0;
     for (int index = 0; index < MAIN_MENU_BUTTON_COUNT; index++) {
+        rows[index] = index == MAIN_MENU_BUTTON_OPTIONS && options_text == NULL ? -1 : row++;
+    }
+
+    for (int index = 0; index < MAIN_MENU_BUTTON_COUNT; index++) {
+        if (rows[index] == -1) {
+            continue;
+        }
+
         buttons[index] = win_register_button(main_window,
-            425,
-            index * 42 - index + 45,
+            panel_x + 24,
+            panel_y + 24 + 41 * rows[index],
             26,
             26,
             -1,
@@ -190,20 +246,33 @@ int main_menu_create()
         }
 
         win_register_button_mask(buttons[index], button_up_data);
+
+        // PT-BR: the whole row reacts to mouse, not only the red button.
+        win_button_set_label(buttons[index], 153);
     }
 
     text_font(104);
 
     for (int index = 0; index < MAIN_MENU_BUTTON_COUNT; index++) {
-        msg.num = 9 + index;
-        if (message_search(&misc_message_file, &msg)) {
-            len = text_width(msg.text);
-            text_to_buf(main_window_buf + MAIN_MENU_WINDOW_WIDTH * (42 * index - index + 46) + 520 - (len / 2),
-                msg.text,
-                MAIN_MENU_WINDOW_WIDTH - (520 - (len / 2)) - 1,
-                MAIN_MENU_WINDOW_WIDTH,
-                colorTable[21091]);
+        if (rows[index] == -1) {
+            continue;
         }
+
+        const char* text = options_text;
+        if (index != MAIN_MENU_BUTTON_OPTIONS) {
+            msg.num = index < MAIN_MENU_BUTTON_OPTIONS ? 9 + index : 8 + index;
+            if (!message_search(&misc_message_file, &msg)) {
+                continue;
+            }
+            text = msg.text;
+        }
+
+        int text_x = panel_x + 119 - text_width(text) / 2;
+        text_to_buf(main_window_buf + window_width * (panel_y + 25 + 41 * rows[index]) + text_x,
+            text,
+            window_width - text_x - 1,
+            window_width,
+            colorTable[21091]);
     }
 
     text_font(oldFont);
@@ -242,7 +311,10 @@ void main_menu_destroy()
 
     if (main_window != -1) {
         win_delete(main_window);
+        main_window = -1;
     }
+
+    main_menu_free_high_resolution_art();
 
     main_menu_created = false;
 }
@@ -266,6 +338,7 @@ void main_menu_hide(bool animate)
     }
 
     win_hide(main_window);
+    svgaSetUnderlay(NULL, 0, 0);
 
     main_menu_is_hidden = true;
 }
@@ -279,6 +352,12 @@ void main_menu_show(bool animate)
 
     if (!main_menu_is_hidden) {
         return;
+    }
+
+    if (high_resolution_background != NULL) {
+        svgaSetUnderlay(art_frame_data(high_resolution_background, 0, 0),
+            art_frame_width(high_resolution_background, 0, 0),
+            art_frame_length(high_resolution_background, 0, 0));
     }
 
     win_show(main_window);
@@ -401,6 +480,60 @@ static int main_menu_fatal_error()
     main_menu_destroy();
 
     return -1;
+}
+
+// PT-BR: small texts at the bottom are over bright parts of the picture, so they
+// have an outline.
+static void main_menu_draw_footer(const char* text, int x, int y, int pitch)
+{
+    unsigned char* dest = main_window_buf + pitch * y + x;
+    int length = pitch - x - 1;
+    if (svgaIsHdEnabled()) {
+        text_to_buf(dest, text, length, pitch, colorTable[21204] | FONT_SHADOW);
+        return;
+    }
+
+    // Very dark gray, black is transparent here.
+    int color = colorTable[(2 << 10) | (2 << 5) | 2];
+    for (int offset_y = -1; offset_y <= 1; offset_y++) {
+        for (int offset_x = -1; offset_x <= 1; offset_x++) {
+            text_to_buf(dest + pitch * offset_y + offset_x, text, length - offset_x, pitch, color);
+        }
+    }
+    text_to_buf(dest, text, length, pitch, colorTable[21204]);
+}
+
+static bool main_menu_load_high_resolution_art()
+{
+    high_resolution_background = load_frame("art\\intrface\\HR_MAINMENU.frm");
+    high_resolution_panel = load_frame("art\\intrface\\HR_MENU_BG.FRM");
+
+    if (high_resolution_background != NULL
+        && high_resolution_panel != NULL
+        && art_frame_width(high_resolution_background, 0, 0) >= MAIN_MENU_WINDOW_WIDTH
+        && art_frame_length(high_resolution_background, 0, 0) >= MAIN_MENU_WINDOW_HEIGHT
+        && art_frame_width(high_resolution_panel, 0, 0) == MAIN_MENU_PANEL_WIDTH
+        && art_frame_length(high_resolution_panel, 0, 0) == MAIN_MENU_PANEL_HEIGHT) {
+        return true;
+    }
+
+    main_menu_free_high_resolution_art();
+    return false;
+}
+
+static void main_menu_free_high_resolution_art()
+{
+    svgaSetUnderlay(NULL, 0, 0);
+
+    if (high_resolution_background != NULL) {
+        mem_free(high_resolution_background);
+        high_resolution_background = NULL;
+    }
+
+    if (high_resolution_panel != NULL) {
+        mem_free(high_resolution_panel);
+        high_resolution_panel = NULL;
+    }
 }
 
 // 0x4735C4

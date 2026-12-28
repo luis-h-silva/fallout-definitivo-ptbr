@@ -17,8 +17,15 @@ void FpsLimiter::mark()
 
 void FpsLimiter::throttle() const
 {
-    if (1000 / _fps > SDL_GetTicks() - _ticks) {
-        SDL_Delay(1000 / _fps - (SDL_GetTicks() - _ticks));
+#ifdef FALLOUT_SELFTEST
+    return;
+#endif
+    // PT-BR: the clock must be read once. Reading it twice could underflow the
+    // unsigned subtraction and freeze the game in a ~49 day delay.
+    unsigned int frame = 1000 / _fps;
+    unsigned int elapsed = SDL_GetTicks() - _ticks;
+    if (elapsed < frame) {
+        SDL_Delay(frame - elapsed);
     }
 }
 

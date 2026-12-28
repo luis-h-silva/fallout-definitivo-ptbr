@@ -1292,18 +1292,18 @@ int world_map(WorldMapContext ctx)
 
             scroll_dx = 0;
             scroll_dy = 0;
-            if (abs_mouse_x == 0) {
+            if (abs_mouse_x == scr_view.ulx) {
                 scroll_dx = -1;
                 autofollow = 0;
-            } else if (abs_mouse_x == screenGetWidth() - 1) {
+            } else if (abs_mouse_x == scr_view.lrx) {
                 scroll_dx = 1;
                 autofollow = 0;
             }
 
-            if (abs_mouse_y == 0) {
+            if (abs_mouse_y == scr_view.uly) {
                 scroll_dy = -1;
                 autofollow = 0;
-            } else if (abs_mouse_y == screenGetHeight() - 1) {
+            } else if (abs_mouse_y == scr_view.lry) {
                 scroll_dy = 1;
                 autofollow = 0;
             }
@@ -2702,6 +2702,7 @@ static int InitWorldMapData()
 
             return -1;
         }
+        win_set_fixed_screen(world_win, WM_WINDOW_HEIGHT);
 
         wwin_flag = 1;
     }
@@ -2739,6 +2740,7 @@ static int InitWorldMapData()
                 wmapbmp[WORLDMAP_FRM_LITTLE_RED_BUTTON_PRESSED],
                 NULL,
                 BUTTON_FLAG_TRANSPARENT);
+            win_button_set_label(TownBttns[index], 92);
             win_register_button_sound_func(TownBttns[index], gsound_red_butt_press, gsound_red_butt_release);
         }
 
@@ -2755,6 +2757,7 @@ static int InitWorldMapData()
             wmapbmp[WORLDMAP_FRM_LITTLE_RED_BUTTON_PRESSED],
             NULL,
             BUTTON_FLAG_TRANSPARENT);
+        win_button_set_label(WrldToggle, 75);
         win_register_button_sound_func(WrldToggle, gsound_red_butt_press, gsound_red_butt_release);
 
         tbutntgl = 1;
@@ -3292,6 +3295,7 @@ WorldMapContext town_map(WorldMapContext ctx)
             // FIXME: Leak lots of memory.
             return new_ctx;
         }
+        win_set_fixed_screen(world_win, WM_WINDOW_HEIGHT);
         wwin_flag = 1;
     }
 
@@ -3326,6 +3330,7 @@ WorldMapContext town_map(WorldMapContext ctx)
                 tmapbmp[TOWNMAP_FRM_LITTLE_RED_BUTTON_PRESSED],
                 NULL,
                 BUTTON_FLAG_TRANSPARENT);
+            win_button_set_label(TownBttns[index], 92);
             win_register_button_sound_func(TownBttns[index], gsound_red_butt_press, gsound_red_butt_release);
         }
 
@@ -3342,6 +3347,7 @@ WorldMapContext town_map(WorldMapContext ctx)
             tmapbmp[TOWNMAP_FRM_LITTLE_RED_BUTTON_PRESSED],
             NULL,
             BUTTON_FLAG_TRANSPARENT);
+        win_button_set_label(WrldToggle, 75);
         win_register_button_sound_func(WrldToggle, gsound_red_butt_press, gsound_red_butt_release);
 
         tbutntgl = 1;

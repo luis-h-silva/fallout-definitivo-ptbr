@@ -533,7 +533,7 @@ static int ai_find_attackers(Object* critter, Object** a2, Object** a3, Object**
         *a3 = NULL;
     }
 
-    if (*a4 != NULL) {
+    if (a4 != NULL) {
         *a4 = NULL;
     }
 
@@ -1336,12 +1336,6 @@ int combatai_switch_team(Object* critter, int team)
 
     critter->data.critter.combat.team = team;
 
-    if (critter->data.critter.combat.whoHitMeCid == -1) {
-        critter_set_who_hit_me(critter, NULL);
-        debug_printf("\nError: CombatData found with invalid who_hit_me!");
-        return -1;
-    }
-
     who_hit_me = critter->data.critter.combat.whoHitMe;
     if (who_hit_me != NULL) {
         if (who_hit_me->data.critter.combat.team == team) {
@@ -1431,8 +1425,16 @@ int combatai_msg(Object* critter, Attack* attack, int type, int delay)
         string = target_str;
         break;
     case AI_MESSAGE_TYPE_HIT:
+        // PT-BR: there are no taunts for uncalled shots, and the range for the
+        // last location ends with the last message.
+        if (attack->defenderHitLocation < 0 || attack->defenderHitLocation >= HIT_LOCATION_SPECIFIC_COUNT) {
+            return -1;
+        }
+
         start = ai->hit_start[attack->defenderHitLocation];
-        end = ai->hit_start[attack->defenderHitLocation + 1];
+        end = attack->defenderHitLocation + 1 < HIT_LOCATION_SPECIFIC_COUNT
+            ? ai->hit_start[attack->defenderHitLocation + 1]
+            : ai->last_msg;
         string = target_str;
         break;
     default:

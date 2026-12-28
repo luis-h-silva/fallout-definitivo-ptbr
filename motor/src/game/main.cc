@@ -13,6 +13,8 @@
 #include <limits.h>
 #include <stddef.h>
 
+#include "game/modopt.h"
+#include "game/modcfg.h"
 #include "game/amutex.h"
 #include "game/art.h"
 #include "game/credits.h"
@@ -24,6 +26,12 @@
 #include "game/gmovie.h"
 #include "game/gsound.h"
 #include "game/loadsave.h"
+#include "game/anim.h"
+#include "game/combat.h"
+#include "game/critter.h"
+#include "game/display.h"
+#include "game/gdialog.h"
+#include "game/intface.h"
 #include "game/mainmenu.h"
 #include "game/map.h"
 #include "game/object.h"
@@ -36,6 +44,9 @@
 #include "game/selfrun.h"
 #include "game/wordwrap.h"
 #include "game/worldmap.h"
+#include "selftest.h"
+#include <stdio.h>
+#include <stdlib.h>
 #include "plib/color/color.h"
 #include "plib/gnw/debug.h"
 #include "plib/gnw/gnw.h"
@@ -57,6 +68,8 @@ static int main_load_new(char* fname);
 static int main_loadgame_new();
 static void main_unload_new();
 static void main_game_loop();
+static void autosave_reset();
+static void autosave_process();
 static bool main_selfrun_init();
 static void main_selfrun_exit();
 static void main_selfrun_record();
@@ -96,8 +109,33 @@ int gnw_main(int argc, char** argv)
         return 1;
     }
 
-    gmovie_play(MOVIE_IPLOGO, GAME_MOVIE_FADE_IN);
-    gmovie_play(MOVIE_INTRO, 0);
+#ifdef FALLOUT_SELFTEST
+    if (getenv("SCENE") != NULL) {
+        // SCENE="<map> <npc name>" - opens a map (and a dialog) for screenshots.
+        char map[32];
+        char npc[64] = "";
+        sscanf(getenv("SCENE"), "%31s %63[^\n]", map, npc);
+        main_load_new(map);
+        extern void hdLabelsTest();
+        hdLabelsTest();
+        selftest_scene(npc);
+        main_game_loop();
+        return 0;
+    }
+
+    if (getenv("SELFTEST") != NULL) {
+        main_load_new(mainMap);
+        return selftest_main();
+    }
+#endif
+
+    if (!gModSettings.skipIntro) {
+        gmovie_play(MOVIE_IPLOGO, GAME_MOVIE_FADE_IN);
+        gmovie_play(MOVIE_INTRO, 0);
+    } else {
+        // Splash screen has its own colors.
+        palette_fade_to(black_palette);
+    }
 
     if (main_menu_create() == 0) {
         int language_filter = 1;
@@ -111,6 +149,7 @@ int gnw_main(int argc, char** argv)
             main_menu_show(1);
 
             mouse_show();
+            mod_options_audio_warning();
             int mainMenuRc = main_menu_loop();
             mouse_hide();
 
@@ -188,6 +227,19 @@ int gnw_main(int argc, char** argv)
             case MAIN_MENU_SCREENSAVER:
                 main_selfrun_play();
                 break;
+            case MAIN_MENU_OPTIONS:
+                // PT-BR: menu is created again because its look depends on
+                // settings.
+                main_menu_hide(true);
+                main_menu_destroy();
+                loadColorTable("color.pal");
+                palette_set_to(cmap);
+                mouse_show();
+                mod_options_screen(true);
+                mouse_hide();
+                palette_set_to(black_palette);
+                main_menu_create();
+                break;
             case MAIN_MENU_CREDITS:
                 main_menu_hide(true);
                 credits("credits.txt", -1, false);
@@ -223,7 +275,7 @@ int gnw_main(int argc, char** argv)
 // 0x4728CC
 static bool main_init_system(int argc, char** argv)
 {
-    if (game_init("FALLOUT", false, 0, 0, argc, argv) == -1) {
+    if (game_init("Fallout: Vers\xC3\xA3o Definitiva PT-BR", false, 0, 0, argc, argv) == -1) {
         return false;
     }
 
@@ -307,6 +359,50 @@ static void main_unload_new()
     map_exit();
 }
 
+static int autosave_last_map = -1;
+static bool autosave_pending = false;
+static unsigned int autosave_time = 0;
+
+// PT-BR: the first map after "new game" or "load game" is not saved.
+static void autosave_reset()
+{
+    autosave_last_map = map_get_index_number();
+    autosave_pending = false;
+}
+
+// PT-BR: saves the game shortly after player enters a new map, only when the
+// player could have pressed F6 himself.
+static void autosave_process()
+{
+    if (!gModSettings.autosave || game_user_wants_to_quit != 0) {
+        return;
+    }
+
+    int map = map_get_index_number();
+    if (map != autosave_last_map) {
+        autosave_last_map = map;
+        autosave_pending = true;
+        autosave_time = get_time();
+        return;
+    }
+
+    if (!autosave_pending || elapsed_time(autosave_time) < 2000) {
+        return;
+    }
+
+    if (isInCombat() || dialog_active() || critter_is_dead(obj_dude) || anim_busy(obj_dude) || !intface_is_enabled()) {
+        return;
+    }
+
+    autosave_pending = false;
+
+    if (AutoSaveGame() == 1) {
+        // "Jogo salvo automaticamente (espaco 10)." in Windows-1252.
+        char message[] = "Jogo salvo automaticamente (espa\xE7" "o 10).";
+        display_print(message);
+    }
+}
+
 // 0x472A54
 static void main_game_loop()
 {
@@ -319,6 +415,8 @@ static void main_game_loop()
 
     scr_enable();
 
+    autosave_reset();
+
     while (game_user_wants_to_quit == 0) {
         sharedFpsLimiter.mark();
 
@@ -328,6 +426,8 @@ static void main_game_loop()
         scripts_check_state();
 
         map_check_state();
+
+        autosave_process();
 
         if (main_game_paused != 0) {
             main_game_paused = 0;
@@ -509,6 +609,8 @@ static void main_death_scene()
         0,
         WINDOW_MOVE_ON_TOP);
     if (win != -1) {
+        win_set_fixed_picture(win, NULL);
+
         unsigned char* windowBuffer = win_get_buf(win);
         if (windowBuffer != NULL) {
             // DEATH.FRM

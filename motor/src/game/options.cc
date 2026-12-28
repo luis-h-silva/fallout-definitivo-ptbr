@@ -17,6 +17,7 @@
 #include "game/gsound.h"
 #include "game/loadsave.h"
 #include "game/message.h"
+#include "game/modopt.h"
 #include "game/scripts.h"
 #include "game/textobj.h"
 #include "game/tile.h"
@@ -37,7 +38,7 @@ namespace fallout {
 #define PREFERENCES_WINDOW_WIDTH 640
 #define PREFERENCES_WINDOW_HEIGHT 480
 
-#define OPTIONS_WINDOW_BUTTONS_COUNT 10
+#define OPTIONS_WINDOW_BUTTONS_COUNT 12
 #define PRIMARY_OPTION_VALUE_COUNT 4
 #define SECONDARY_OPTION_VALUE_COUNT 2
 
@@ -135,7 +136,6 @@ typedef struct PreferenceDescription {
 static int OptnStart();
 static int OptnEnd();
 static void ShadeScreen(bool a1);
-static int do_prefscreen();
 static int PrefStart();
 static void DoThing(int eventCode);
 static void UpdateThing(int index);
@@ -437,7 +437,10 @@ int do_options()
             }
         }
 
-        if (showPreferences) {
+        if (keyCode == 505) {
+            // PT-BR: settings of this version.
+            mod_options_screen(false);
+        } else if (showPreferences) {
             do_prefscreen();
         } else {
             switch (keyCode) {
@@ -516,12 +519,17 @@ static int OptnStart()
         memcpy(opbtns[index], opbmp[cycle + 1], ginfo[OPTIONS_WINDOW_FRM_BUTTON_ON].width * ginfo[OPTIONS_WINDOW_FRM_BUTTON_ON].height);
     }
 
+    // PT-BR: one more button, background is extended with its own middle part.
+    const char* modButtonText = mod_options_button_text(false);
+    int buttonStep = ginfo[OPTIONS_WINDOW_FRM_BUTTON_ON].height + 3;
+    int windowHeight = ginfo[OPTIONS_WINDOW_FRM_BACKGROUND].height + (modButtonText != NULL ? buttonStep : 0);
+
     int optionsWindowX = (screenGetWidth() - ginfo[OPTIONS_WINDOW_FRM_BACKGROUND].width) / 2;
-    int optionsWindowY = (screenGetHeight() - ginfo[OPTIONS_WINDOW_FRM_BACKGROUND].height) / 2 - 60;
+    int optionsWindowY = std::max((screenGetHeight() - windowHeight) / 2 - 60, 0);
     optnwin = win_add(optionsWindowX,
         optionsWindowY,
         ginfo[0].width,
-        ginfo[0].height,
+        windowHeight,
         256,
         WINDOW_MODAL | WINDOW_DONT_MOVE_TOP);
 
@@ -549,17 +557,34 @@ static int OptnStart()
     gmouse_set_cursor(MOUSE_CURSOR_ARROW);
 
     winbuf = win_get_buf(optnwin);
-    memcpy(winbuf, opbmp[OPTIONS_WINDOW_FRM_BACKGROUND], ginfo[OPTIONS_WINDOW_FRM_BACKGROUND].width * ginfo[OPTIONS_WINDOW_FRM_BACKGROUND].height);
+    if (modButtonText != NULL) {
+        int width = ginfo[OPTIONS_WINDOW_FRM_BACKGROUND].width;
+        int split = 128;
+        memcpy(winbuf, opbmp[OPTIONS_WINDOW_FRM_BACKGROUND], width * split);
+        memcpy(winbuf + width * split,
+            opbmp[OPTIONS_WINDOW_FRM_BACKGROUND] + width * (split - buttonStep),
+            width * (ginfo[OPTIONS_WINDOW_FRM_BACKGROUND].height - split + buttonStep));
+    } else {
+        memcpy(winbuf, opbmp[OPTIONS_WINDOW_FRM_BACKGROUND], ginfo[OPTIONS_WINDOW_FRM_BACKGROUND].width * ginfo[OPTIONS_WINDOW_FRM_BACKGROUND].height);
+    }
 
     text_font(103);
 
     int textY = (ginfo[OPTIONS_WINDOW_FRM_BUTTON_ON].height - text_height()) / 2 + 1;
     int buttonY = 17;
 
+    // Save, load, preferences, mod, exit, done.
+    static const int buttonKeyCodes[] = { 500, 501, 502, 505, 503, 504 };
+
     for (int index = 0; index < OPTIONS_WINDOW_BUTTONS_COUNT; index += 2) {
         char text[128];
 
-        const char* msg = getmsg(&optn_msgfl, &optnmesg, index / 2);
+        int keyCode = buttonKeyCodes[index / 2];
+        if (keyCode == 505 && modButtonText == NULL) {
+            continue;
+        }
+
+        const char* msg = keyCode == 505 ? modButtonText : getmsg(&optn_msgfl, &optnmesg, keyCode - 500);
         strcpy(text, msg);
 
         int textX = (ginfo[OPTIONS_WINDOW_FRM_BUTTON_ON].width - text_width(text)) / 2;
@@ -570,7 +595,7 @@ static int OptnStart()
         text_to_buf(opbtns[index] + ginfo[OPTIONS_WINDOW_FRM_BUTTON_ON].width * textY + textX, text, ginfo[OPTIONS_WINDOW_FRM_BUTTON_ON].width, ginfo[OPTIONS_WINDOW_FRM_BUTTON_ON].width, colorTable[18979]);
         text_to_buf(opbtns[index + 1] + ginfo[OPTIONS_WINDOW_FRM_BUTTON_ON].width * textY + textX, text, ginfo[OPTIONS_WINDOW_FRM_BUTTON_ON].width, ginfo[OPTIONS_WINDOW_FRM_BUTTON_ON].width, colorTable[14723]);
 
-        int btn = win_register_button(optnwin, 13, buttonY, ginfo[OPTIONS_WINDOW_FRM_BUTTON_ON].width, ginfo[OPTIONS_WINDOW_FRM_BUTTON_ON].height, -1, -1, -1, index / 2 + 500, opbtns[index], opbtns[index + 1], NULL, 32);
+        int btn = win_register_button(optnwin, 13, buttonY, ginfo[OPTIONS_WINDOW_FRM_BUTTON_ON].width, ginfo[OPTIONS_WINDOW_FRM_BUTTON_ON].height, -1, -1, -1, keyCode, opbtns[index], opbtns[index + 1], NULL, 32);
         if (btn != -1) {
             win_register_button_sound_func(btn, gsound_lrg_butt_press, gsound_lrg_butt_release);
         }
@@ -714,7 +739,7 @@ int PauseWindow(bool is_world_map)
         messageItemText,
         frmSizes[PAUSE_WINDOW_FRM_BACKGROUND].width,
         frmSizes[PAUSE_WINDOW_FRM_BACKGROUND].width,
-        colorTable[18979]);
+        colorTable[18979] | FONT_ALIGN_LEFT);
 
     text_font(104);
 
@@ -741,6 +766,7 @@ int PauseWindow(bool is_world_map)
         frmData[PAUSE_WINDOW_FRM_LITTLE_RED_BUTTON_DOWN],
         NULL,
         BUTTON_FLAG_TRANSPARENT);
+    win_button_set_label(doneBtn, 62);
     if (doneBtn != -1) {
         win_register_button_sound_func(doneBtn, gsound_red_butt_press, gsound_red_butt_release);
     }
@@ -828,8 +854,34 @@ static void ShadeScreen(bool is_world_map)
     mouse_show();
 }
 
+// PT-BR: preferences can be opened from the main menu, texts are normally
+// loaded by the options window.
+void show_preferences(bool load_texts)
+{
+    if (load_texts) {
+        if (!message_init(&optn_msgfl)) {
+            return;
+        }
+
+        char path[COMPAT_MAX_PATH];
+        snprintf(path, sizeof(path), "%s%s", msg_path, "options.msg");
+        if (!message_load(&optn_msgfl, path)) {
+            message_exit(&optn_msgfl);
+            return;
+        }
+    }
+
+    int old_font = text_curr();
+    do_prefscreen();
+    text_font(old_font);
+
+    if (load_texts) {
+        message_exit(&optn_msgfl);
+    }
+}
+
 // 0x481E84
-static int do_prefscreen()
+int do_prefscreen()
 {
     if (PrefStart() == -1) {
         debug_printf("\nPREFERENCE MENU: Error loading preference dialog data!\n");
@@ -933,6 +985,8 @@ static int PrefStart()
         return -1;
     }
 
+    win_set_fixed_screen(prfwin, PREFERENCES_WINDOW_HEIGHT);
+
     prefbuf = win_get_buf(prfwin);
     memcpy(prefbuf,
         prfbmp[PREFERENCES_WINDOW_FRM_BACKGROUND],
@@ -970,25 +1024,25 @@ static int PrefStart()
 
     for (i = 0; i < SECONDARY_PREF_COUNT; i++) {
         messageItemText = getmsg(&optn_msgfl, &optnmesg, messageItemId++);
-        text_to_buf(prefbuf + PREFERENCES_WINDOW_WIDTH * row2Ytab[i] + 206, messageItemText, PREFERENCES_WINDOW_WIDTH, PREFERENCES_WINDOW_WIDTH, colorTable[18979]);
+        text_to_buf(prefbuf + PREFERENCES_WINDOW_WIDTH * row2Ytab[i] + 206, messageItemText, PREFERENCES_WINDOW_WIDTH, PREFERENCES_WINDOW_WIDTH, colorTable[18979] | FONT_ALIGN_LEFT);
     }
 
     for (i = 0; i < RANGE_PREF_COUNT; i++) {
         messageItemText = getmsg(&optn_msgfl, &optnmesg, messageItemId++);
-        text_to_buf(prefbuf + PREFERENCES_WINDOW_WIDTH * row3Ytab[i] + 384, messageItemText, PREFERENCES_WINDOW_WIDTH, PREFERENCES_WINDOW_WIDTH, colorTable[18979]);
+        text_to_buf(prefbuf + PREFERENCES_WINDOW_WIDTH * row3Ytab[i] + 384, messageItemText, PREFERENCES_WINDOW_WIDTH, PREFERENCES_WINDOW_WIDTH, colorTable[18979] | FONT_ALIGN_LEFT);
     }
 
     // DEFAULT
     messageItemText = getmsg(&optn_msgfl, &optnmesg, 120);
-    text_to_buf(prefbuf + PREFERENCES_WINDOW_WIDTH * 449 + 43, messageItemText, PREFERENCES_WINDOW_WIDTH, PREFERENCES_WINDOW_WIDTH, colorTable[18979]);
+    text_to_buf(prefbuf + PREFERENCES_WINDOW_WIDTH * 449 + 43, messageItemText, PREFERENCES_WINDOW_WIDTH, PREFERENCES_WINDOW_WIDTH, colorTable[18979] | FONT_ALIGN_LEFT);
 
     // DONE
     messageItemText = getmsg(&optn_msgfl, &optnmesg, 4);
-    text_to_buf(prefbuf + PREFERENCES_WINDOW_WIDTH * 449 + 169, messageItemText, PREFERENCES_WINDOW_WIDTH, PREFERENCES_WINDOW_WIDTH, colorTable[18979]);
+    text_to_buf(prefbuf + PREFERENCES_WINDOW_WIDTH * 449 + 169, messageItemText, PREFERENCES_WINDOW_WIDTH, PREFERENCES_WINDOW_WIDTH, colorTable[18979] | FONT_ALIGN_LEFT);
 
     // CANCEL
     messageItemText = getmsg(&optn_msgfl, &optnmesg, 121);
-    text_to_buf(prefbuf + PREFERENCES_WINDOW_WIDTH * 449 + 283, messageItemText, PREFERENCES_WINDOW_WIDTH, PREFERENCES_WINDOW_WIDTH, colorTable[18979]);
+    text_to_buf(prefbuf + PREFERENCES_WINDOW_WIDTH * 449 + 283, messageItemText, PREFERENCES_WINDOW_WIDTH, PREFERENCES_WINDOW_WIDTH, colorTable[18979] | FONT_ALIGN_LEFT);
 
     // Affect player speed
     text_font(101);
@@ -1071,6 +1125,7 @@ static int PrefStart()
         prfbmp[PREFERENCES_WINDOW_FRM_LITTLE_RED_BUTTON_DOWN],
         NULL,
         BUTTON_FLAG_TRANSPARENT);
+    win_button_set_label(btn, 88);
     if (btn != -1) {
         win_register_button_sound_func(btn, gsound_red_butt_press, gsound_red_butt_release);
     }
@@ -1089,6 +1144,7 @@ static int PrefStart()
         prfbmp[PREFERENCES_WINDOW_FRM_LITTLE_RED_BUTTON_DOWN],
         NULL,
         BUTTON_FLAG_TRANSPARENT);
+    win_button_set_label(btn, 72);
     if (btn != -1) {
         win_register_button_sound_func(btn, gsound_red_butt_press, gsound_red_butt_release);
     }
@@ -1107,6 +1163,7 @@ static int PrefStart()
         prfbmp[PREFERENCES_WINDOW_FRM_LITTLE_RED_BUTTON_DOWN],
         NULL,
         BUTTON_FLAG_TRANSPARENT);
+    win_button_set_label(btn, 80);
     if (btn != -1) {
         win_register_button_sound_func(btn, gsound_red_butt_press, gsound_red_butt_release);
     }

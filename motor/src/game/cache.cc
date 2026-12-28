@@ -132,6 +132,15 @@ bool cache_lock(Cache* cache, int key, void** data, CacheEntry** cacheEntryPtr)
         return false;
     }
 
+#ifdef FALLOUT_SELFTEST
+    if (rc == 3) {
+        extern void heap_selftest(Heap * heap, const char* where);
+        char where[64];
+        snprintf(where, sizeof(where), "loaded %x", key);
+        heap_selftest(&(cache->heap), where);
+    }
+#endif
+
     CacheEntry* cacheEntry = cache->entries[index];
     if (cacheEntry->referenceCount == 0) {
         if (!heap_lock(&(cache->heap), cacheEntry->heapHandleIndex, &(cacheEntry->data))) {

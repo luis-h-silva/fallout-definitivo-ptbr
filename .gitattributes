@@ -1,0 +1,6 @@
+* text=auto eol=lf
+dados/** -text
+pacote/** -text
+instalador/** -text
+motor/** -text
+*.jpg binary

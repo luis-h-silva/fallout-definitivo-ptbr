@@ -7,7 +7,7 @@ namespace fallout {
 // 0x4A10C0
 char* getverstr(char* dest, size_t size)
 {
-    snprintf(dest, size, "FALLOUT %d.%d", VERSION_MAJOR, VERSION_MINOR);
+    snprintf(dest, size, "FALLOUT PT-BR 1.0");
     return dest;
 }
 

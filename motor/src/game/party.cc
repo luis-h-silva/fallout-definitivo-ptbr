@@ -3,6 +3,8 @@
 #include <stdio.h>
 #include <string.h>
 
+#include <vector>
+
 #include "game/anim.h"
 #include "game/combatai.h"
 #include "game/config.h"
@@ -775,6 +777,7 @@ static int partyMemberClearItemList()
 // 0x485FC8
 static int partyFixMultipleMembers()
 {
+    std::vector<Object*> doubles;
     Object* object;
     int critterCount;
     bool v1;
@@ -837,7 +840,9 @@ static int partyFixMultipleMembers()
                         }
                     }
 
-                    obj_erase_object(object, NULL);
+                    // PT-BR: erased after the loop, `obj_find_next` needs this
+                    // object to find the next one.
+                    doubles.push_back(object);
                 } else {
                     debug_printf("\nError: Attempting to destroy evil critter doppleganger FAILED!");
                 }
@@ -845,6 +850,10 @@ static int partyFixMultipleMembers()
         }
 
         object = obj_find_next();
+    }
+
+    for (Object* duplicate : doubles) {
+        obj_erase_object(duplicate, NULL);
     }
 
     for (index = 0; index < partyMemberCount; index++) {

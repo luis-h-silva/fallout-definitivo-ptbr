@@ -321,6 +321,7 @@ bool select_init()
     if (select_window_id == -1) {
         return select_fatal_error(false);
     }
+    win_set_fixed_screen(select_window_id, CS_WINDOW_HEIGHT);
 
     select_window_buffer = win_get_buf(select_window_id);
     if (select_window_buffer == NULL) {
@@ -446,6 +447,7 @@ bool select_init()
         take_button_down,
         NULL,
         BUTTON_FLAG_TRANSPARENT);
+    win_button_set_label(take_button, 130);
     if (take_button == -1) {
         return select_fatal_error(false);
     }
@@ -477,6 +479,7 @@ bool select_init()
         modify_button_down,
         NULL,
         BUTTON_FLAG_TRANSPARENT);
+    win_button_set_label(modify_button, 110);
     if (modify_button == -1) {
         return select_fatal_error(false);
     }
@@ -509,6 +512,7 @@ bool select_init()
         create_button_down,
         NULL,
         BUTTON_FLAG_TRANSPARENT);
+    win_button_set_label(create_button, 215);
     if (create_button == -1) {
         return select_fatal_error(false);
     }
@@ -541,6 +545,7 @@ bool select_init()
         back_button_down,
         NULL,
         BUTTON_FLAG_TRANSPARENT);
+    win_button_set_label(back_button, 100);
     if (back_button == -1) {
         return select_fatal_error(false);
     }

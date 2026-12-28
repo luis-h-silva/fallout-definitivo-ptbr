@@ -23,6 +23,7 @@ typedef enum MovieExtendedFlags {
 typedef char*(MovieSubtitleFunc)(char* movieFilePath);
 typedef void(MoviePaletteFunc)(unsigned char* palette, int start, int end);
 typedef void(MovieUpdateCallbackProc)(int frame);
+typedef void(MovieFrameProc)(int frame);
 typedef void(MovieFrameGrabProc)(unsigned char* data, int width, int height, int pitch);
 typedef void(MovieCaptureFrameProc)(unsigned char* data, int width, int height, int pitch, int movieX, int movieY, int movieWidth, int movieHeight);
 typedef void(MoviePreDrawFunc)(int win, Rect* rect);
@@ -34,6 +35,7 @@ void movieSetPreDrawFunc(MoviePreDrawFunc* func);
 void movieSetFailedOpenFunc(MovieFailedOpenFunc* func);
 void movieSetFunc(MovieStartFunc* startFunc, MovieEndFunc* endFunc);
 void movieSetFrameGrabFunc(MovieFrameGrabProc* func);
+void movieSetFrameFunc(MovieFrameProc* func);
 void movieSetCaptureFrameFunc(MovieCaptureFrameProc* func);
 void initMovie();
 void movieClose();

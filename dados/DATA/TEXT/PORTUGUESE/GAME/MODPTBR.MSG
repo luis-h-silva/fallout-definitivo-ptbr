@@ -1,0 +1,39 @@
+{100}{}{MOD PT-BR}
+{101}{}{PRONTO}
+{102}{}{CANCELAR}
+{103}{}{OPÇÕES}
+{104}{}{MOD PT-BR}
+{105}{}{Ajustes salvos.}
+{106}{}{O tamanho da imagem muda na próxima vez que o jogo abrir.}
+{107}{}{Não deu para salvar os ajustes.}
+{108}{}{Verifique se a pasta do jogo permite gravação.}
+{109}{}{O jogo está sem som.}
+{110}{}{O Windows não abriu nenhuma saída de som.}
+{111}{}{O problema é do computador, não do jogo.}
+{112}{}{Use Reiniciar no Windows e tente de novo.}
+{120}{}{Tela}
+{121}{}{Jogo}
+{200}{}{Modo de tela}
+{201}{}{Monitor}
+{202}{}{Tamanho da imagem}
+{203}{}{Imagem em HD}
+{204}{}{Realçar textos}
+{205}{}{Shift destaca itens}
+{206}{}{Salvar ao mudar de mapa}
+{207}{}{Pular abertura}
+{208}{}{Preferências do jogo}
+{300}{}{Tela cheia sem moldura}
+{301}{}{Janela}
+{302}{}{Janela sem moldura}
+{310}{}{Monitor %d}
+{320}{}{Automático (%dx)}
+{500}{}{O jogo continua na tela quando você usa outro programa. Alt+Enter troca com a janela.}
+{501}{}{Em qual monitor o jogo fica.}
+{502}{}{Maior deixa tudo grande, menor mostra mais do mapa. Muda ao reabrir o jogo.}
+{503}{}{Vídeos, menus, cenário e textos em alta definição, feitos pela placa de vídeo.}
+{504}{}{Letras mais claras e com contorno escuro.}
+{505}{}{Segure Shift esquerdo para ver itens, baús e corpos com itens.}
+{506}{}{Usa o espaço 10 e nunca apaga um jogo que você salvou.}
+{507}{}{Vai direto para o menu, sem a Interplay e a introdução.}
+{508}{}{Dificuldade, violência, legendas, som, brilho e mouse.}
+{520}{}{A placa de vídeo deste computador não dá conta da imagem em HD. Só os textos ficam em HD.}

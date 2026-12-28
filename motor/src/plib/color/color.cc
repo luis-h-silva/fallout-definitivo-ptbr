@@ -202,11 +202,34 @@ int Color2RGB(int a1)
     return (((v1 << 5) | v2) << 5) | v3;
 }
 
+static bool isSingleColor(const unsigned char* palette)
+{
+    for (int index = 3; index < 768; index++) {
+        if (palette[index] != palette[index % 3]) {
+            return false;
+        }
+    }
+    return true;
+}
+
 // Performs animated palette transition.
 //
 // 0x4BFEE0
 void fadeSystemPalette(unsigned char* oldPalette, unsigned char* newPalette, int steps)
 {
+    // PT-BR: one of them is usually black or white, the picture does not change.
+    bool isFromColor = isSingleColor(oldPalette);
+    bool isToColor = isSingleColor(newPalette);
+    bool isFade = isFromColor != isToColor;
+    if (isFade) {
+        const unsigned char* bright = isToColor ? oldPalette : newPalette;
+        unsigned char palette[768];
+        for (int index = 0; index < 768; index++) {
+            palette[index] = currentGammaTable[bright[index]];
+        }
+        svgaBeginFade(palette, isToColor ? newPalette : oldPalette);
+    }
+
     for (int step = 0; step < steps; step++) {
         sharedFpsLimiter.mark();
 
@@ -223,13 +246,18 @@ void fadeSystemPalette(unsigned char* oldPalette, unsigned char* newPalette, int
         }
 
         setSystemPalette(palette);
+        if (isFade) {
+            svgaSetFade(isToColor ? (double)step / steps : 1.0 - (double)step / steps);
+        }
         renderPresent();
         sharedFpsLimiter.throttle();
     }
 
     sharedFpsLimiter.mark();
     setSystemPalette(newPalette);
+    svgaSetFade(isToColor ? 1.0 : 0.0);
     renderPresent();
+    svgaEndFade();
     sharedFpsLimiter.throttle();
 }
 

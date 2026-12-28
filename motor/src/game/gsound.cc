@@ -636,7 +636,10 @@ int gsound_background_play(const char* fileName, int a2, int a3, int a4)
     background_storage_requested = a3;
     background_loop_requested = a4;
 
-    strcpy(background_fname_requested, fileName);
+    // PT-BR: the last track is restarted by passing the very same buffer.
+    if (fileName != background_fname_requested) {
+        strcpy(background_fname_requested, fileName);
+    }
 
     if (!gsound_initialized) {
         return -1;

@@ -578,6 +578,11 @@ static void refresh_mapper(Rect* rect, int elevation)
         return;
     }
 
+    // PT-BR: ignore malformed rects.
+    if (rectToUpdate.lrx < rectToUpdate.ulx || rectToUpdate.lry < rectToUpdate.uly) {
+        return;
+    }
+
     buf_fill(buf + buf_full * rectToUpdate.uly + rectToUpdate.ulx,
         rectToUpdate.lrx - rectToUpdate.ulx + 1,
         rectToUpdate.lry - rectToUpdate.uly + 1,
@@ -598,6 +603,11 @@ static void refresh_game(Rect* rect, int elevation)
     Rect rectToUpdate;
 
     if (rect_inside_bound(rect, &buf_rect, &rectToUpdate) == -1) {
+        return;
+    }
+
+    // PT-BR: ignore malformed rects.
+    if (rectToUpdate.lrx < rectToUpdate.ulx || rectToUpdate.lry < rectToUpdate.uly) {
         return;
     }
 
@@ -2015,6 +2025,16 @@ void tile_update_bounds_base()
                 max_y = y;
             }
         }
+    }
+
+    if (min_x > max_x) {
+        // PT-BR: there are no scroll blockers on this elevation, do not limit
+        // the view (sentinel values used to overflow here).
+        tile_bounds_left_off = -(1 << 20);
+        tile_bounds_top_off = -(1 << 20);
+        tile_bounds_right_off = 1 << 20;
+        tile_bounds_bottom_off = 1 << 20;
+        return;
     }
 
     // Translate bounding rectangle in screen coordinates (which are relative

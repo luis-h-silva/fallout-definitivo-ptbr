@@ -941,20 +941,22 @@ static int CharEditStart()
         return -1;
     }
 
+    win_set_fixed_screen(edit_win, EDITOR_WINDOW_HEIGHT);
+
     win_buf = win_get_buf(edit_win);
-    memcpy(win_buf, bckgnd, 640 * 480);
+    buf_to_buf(bckgnd, 640, 480, 640, win_buf, 640);
 
     if (glblmode) {
         text_font(103);
 
         // CHAR POINTS
         str = getmsg(&editor_message_file, &mesg, 116);
-        text_to_buf(win_buf + (286 * 640) + 14, str, 640, 640, colorTable[18979]);
+        text_to_buf(win_buf + (286 * 640) + 14, str, 640, 640, colorTable[18979] | FONT_ALIGN_LEFT);
         PrintBigNum(126, 282, 0, character_points, 0, edit_win);
 
         // OPTIONS
         str = getmsg(&editor_message_file, &mesg, 101);
-        text_to_buf(win_buf + (454 * 640) + 363, str, 640, 640, colorTable[18979]);
+        text_to_buf(win_buf + (454 * 640) + 363, str, 640, 640, colorTable[18979] | FONT_ALIGN_LEFT);
 
         // OPTIONAL TRAITS
         str = getmsg(&editor_message_file, &mesg, 139);
@@ -1050,7 +1052,7 @@ static int CharEditStart()
 
         // PRINT
         str = getmsg(&editor_message_file, &mesg, 103);
-        text_to_buf(win_buf + (EDITOR_WINDOW_WIDTH * PRINT_BTN_Y) + PRINT_BTN_X, str, EDITOR_WINDOW_WIDTH, EDITOR_WINDOW_WIDTH, colorTable[18979]);
+        text_to_buf(win_buf + (EDITOR_WINDOW_WIDTH * PRINT_BTN_Y) + PRINT_BTN_X, str, EDITOR_WINDOW_WIDTH, EDITOR_WINDOW_WIDTH, colorTable[18979] | FONT_ALIGN_LEFT);
 
         PrintLevelWin();
     }
@@ -1059,11 +1061,11 @@ static int CharEditStart()
 
     // CANCEL
     str = getmsg(&editor_message_file, &mesg, 102);
-    text_to_buf(win_buf + (EDITOR_WINDOW_WIDTH * CANCEL_BTN_Y) + CANCEL_BTN_X, str, EDITOR_WINDOW_WIDTH, EDITOR_WINDOW_WIDTH, colorTable[18979]);
+    text_to_buf(win_buf + (EDITOR_WINDOW_WIDTH * CANCEL_BTN_Y) + CANCEL_BTN_X, str, EDITOR_WINDOW_WIDTH, EDITOR_WINDOW_WIDTH, colorTable[18979] | FONT_ALIGN_LEFT);
 
     // DONE
     str = getmsg(&editor_message_file, &mesg, 100);
-    text_to_buf(win_buf + (EDITOR_WINDOW_WIDTH * DONE_BTN_Y) + DONE_BTN_X, str, EDITOR_WINDOW_WIDTH, EDITOR_WINDOW_WIDTH, colorTable[18979]);
+    text_to_buf(win_buf + (EDITOR_WINDOW_WIDTH * DONE_BTN_Y) + DONE_BTN_X, str, EDITOR_WINDOW_WIDTH, EDITOR_WINDOW_WIDTH, colorTable[18979] | FONT_ALIGN_LEFT);
 
     PrintBasicStat(RENDER_ALL_STATS, 0, 0);
     ListDrvdStats();
@@ -1335,6 +1337,7 @@ static int CharEditStart()
         grphbmp[EDITOR_GRAPHIC_LILTTLE_RED_BUTTON_DOWN],
         NULL,
         BUTTON_FLAG_TRANSPARENT);
+    win_button_set_label(btn, 72);
     if (btn != -1) {
         win_register_button_sound_func(btn, gsound_red_butt_press, gsound_red_butt_release);
     }
@@ -1353,6 +1356,7 @@ static int CharEditStart()
         grphbmp[EDITOR_GRAPHIC_LILTTLE_RED_BUTTON_DOWN],
         0,
         BUTTON_FLAG_TRANSPARENT);
+    win_button_set_label(btn, 72);
     if (btn != -1) {
         win_register_button_sound_func(btn, gsound_red_butt_press, gsound_red_butt_release);
     }
@@ -1371,6 +1375,7 @@ static int CharEditStart()
         grphbmp[24],
         0,
         BUTTON_FLAG_TRANSPARENT);
+    win_button_set_label(btn, 72);
     if (btn != -1) {
         win_register_button_sound_func(btn, gsound_red_butt_press, gsound_red_butt_release);
     }
@@ -2020,7 +2025,10 @@ static void PrintBasicStat(int stat, bool animate, int previousValue)
         color = colorTable[992];
     }
 
-    off = 640 * (StatYpos[stat] + 8) + 103;
+    // PT-BR: without the + and - buttons the box is wider. The longest level
+    // ("Excelente") fills it, so it starts 2 pixels earlier.
+    const int levelWidth = glblmode ? 44 : 58;
+    off = 640 * (StatYpos[stat] + 8) + (glblmode ? 103 : 101);
 
     // TODO: The original code is different.
     if (glblmode) {
@@ -2038,7 +2046,7 @@ static void PrintBasicStat(int stat, bool animate, int previousValue)
 
         PrintBigNum(58, StatYpos[stat], flags, value, previousValue, edit_win);
 
-        buf_to_buf(bckgnd + off, 40, text_height(), 640, win_buf + off, 640);
+        buf_to_buf(bckgnd + off, levelWidth, text_height(), 640, win_buf + off, 640);
 
         messageListItemId = stat_level(obj_dude, stat) + 199;
         if (messageListItemId > 210) {
@@ -2046,11 +2054,11 @@ static void PrintBasicStat(int stat, bool animate, int previousValue)
         }
 
         description = getmsg(&editor_message_file, &mesg, messageListItemId);
-        text_to_buf(win_buf + 640 * (StatYpos[stat] + 8) + 103, description, 640, 640, color);
+        text_to_buf(win_buf + off, description, 640, 640, color);
     } else {
         value = stat_level(obj_dude, stat);
         PrintBigNum(58, StatYpos[stat], 0, value, 0, edit_win);
-        buf_to_buf(bckgnd + off, 40, text_height(), 640, win_buf + off, 640);
+        buf_to_buf(bckgnd + off, levelWidth, text_height(), 640, win_buf + off, 640);
 
         value = stat_level(obj_dude, stat);
         if (value > 10) {
@@ -2498,7 +2506,7 @@ static void ListSkills(int a1)
 
     // SKILLS
     str = getmsg(&editor_message_file, &mesg, 117);
-    text_to_buf(win_buf + 640 * 5 + 380, str, 640, 640, colorTable[18979]);
+    text_to_buf(win_buf + 640 * 5 + 380, str, 640, 640, colorTable[18979] | FONT_ALIGN_LEFT);
 
     if (!glblmode) {
         // SKILL POINTS
@@ -2856,7 +2864,7 @@ static int NameWindow()
     text_font(103);
 
     text = getmsg(&editor_message_file, &mesg, 100);
-    text_to_buf(windowBuf + windowWidth * 44 + 50, text, windowWidth, windowWidth, colorTable[18979]);
+    text_to_buf(windowBuf + windowWidth * 44 + 50, text, windowWidth, windowWidth, colorTable[18979] | FONT_ALIGN_LEFT);
 
     int doneBtn = win_register_button(win,
         26,
@@ -2871,6 +2879,7 @@ static int NameWindow()
         grphbmp[EDITOR_GRAPHIC_LILTTLE_RED_BUTTON_DOWN],
         NULL,
         BUTTON_FLAG_TRANSPARENT);
+    win_button_set_label(doneBtn, 62);
     if (doneBtn != -1) {
         win_register_button_sound_func(doneBtn, gsound_red_butt_press, gsound_red_butt_release);
     }
@@ -2993,7 +3002,7 @@ static int AgeWindow()
     text_font(103);
 
     messageListItemText = getmsg(&editor_message_file, &mesg, 100);
-    text_to_buf(windowBuf + windowWidth * 44 + 50, messageListItemText, windowWidth, windowWidth, colorTable[18979]);
+    text_to_buf(windowBuf + windowWidth * 44 + 50, messageListItemText, windowWidth, windowWidth, colorTable[18979] | FONT_ALIGN_LEFT);
 
     age = stat_level(obj_dude, STAT_AGE);
     PrintBigNum(55, 10, 0, age, 0, win);
@@ -3011,6 +3020,7 @@ static int AgeWindow()
         grphbmp[EDITOR_GRAPHIC_LILTTLE_RED_BUTTON_DOWN],
         NULL,
         BUTTON_FLAG_TRANSPARENT);
+    win_button_set_label(doneBtn, 62);
     if (doneBtn != -1) {
         win_register_button_sound_func(doneBtn, gsound_red_butt_press, gsound_red_butt_release);
     }
@@ -3218,7 +3228,7 @@ static void SexWindow()
     text_font(103);
 
     text = getmsg(&editor_message_file, &mesg, 100);
-    text_to_buf(windowBuf + windowWidth * 48 + 52, text, windowWidth, windowWidth, colorTable[18979]);
+    text_to_buf(windowBuf + windowWidth * 48 + 52, text, windowWidth, windowWidth, colorTable[18979] | FONT_ALIGN_LEFT);
 
     int doneBtn = win_register_button(win,
         28,
@@ -3233,6 +3243,7 @@ static void SexWindow()
         grphbmp[EDITOR_GRAPHIC_LILTTLE_RED_BUTTON_DOWN],
         NULL,
         BUTTON_FLAG_TRANSPARENT);
+    win_button_set_label(doneBtn, 62);
     if (doneBtn != -1) {
         win_register_button_sound_func(doneBtn, gsound_red_butt_press, gsound_red_butt_release);
     }
@@ -5342,6 +5353,7 @@ static int perks_dialog()
         grphbmp[EDITOR_GRAPHIC_LILTTLE_RED_BUTTON_DOWN],
         NULL,
         BUTTON_FLAG_TRANSPARENT);
+    win_button_set_label(btn, 72);
     if (btn != -1) {
         win_register_button_sound_func(btn, gsound_red_butt_press, gsound_red_butt_release);
     }
@@ -5359,6 +5371,7 @@ static int perks_dialog()
         grphbmp[EDITOR_GRAPHIC_LILTTLE_RED_BUTTON_DOWN],
         NULL,
         BUTTON_FLAG_TRANSPARENT);
+    win_button_set_label(btn, 80);
     if (btn != -1) {
         win_register_button_sound_func(btn, gsound_red_butt_press, gsound_red_butt_release);
     }
@@ -5417,15 +5430,15 @@ static int perks_dialog()
 
     // PICK A NEW PERK
     msg = getmsg(&editor_message_file, &mesg, 152);
-    text_to_buf(pwin_buf + PERK_WINDOW_WIDTH * 16 + 49, msg, PERK_WINDOW_WIDTH, PERK_WINDOW_WIDTH, colorTable[18979]);
+    text_to_buf(pwin_buf + PERK_WINDOW_WIDTH * 16 + 49, msg, PERK_WINDOW_WIDTH, PERK_WINDOW_WIDTH, colorTable[18979] | FONT_ALIGN_LEFT);
 
     // DONE
     msg = getmsg(&editor_message_file, &mesg, 100);
-    text_to_buf(pwin_buf + PERK_WINDOW_WIDTH * 186 + 69, msg, PERK_WINDOW_WIDTH, PERK_WINDOW_WIDTH, colorTable[18979]);
+    text_to_buf(pwin_buf + PERK_WINDOW_WIDTH * 186 + 69, msg, PERK_WINDOW_WIDTH, PERK_WINDOW_WIDTH, colorTable[18979] | FONT_ALIGN_LEFT);
 
     // CANCEL
     msg = getmsg(&editor_message_file, &mesg, 102);
-    text_to_buf(pwin_buf + PERK_WINDOW_WIDTH * 186 + 171, msg, PERK_WINDOW_WIDTH, PERK_WINDOW_WIDTH, colorTable[18979]);
+    text_to_buf(pwin_buf + PERK_WINDOW_WIDTH * 186 + 171, msg, PERK_WINDOW_WIDTH, PERK_WINDOW_WIDTH, colorTable[18979] | FONT_ALIGN_LEFT);
 
     int count = ListDPerks();
 
@@ -5828,7 +5841,7 @@ static bool GetMutateTrait()
 
         // LOSE A TRAIT
         char* msg = getmsg(&editor_message_file, &mesg, 154);
-        text_to_buf(pwin_buf + PERK_WINDOW_WIDTH * 16 + 49, msg, PERK_WINDOW_WIDTH, PERK_WINDOW_WIDTH, colorTable[18979]);
+        text_to_buf(pwin_buf + PERK_WINDOW_WIDTH * 16 + 49, msg, PERK_WINDOW_WIDTH, PERK_WINDOW_WIDTH, colorTable[18979] | FONT_ALIGN_LEFT);
 
         optrt_count = 0;
         cline = 0;
@@ -5869,7 +5882,7 @@ static bool GetMutateTrait()
 
         // PICK A NEW TRAIT
         char* msg = getmsg(&editor_message_file, &mesg, 153);
-        text_to_buf(pwin_buf + PERK_WINDOW_WIDTH * 16 + 49, msg, PERK_WINDOW_WIDTH, PERK_WINDOW_WIDTH, colorTable[18979]);
+        text_to_buf(pwin_buf + PERK_WINDOW_WIDTH * 16 + 49, msg, PERK_WINDOW_WIDTH, PERK_WINDOW_WIDTH, colorTable[18979] | FONT_ALIGN_LEFT);
 
         cline = 0;
         crow = 0;
@@ -5928,7 +5941,7 @@ static bool Add4thTagSkill()
 
     // PICK A NEW TAG SKILL
     char* messageListItemText = getmsg(&editor_message_file, &mesg, 155);
-    text_to_buf(pwin_buf + 573 * 16 + 49, messageListItemText, 573, 573, colorTable[18979]);
+    text_to_buf(pwin_buf + 573 * 16 + 49, messageListItemText, 573, 573, colorTable[18979] | FONT_ALIGN_LEFT);
 
     cline = 0;
     crow = 0;

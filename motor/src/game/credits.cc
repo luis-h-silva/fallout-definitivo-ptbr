@@ -81,6 +81,8 @@ void credits(const char* filePath, int backgroundFid, bool useReversedStyle)
             int window = win_add(0, 0, windowWidth, windowHeight, colorTable[0], 20);
             soundUpdate();
             if (window != -1) {
+                win_set_fixed_picture(window, NULL);
+
                 unsigned char* windowBuffer = win_get_buf(window);
                 if (windowBuffer != NULL) {
                     unsigned char* backgroundBuffer = (unsigned char*)mem_malloc(windowWidth * windowHeight);
@@ -152,7 +154,7 @@ void credits(const char* filePath, int backgroundFid, bool useReversedStyle)
                                         continue;
                                     }
 
-                                    memset(stringBuffer, 0, stringBufferSize);
+                                    buf_fill(stringBuffer, windowWidth, lineHeight, windowWidth, 0);
                                     text_to_buf(stringBuffer, str, windowWidth, windowWidth, color);
 
                                     unsigned char* dest = intermediateBuffer + windowWidth * windowHeight - windowWidth + (windowWidth - v19) / 2;
@@ -174,8 +176,8 @@ void credits(const char* filePath, int backgroundFid, bool useReversedStyle)
                                             }
                                         }
 
-                                        memmove(intermediateBuffer, intermediateBuffer + windowWidth, windowWidth * windowHeight - windowWidth);
-                                        memcpy(dest, src, v19);
+                                        buf_to_buf(intermediateBuffer + windowWidth, windowWidth, windowHeight - 1, windowWidth, intermediateBuffer, windowWidth);
+                                        buf_to_buf(src, v19, 1, windowWidth, dest, windowWidth);
 
                                         buf_to_buf(backgroundBuffer,
                                             windowWidth,
@@ -245,7 +247,7 @@ void credits(const char* filePath, int backgroundFid, bool useReversedStyle)
                                             break;
                                         }
 
-                                        memmove(intermediateBuffer, intermediateBuffer + windowWidth, windowWidth * windowHeight - windowWidth);
+                                        buf_to_buf(intermediateBuffer + windowWidth, windowWidth, windowHeight - 1, windowWidth, intermediateBuffer, windowWidth);
                                         memset(intermediateBuffer + windowWidth * windowHeight - windowWidth, 0, windowWidth);
 
                                         buf_to_buf(backgroundBuffer,

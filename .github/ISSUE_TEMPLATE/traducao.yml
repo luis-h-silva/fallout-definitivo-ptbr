@@ -1,0 +1,21 @@
+name: Erro de texto
+description: Frase em inglês, erro de português ou texto cortado
+labels: ["texto"]
+body:
+  - type: input
+    id: lugar
+    attributes:
+      label: Onde aparece
+      placeholder: "Conversa com Aradesh, em Shady Sands"
+    validations:
+      required: true
+  - type: textarea
+    id: texto
+    attributes:
+      label: Como está e como deveria ficar
+    validations:
+      required: true
+  - type: textarea
+    id: captura
+    attributes:
+      label: Captura de tela

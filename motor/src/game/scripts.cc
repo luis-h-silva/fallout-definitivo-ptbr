@@ -25,6 +25,7 @@
 #include "int/export.h"
 #include "int/window.h"
 #include "platform_compat.h"
+#include "selftest.h"
 #include "plib/gnw/debug.h"
 #include "plib/gnw/gnw.h"
 #include "plib/gnw/input.h"
@@ -763,7 +764,7 @@ int scripts_clear_combat_requests(Script* script)
 // 0x492250
 int scripts_check_state()
 {
-    WorldMapContext ctx;
+    WorldMapContext ctx = {};
 
     if (scriptState.requests == 0) {
         return 0;
@@ -1059,6 +1060,22 @@ void script_make_path(char* path)
 {
     strcpy(path, cd_path_base);
     strcat(path, script_path_base);
+}
+
+// PT-BR: scripts keep a pointer to their program, which is freed by the
+// interpreter as soon as it finishes. Original code runs freed programs later
+// (for example when leaving a map).
+void scr_forget_program(Program* program)
+{
+    for (int index = 0; index < SCRIPT_TYPE_COUNT; index++) {
+        for (ScriptListExtent* extent = scriptlists[index].head; extent != NULL; extent = extent->next) {
+            for (int scriptIndex = 0; scriptIndex < extent->length; scriptIndex++) {
+                if (extent->scripts[scriptIndex].program == program) {
+                    extent->scripts[scriptIndex].program = NULL;
+                }
+            }
+        }
+    }
 }
 
 // 0x492924
@@ -2547,7 +2564,11 @@ char* scr_get_msg_str_speech(int messageListId, int messageId, int a3)
 
     MessageListItem messageListItem;
     messageListItem.num = messageId;
-    if (!message_search(messageList, &messageListItem)) {
+    bool messageFound = message_search(messageList, &messageListItem);
+#ifdef FALLOUT_SELFTEST
+    selftest_message(messageListId, messageId, messageFound);
+#endif
+    if (!messageFound) {
         debug_printf("\nError: can't find message: List: %d, Num: %d!", messageListId, messageId);
         return err_str;
     }

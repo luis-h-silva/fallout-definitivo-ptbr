@@ -1,0 +1,20 @@
+﻿O QUE ESTE MOD FAZ
+
+Imagem em HD, tela cheia na resolução do seu monitor, textos e legendas em português do Brasil, correções de travamento e mais conforto, tudo ajustável dentro do jogo.
+
+
+O QUE ELE MUDA NO SEU COMPUTADOR
+
+Só a pasta do Fallout. Os arquivos originais são guardados em _backup-ptbr e voltam ao lugar quando você desinstalar. Seus jogos salvos não são tocados.
+
+
+CRÉDITOS E LICENÇA
+
+Mod de fã, gratuito, sem ligação com a Bethesda ou a Interplay. Não pode ser vendido.
+
+Motor: Fallout Community Edition, de Alexander Batalov, em versão modificada (Sustainable Use License 1.0).
+Tradução: MaiconVts (CC BY-NC-SA 4.0), adaptada.
+Biografias: Julio-Rats (CC BY-NC-SA 4.0), adaptadas.
+Arte em alta resolução: Mash, Continuum e Pixote.
+
+A lista completa, com todas as pessoas, links e licenças, está em CREDITOS.txt e na tela CRÉDITOS do jogo.

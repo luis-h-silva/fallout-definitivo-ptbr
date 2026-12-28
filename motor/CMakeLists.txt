@@ -22,6 +22,7 @@ set(CMAKE_CXX_EXTENSIONS NO)
 
 option(ASAN "Enable address sanitizer" OFF)
 option(UBSAN "Enable undefined behaviour sanitizer" OFF)
+option(SELFTEST "Build automated soak test" OFF)
 
 if (ANDROID)
     add_library(${EXECUTABLE_NAME} SHARED)
@@ -29,6 +30,10 @@ else()
     add_executable(${EXECUTABLE_NAME} WIN32 MACOSX_BUNDLE)
 endif()
 
+if(SELFTEST)
+    target_compile_definitions(${EXECUTABLE_NAME} PUBLIC FALLOUT_SELFTEST)
+    target_sources(${EXECUTABLE_NAME} PUBLIC "src/selftest.cc")
+endif()
 if(ASAN)
     target_compile_options(${EXECUTABLE_NAME} PUBLIC "-fsanitize=address;-fsanitize-recover=address")
     target_link_options(${EXECUTABLE_NAME} PUBLIC "-fsanitize=address;-fsanitize-recover=address")
@@ -39,6 +44,7 @@ if(UBSAN)
 endif()
 
 target_include_directories(${EXECUTABLE_NAME} PUBLIC src)
+target_include_directories(${EXECUTABLE_NAME} PRIVATE third_party/stb)
 
 target_sources(${EXECUTABLE_NAME} PUBLIC
     "src/game/actions.cc"
@@ -97,6 +103,9 @@ target_sources(${EXECUTABLE_NAME} PUBLIC
     "src/game/graphlib.h"
     "src/game/gsound.cc"
     "src/game/gsound.h"
+    "src/game/hdlabels.cc"
+    "src/game/hdlabels.h"
+    "src/game/hdlabels_data.h"
     "src/game/heap.cc"
     "src/game/heap.h"
     "src/game/intface.cc"
@@ -114,6 +123,10 @@ target_sources(${EXECUTABLE_NAME} PUBLIC
     "src/game/main.cc"
     "src/game/main.h"
     "src/game/mainmenu.cc"
+    "src/game/modcfg.cc"
+    "src/game/modcfg.h"
+    "src/game/modopt.cc"
+    "src/game/modopt.h"
     "src/game/mainmenu.h"
     "src/game/map_defs.h"
     "src/game/map.cc"
@@ -158,6 +171,8 @@ target_sources(${EXECUTABLE_NAME} PUBLIC
     "src/game/sfxlist.cc"
     "src/game/sfxlist.h"
     "src/game/skill_defs.h"
+    "src/game/sideart.cc"
+    "src/game/sideart.h"
     "src/game/skill.cc"
     "src/game/skill.h"
     "src/game/skilldex.cc"
@@ -247,6 +262,16 @@ target_sources(${EXECUTABLE_NAME} PUBLIC
     "src/plib/gnw/rect.cc"
     "src/plib/gnw/rect.h"
     "src/plib/gnw/svga_types.h"
+    "src/plib/gnw/hd.cc"
+    "src/plib/gnw/hd.h"
+    "src/plib/gnw/hd_weights.h"
+    "src/plib/gnw/hdtext.cc"
+    "src/plib/gnw/hdtext.h"
+    "src/plib/gnw/hdtext_font.h"
+    "src/plib/gnw/smooth.cc"
+    "src/plib/gnw/textmap.cc"
+    "src/plib/gnw/smooth.h"
+    "src/plib/gnw/textmap.h"
     "src/plib/gnw/svga.cc"
     "src/plib/gnw/svga.h"
     "src/plib/gnw/text.cc"

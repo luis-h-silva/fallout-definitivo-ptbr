@@ -11,6 +11,8 @@
 #include <dirent.h>
 #endif
 
+#include <algorithm>
+
 #include <fpattern/fpattern.h>
 
 #include "platform_compat.h"
@@ -338,6 +340,36 @@ int db_dir_entry(const char* name, dir_entry* de)
     return 0;
 }
 
+// PT-BR: the callback is not called again when it reads something.
+static void db_call_callback()
+{
+    db_read_callback* callback = read_callback;
+    size_t threshold = read_threshold;
+    read_callback = NULL;
+    callback();
+    read_callback = callback;
+    read_threshold = threshold;
+    read_count = 0;
+}
+
+// PT-BR: calls the callback after every `read_threshold` bytes. It can read other
+// files, so the position in `stream` is restored.
+static void db_count_read(int length, FILE* stream)
+{
+    if (read_callback == NULL) {
+        return;
+    }
+
+    read_count += length;
+    if (read_count >= read_threshold) {
+        long position = stream != NULL ? ftell(stream) : 0;
+        db_call_callback();
+        if (stream != NULL) {
+            fseek(stream, position, SEEK_SET);
+        }
+    }
+}
+
 // 0x4AF4F8
 int db_read_to_buf(const char* filename, unsigned char* buf)
 {
@@ -392,32 +424,12 @@ int db_read_to_buf(const char* filename, unsigned char* buf)
 
         if (stream != NULL) {
             size = getFileSize(stream);
-            if (read_callback != NULL) {
-                remaining_size = size;
-                chunk_size = read_threshold - read_count;
-
-                while (remaining_size >= chunk_size) {
-                    bytes_read = fread(buf, 1, chunk_size, stream);
-                    buf += bytes_read;
-                    remaining_size -= bytes_read;
-
-                    read_count = 0;
-                    read_callback();
-
-                    chunk_size = read_threshold;
-                }
-
-                if (remaining_size != 0) {
-                    fread(buf, 1, remaining_size, stream);
-                    read_count += remaining_size;
-                }
-            } else {
-                fread(buf, 1, size, stream);
-            }
-
+            bytes_read = fread(buf, 1, size, stream);
             fclose(stream);
 
-            return 0;
+            db_count_read((int)bytes_read, NULL);
+
+            return bytes_read == (size_t)size ? 0 : -1;
         }
     }
 
@@ -447,72 +459,62 @@ int db_read_to_buf(const char* filename, unsigned char* buf)
         de.flags = 16;
     }
 
+    // PT-BR: everything what is read is checked. Original code did not move
+    // `buf` after LZSS chunks when there was a callback (while a map is loaded),
+    // so it continued to read data of other files and wrote them far outside of
+    // the buffer.
+    end = buf + de.length;
     switch (de.flags & 0xF0) {
     case 16:
-        lzss_decode_to_buf(current_database->stream, buf, de.field_C);
+        if (lzss_decode_to_buf(current_database->stream, buf, de.field_C, de.length) == -1) {
+            return -1;
+        }
         break;
     case 32:
-        if (read_callback != NULL) {
-            remaining_size = de.length;
-            chunk_size = read_threshold - read_count;
-
-            while (remaining_size >= chunk_size) {
-                bytes_read = fread(buf, 1, chunk_size, current_database->stream);
-                buf += bytes_read;
-                remaining_size -= bytes_read;
-
-                read_count = 0;
-                read_callback();
-
-                chunk_size = read_threshold;
+        while (buf < end) {
+            chunk_size = end - buf;
+            if (read_callback != NULL && read_count < read_threshold) {
+                chunk_size = std::min(chunk_size, (int)(read_threshold - read_count));
             }
 
-            if (remaining_size != 0) {
-                fread(buf, 1, remaining_size, current_database->stream);
-                read_count += remaining_size;
+            bytes_read = fread(buf, 1, chunk_size, current_database->stream);
+            if (bytes_read != (size_t)chunk_size) {
+                return -1;
             }
-        } else {
-            fread(buf, 1, de.length, current_database->stream);
+
+            buf += bytes_read;
+            db_count_read((int)bytes_read, current_database->stream);
         }
         break;
     case 64:
-        end = buf + de.length;
-        if (read_callback != NULL) {
-            while (buf < end) {
-                if (fread_short(current_database->stream, &v4) == 0) {
-                    if ((v4 & 0x8000) != 0) {
-                        v4 &= ~0x8000;
-                        bytes_read = fread(buf, 1, v4, current_database->stream);
-
-                        buf += bytes_read;
-                        read_count += bytes_read;
-
-                        while (read_count >= read_threshold) {
-                            read_count -= read_threshold;
-                            read_callback();
-                        }
-                    } else {
-                        read_count += lzss_decode_to_buf(current_database->stream, buf, v4);
-                        while (read_count >= read_threshold) {
-                            read_count -= read_threshold;
-                            read_callback();
-                        }
-                    }
-                }
+        while (buf < end) {
+            if (fread_short(current_database->stream, &v4) != 0) {
+                return -1;
             }
-        } else {
-            while (buf < end) {
-                if (fread_short(current_database->stream, &v4) == 0) {
-                    if ((v4 & 0x8000) != 0) {
-                        v4 &= ~0x8000;
-                        fread(buf, 1, v4, current_database->stream);
-                        buf += v4;
-                    } else {
-                        buf += lzss_decode_to_buf(current_database->stream, buf, v4);
-                    }
+
+            int length;
+            if ((v4 & 0x8000) != 0) {
+                v4 &= ~0x8000;
+                if (v4 > end - buf) {
+                    return -1;
                 }
+
+                length = (int)fread(buf, 1, v4, current_database->stream);
+                if (length != v4) {
+                    return -1;
+                }
+            } else {
+                length = lzss_decode_to_buf(current_database->stream, buf, v4, end - buf);
             }
+
+            if (length <= 0) {
+                return -1;
+            }
+
+            buf += length;
+            db_count_read(length, current_database->stream);
         }
+        break;
     }
 
     return 0;
@@ -644,7 +646,10 @@ DB_FILE* db_fopen(const char* filename, const char* mode)
     case 16:
         buf = (unsigned char*)internal_malloc(de.length);
         if (buf != NULL) {
-            lzss_decode_to_buf(current_database->stream, buf, de.field_C);
+            if (lzss_decode_to_buf(current_database->stream, buf, de.field_C, de.length) == -1) {
+                internal_free(buf);
+                return NULL;
+            }
             return db_add_fp_rec(NULL, buf, de.length, flags | 0x10 | 0x8);
         }
         break;
@@ -668,217 +673,93 @@ int db_fclose(DB_FILE* stream)
 }
 
 // 0x4AFD50
-size_t db_fread(void* ptr, size_t size, size_t count, DB_FILE* stream)
+// PT-BR: reads without the callback.
+static size_t db_fread_internal(void* ptr, size_t size, size_t count, DB_FILE* stream)
 {
-    int remaining_size;
-    int chunk_size;
-    size_t bytes_read;
-    unsigned char* buf;
-    size_t elements_read;
-    size_t v1;
-
-    buf = (unsigned char*)ptr;
-    elements_read = 0;
-
-    if (stream != NULL) {
-        if ((stream->flags & 0x4) != 0) {
-            if (read_callback != NULL) {
-                remaining_size = size * count;
-                chunk_size = read_threshold - read_count;
-
-                while (remaining_size >= chunk_size) {
-                    bytes_read = fread(buf, 1, chunk_size, stream->uncompressed_file_stream);
-                    buf += bytes_read;
-                    remaining_size -= bytes_read;
-                    elements_read += bytes_read;
-
-                    read_count = 0;
-                    read_callback();
-
-                    chunk_size = read_threshold;
-                }
-
-                if (remaining_size != 0) {
-                    elements_read += fread(buf, 1, remaining_size, stream->uncompressed_file_stream);
-                    read_count += remaining_size;
-                }
-
-                elements_read /= size;
-            } else {
-                elements_read = fread(buf, size, count, stream->uncompressed_file_stream);
-            }
-        } else {
-            if (ptr != NULL) {
-                switch (stream->flags & 0xF0) {
-                case 16:
-                    if (stream->field_10 != 0) {
-                        elements_read = stream->field_10 / size;
-                        if (elements_read > count) {
-                            elements_read = count;
-                        }
-
-                        if (elements_read != 0) {
-                            remaining_size = elements_read * size;
-                            if (read_callback != NULL) {
-                                chunk_size = read_threshold - read_count;
-                                while (remaining_size >= chunk_size) {
-                                    remaining_size -= chunk_size;
-                                    memcpy(buf, stream->field_20, chunk_size);
-
-                                    buf += chunk_size;
-                                    stream->field_20 += chunk_size;
-                                    stream->field_10 -= chunk_size;
-
-                                    read_count = 0;
-                                    read_callback();
-
-                                    chunk_size = read_threshold;
-                                }
-
-                                if (remaining_size != 0) {
-                                    memcpy(buf, stream->field_20, remaining_size);
-                                    stream->field_20 += remaining_size;
-                                    stream->field_10 -= remaining_size;
-                                    read_count += remaining_size;
-                                }
-                            } else {
-                                memcpy(ptr, stream->field_20, remaining_size);
-                                stream->field_20 += remaining_size;
-                                stream->field_10 -= remaining_size;
-                            }
-                        }
-                    }
-                    break;
-                case 32:
-                    if (stream->field_10 != 0) {
-                        elements_read = stream->field_10 / size;
-                        if (elements_read > count) {
-                            elements_read = count;
-                        }
-
-                        if (elements_read != 0) {
-                            if (fseek(stream->database->stream, stream->field_18, SEEK_SET) == 0) {
-                                if (read_callback != NULL) {
-                                    remaining_size = elements_read * size;
-                                    chunk_size = read_threshold - read_count;
-
-                                    // CE: Reuse `elements_read` to represent
-                                    // number of bytes read.
-                                    elements_read = 0;
-
-                                    while (remaining_size >= chunk_size) {
-                                        bytes_read = fread(buf, 1, chunk_size, stream->database->stream);
-                                        buf += bytes_read;
-                                        remaining_size -= bytes_read;
-                                        elements_read += bytes_read;
-
-                                        read_count = 0;
-                                        read_callback();
-
-                                        chunk_size = read_threshold;
-                                    }
-
-                                    if (remaining_size != 0) {
-                                        elements_read += fread(buf, 1, remaining_size, stream->database->stream);
-                                        read_count += remaining_size;
-                                    }
-
-                                    stream->field_18 = ftell(stream->database->stream);
-                                    stream->field_10 -= elements_read * size;
-
-                                    elements_read /= size;
-                                } else {
-                                    elements_read = fread(buf, size, elements_read, stream->database->stream);
-                                    stream->field_18 = ftell(stream->database->stream);
-                                    stream->field_10 -= elements_read * size;
-                                }
-                            }
-                        }
-                    }
-                    break;
-                case 64:
-                    if (stream->field_10 != 0) {
-                        elements_read = stream->field_10 / size;
-                        if (elements_read > count) {
-                            elements_read = count;
-                        }
-
-                        if (elements_read != 0) {
-                            remaining_size = elements_read * size;
-                            if (read_callback != NULL) {
-                                chunk_size = read_threshold - read_count;
-                                while (remaining_size > chunk_size) {
-                                    db_preload_buffer(stream);
-
-                                    v1 = stream->field_1C - (stream->field_20 - 0x4000);
-                                    if (v1 > chunk_size) {
-                                        v1 = chunk_size;
-                                    }
-
-                                    // FIXME: Copying same data twice.
-                                    memcpy(buf, stream->field_20, v1);
-                                    memcpy(buf, stream->field_20, v1);
-
-                                    stream->field_20 += v1;
-                                    stream->field_10 -= v1;
-
-                                    buf += v1;
-                                    remaining_size -= v1;
-
-                                    read_count += v1;
-                                    if (read_count >= read_threshold) {
-                                        read_count = 0;
-                                        read_callback();
-                                    }
-
-                                    chunk_size = read_threshold - read_count;
-                                }
-
-                                while (remaining_size != 0) {
-                                    db_preload_buffer(stream);
-
-                                    v1 = stream->field_1C - (stream->field_20 - 0x4000);
-                                    if (v1 > remaining_size) {
-                                        v1 = remaining_size;
-                                    }
-
-                                    memcpy(buf, stream->field_20, v1);
-
-                                    buf += v1;
-                                    remaining_size -= v1;
-
-                                    stream->field_20 += v1;
-                                    stream->field_10 -= v1;
-
-                                    read_count += v1;
-                                }
-                            } else {
-                                while (remaining_size != 0) {
-                                    db_preload_buffer(stream);
-
-                                    v1 = stream->field_1C - (stream->field_20 - 0x4000);
-                                    if (v1 > remaining_size) {
-                                        v1 = remaining_size;
-                                    }
-
-                                    memcpy(buf, stream->field_20, v1);
-
-                                    buf += v1;
-                                    remaining_size -= v1;
-
-                                    stream->field_20 += v1;
-                                    stream->field_10 -= v1;
-                                }
-                            }
-                        }
-                    }
-                    break;
-                }
-            }
-        }
+    if ((stream->flags & 0x4) != 0) {
+        return fread(ptr, size, count, stream->uncompressed_file_stream);
     }
 
-    return elements_read;
+    if (ptr == NULL || stream->field_10 <= 0 || size == 0) {
+        return 0;
+    }
+
+    size_t elements_read = std::min(stream->field_10 / size, count);
+    if (elements_read == 0) {
+        return 0;
+    }
+
+    unsigned char* buf = (unsigned char*)ptr;
+    int remaining_size = (int)(elements_read * size);
+    switch (stream->flags & 0xF0) {
+    case 16:
+        memcpy(buf, stream->field_20, remaining_size);
+        stream->field_20 += remaining_size;
+        stream->field_10 -= remaining_size;
+        return elements_read;
+    case 32:
+        if (fseek(stream->database->stream, stream->field_18, SEEK_SET) != 0) {
+            return 0;
+        }
+
+        elements_read = fread(buf, size, elements_read, stream->database->stream);
+        stream->field_18 = ftell(stream->database->stream);
+        stream->field_10 -= (int)(elements_read * size);
+        return elements_read;
+    case 64:
+        while (remaining_size > 0) {
+            db_preload_buffer(stream);
+
+            int length = std::min((int)(stream->field_1C + 0x4000 - stream->field_20), remaining_size);
+            memcpy(buf, stream->field_20, length);
+
+            buf += length;
+            remaining_size -= length;
+
+            stream->field_20 += length;
+            stream->field_10 -= length;
+        }
+        return elements_read;
+    }
+
+    return 0;
+}
+
+// PT-BR: rewritten. The part with the callback calculated the rest of the file in
+// wrong units and was not ready for a callback which reads files too.
+size_t db_fread(void* ptr, size_t size, size_t count, DB_FILE* stream)
+{
+    if (stream == NULL) {
+        return 0;
+    }
+
+    if (read_callback == NULL || ptr == NULL || size == 0) {
+        return db_fread_internal(ptr, size, count, stream);
+    }
+
+    if ((stream->flags & 0x4) == 0) {
+        // Only whole elements are read.
+        count = stream->field_10 > 0 ? std::min(stream->field_10 / size, count) : 0;
+    }
+
+    size_t total = size * count;
+    size_t done = 0;
+    while (done < total) {
+        size_t length = total - done;
+        if (read_callback != NULL && read_count < read_threshold) {
+            length = std::min(length, read_threshold - read_count);
+        }
+
+        size_t bytes_read = db_fread_internal((unsigned char*)ptr + done, 1, length, stream);
+        if (bytes_read == 0) {
+            break;
+        }
+
+        done += bytes_read;
+        db_count_read((int)bytes_read, NULL);
+    }
+
+    return done / size;
 }
 
 // 0x4B02A0
@@ -952,8 +833,7 @@ int db_fgetc(DB_FILE* stream)
     if (read_callback != NULL) {
         read_count++;
         if (read_count >= read_threshold) {
-            read_callback();
-            read_count = 0;
+            db_call_callback();
         }
     }
 
@@ -1330,7 +1210,9 @@ int db_fwriteLong(DB_FILE* stream, unsigned long l)
 int db_fwriteFloat(DB_FILE* stream, float q)
 {
     // NOTE: Uninline.
-    return db_fwriteLong(stream, *(unsigned long*)&q);
+    int value;
+    memcpy(&value, &q, sizeof(value));
+    return db_fwriteInt(stream, value);
 }
 
 // 0x4B09D4
@@ -1880,6 +1762,7 @@ void db_register_callback(db_read_callback* callback, size_t threshold)
         read_callback = NULL;
         read_threshold = 0;
     }
+    read_count = 0;
 }
 
 // 0x4B1B2C
@@ -2699,16 +2582,20 @@ static void db_preload_buffer(DB_FILE* stream)
     if ((stream->flags & 0x8) != 0 && (stream->flags & 0xF0) == 64) {
         if (stream->field_10 != 0) {
             if (stream->field_20 >= stream->field_1C + 0x4000) {
+                // PT-BR: the buffer is not left without data, callers would
+                // wait for it forever.
+                stream->field_20 = stream->field_1C;
+                memset(stream->field_1C, 0, 0x4000);
+
                 if (fseek(stream->database->stream, stream->field_18, SEEK_SET) == 0) {
                     if (fread_short(stream->database->stream, &v1) == 0) {
                         if ((v1 & 0x8000) != 0) {
                             v1 &= ~0x8000;
-                            fread(stream->field_1C, 1, v1, stream->database->stream);
+                            fread(stream->field_1C, 1, std::min((int)v1, 0x4000), stream->database->stream);
                         } else {
-                            lzss_decode_to_buf(stream->database->stream, stream->field_1C, v1);
+                            lzss_decode_to_buf(stream->database->stream, stream->field_1C, v1, 0x4000);
                         }
 
-                        stream->field_20 = stream->field_1C;
                         stream->field_18 = ftell(stream->database->stream);
                     }
                 }

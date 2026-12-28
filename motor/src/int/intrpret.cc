@@ -7,6 +7,7 @@
 #include <stdlib.h>
 #include <string.h>
 
+#include "game/scripts.h"
 #include "int/export.h"
 #include "int/intlib.h"
 #include "int/memdbg.h"
@@ -2892,6 +2893,7 @@ static void removeProgList(ProgramListNode* programListNode)
         head = programListNode->next;
     }
 
+    scr_forget_program(programListNode->program);
     interpretFreeProgram(programListNode->program);
     myfree(programListNode, __FILE__, __LINE__); // "..\int\INTRPRET.C", 2690
 }

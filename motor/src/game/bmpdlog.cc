@@ -273,10 +273,11 @@ int dialog_out(const char* title, const char** body, int bodyLength, int x, int 
         // 101 - YES
         messageListItem.num = (flags & DIALOG_BOX_YES_NO) == 0 ? 100 : 101;
         if (message_search(&messageList, &messageListItem)) {
-            text_to_buf(windowBuf + backgroundWidth * (doneY[dialogType] + 3) + v27 + 35, messageListItem.text, backgroundWidth, backgroundWidth, colorTable[18979]);
+            text_to_buf(windowBuf + backgroundWidth * (doneY[dialogType] + 3) + v27 + 35, messageListItem.text, backgroundWidth, backgroundWidth, colorTable[18979] | FONT_ALIGN_LEFT);
         }
 
         int btn = win_register_button(win, v27 + 13, doneY[dialogType] + 4, downButtonWidth, downButtonHeight, -1, -1, -1, 500, upButton, downButton, NULL, BUTTON_FLAG_TRANSPARENT);
+        win_button_set_label(btn, 62);
         if (btn != -1) {
             win_register_button_sound_func(btn, gsound_red_butt_press, gsound_red_butt_release);
         }
@@ -300,7 +301,7 @@ int dialog_out(const char* title, const char** body, int bodyLength, int x, int 
                 backgroundWidth);
 
             text_to_buf(windowBuf + backgroundWidth * (doneY[dialogType] + 3) + doneX[dialogType] + doneBoxWidth + 59,
-                a8, backgroundWidth, backgroundWidth, colorTable[18979]);
+                a8, backgroundWidth, backgroundWidth, colorTable[18979] | FONT_ALIGN_LEFT);
 
             int btn = win_register_button(win,
                 doneBoxWidth + doneX[dialogType] + 37,
@@ -308,6 +309,7 @@ int dialog_out(const char* title, const char** body, int bodyLength, int x, int 
                 downButtonWidth,
                 downButtonHeight,
                 -1, -1, -1, 501, upButton, downButton, 0, BUTTON_FLAG_TRANSPARENT);
+            win_button_set_label(btn, 62);
             if (btn != -1) {
                 win_register_button_sound_func(btn, gsound_red_butt_press, gsound_red_butt_release);
             }
@@ -375,7 +377,7 @@ int dialog_out(const char* title, const char** body, int bodyLength, int x, int 
             text_font(103);
 
             text_to_buf(windowBuf + backgroundWidth * (doneY[dialogType] + 3) + doneX[dialogType] + 35,
-                a8, backgroundWidth, backgroundWidth, colorTable[18979]);
+                a8, backgroundWidth, backgroundWidth, colorTable[18979] | FONT_ALIGN_LEFT);
 
             int btn = win_register_button(win,
                 doneX[dialogType] + 13,
@@ -472,7 +474,8 @@ int dialog_out(const char* title, const char** body, int bodyLength, int x, int 
             rc = 0;
         } else {
             if ((flags & 0x10) != 0) {
-                if (keyCode == KEY_UPPERCASE_Y || keyCode == KEY_LOWERCASE_Y) {
+                // PT-BR: S is for "Sim".
+                if (keyCode == KEY_UPPERCASE_Y || keyCode == KEY_LOWERCASE_Y || keyCode == KEY_UPPERCASE_S || keyCode == KEY_LOWERCASE_S) {
                     rc = 1;
                 } else if (keyCode == KEY_UPPERCASE_N || keyCode == KEY_LOWERCASE_N) {
                     rc = 0;
@@ -584,11 +587,11 @@ int file_dialog(char* title, char** fileList, char* dest, int fileListLength, in
 
     // DONE
     const char* done = getmsg(&messageList, &messageListItem, 100);
-    text_to_buf(windowBuffer + LOAD_FILE_DIALOG_DONE_LABEL_Y * backgroundWidth + LOAD_FILE_DIALOG_DONE_LABEL_X, done, backgroundWidth, backgroundWidth, colorTable[18979]);
+    text_to_buf(windowBuffer + LOAD_FILE_DIALOG_DONE_LABEL_Y * backgroundWidth + LOAD_FILE_DIALOG_DONE_LABEL_X, done, backgroundWidth, backgroundWidth, colorTable[18979] | FONT_ALIGN_LEFT);
 
     // CANCEL
     const char* cancel = getmsg(&messageList, &messageListItem, 103);
-    text_to_buf(windowBuffer + LOAD_FILE_DIALOG_CANCEL_LABEL_Y * backgroundWidth + LOAD_FILE_DIALOG_CANCEL_LABEL_X, cancel, backgroundWidth, backgroundWidth, colorTable[18979]);
+    text_to_buf(windowBuffer + LOAD_FILE_DIALOG_CANCEL_LABEL_Y * backgroundWidth + LOAD_FILE_DIALOG_CANCEL_LABEL_X, cancel, backgroundWidth, backgroundWidth, colorTable[18979] | FONT_ALIGN_LEFT);
 
     int doneBtn = win_register_button(win,
         LOAD_FILE_DIALOG_DONE_BUTTON_X,
@@ -674,7 +677,7 @@ int file_dialog(char* title, char** fileList, char* dest, int fileListLength, in
         0);
 
     if (title != NULL) {
-        text_to_buf(windowBuffer + backgroundWidth * FILE_DIALOG_TITLE_Y + FILE_DIALOG_TITLE_X, title, backgroundWidth, backgroundWidth, colorTable[18979]);
+        text_to_buf(windowBuffer + backgroundWidth * FILE_DIALOG_TITLE_Y + FILE_DIALOG_TITLE_X, title, backgroundWidth, backgroundWidth, colorTable[18979] | FONT_ALIGN_LEFT);
     }
 
     text_font(101);
@@ -973,11 +976,11 @@ int save_file_dialog(char* title, char** fileList, char* dest, int fileListLengt
 
     // DONE
     const char* done = getmsg(&messageList, &messageListItem, 100);
-    text_to_buf(windowBuffer + backgroundWidth * SAVE_FILE_DIALOG_DONE_LABEL_Y + SAVE_FILE_DIALOG_DONE_LABEL_X, done, backgroundWidth, backgroundWidth, colorTable[18979]);
+    text_to_buf(windowBuffer + backgroundWidth * SAVE_FILE_DIALOG_DONE_LABEL_Y + SAVE_FILE_DIALOG_DONE_LABEL_X, done, backgroundWidth, backgroundWidth, colorTable[18979] | FONT_ALIGN_LEFT);
 
     // CANCEL
     const char* cancel = getmsg(&messageList, &messageListItem, 103);
-    text_to_buf(windowBuffer + backgroundWidth * SAVE_FILE_DIALOG_CANCEL_LABEL_Y + SAVE_FILE_DIALOG_CANCEL_LABEL_X, cancel, backgroundWidth, backgroundWidth, colorTable[18979]);
+    text_to_buf(windowBuffer + backgroundWidth * SAVE_FILE_DIALOG_CANCEL_LABEL_Y + SAVE_FILE_DIALOG_CANCEL_LABEL_X, cancel, backgroundWidth, backgroundWidth, colorTable[18979] | FONT_ALIGN_LEFT);
 
     int doneBtn = win_register_button(win,
         SAVE_FILE_DIALOG_DONE_BUTTON_X,
@@ -1063,7 +1066,7 @@ int save_file_dialog(char* title, char** fileList, char* dest, int fileListLengt
         0);
 
     if (title != NULL) {
-        text_to_buf(windowBuffer + backgroundWidth * FILE_DIALOG_TITLE_Y + FILE_DIALOG_TITLE_X, title, backgroundWidth, backgroundWidth, colorTable[18979]);
+        text_to_buf(windowBuffer + backgroundWidth * FILE_DIALOG_TITLE_Y + FILE_DIALOG_TITLE_X, title, backgroundWidth, backgroundWidth, colorTable[18979] | FONT_ALIGN_LEFT);
     }
 
     text_font(101);

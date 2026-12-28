@@ -3,6 +3,7 @@
 #include <stdio.h>
 #include <string.h>
 
+#include "game/modcfg.h"
 #include "game/actions.h"
 #include "game/anim.h"
 #include "game/automap.h"
@@ -38,6 +39,7 @@
 #include "game/roll.h"
 #include "game/scripts.h"
 #include "game/select.h"
+#include "game/sideart.h"
 #include "game/skill.h"
 #include "game/skilldex.h"
 #include "game/stat.h"
@@ -143,38 +145,25 @@ int game_init(const char* windowTitle, bool isMapper, int font, int flags, int a
 
     win_set_minimized_title(windowTitle);
 
+    // PT-BR: own settings file, the one which belongs to the original high
+    // resolution patch stays intact.
+    modSettingsLoad();
+    FMtext_set_clear(gModSettings.clearText);
+    if (gModSettings.log) {
+        debug_register_log("registro-ptbr.txt", "wt");
+        debug_printf("Fallout: Versao Definitiva PT-BR 1.0\n");
+    }
+
     VideoOptions video_options;
-    video_options.width = 640;
-    video_options.height = 480;
-    video_options.fullscreen = true;
-    video_options.scale = 1;
+    modSettingsGetVideoOptions(&video_options);
+    gInterfaceBarWidth = gModSettings.ifaceBarWidth;
+    gInterfaceSidePanelsImageId = gModSettings.ifaceSideArt;
+    gInterfaceSidePanelsExtendFromScreenEdge = gModSettings.ifaceSidesFromEdge;
 
-    Config resolutionConfig;
-    if (config_init(&resolutionConfig)) {
-        if (config_load(&resolutionConfig, "f1_res.ini", false)) {
-            int screenWidth;
-            if (config_get_value(&resolutionConfig, "MAIN", "SCR_WIDTH", &screenWidth)) {
-                video_options.width = std::max(screenWidth, 640);
-            }
+    svgaResolveVideoOptions(&video_options);
 
-            int screenHeight;
-            if (config_get_value(&resolutionConfig, "MAIN", "SCR_HEIGHT", &screenHeight)) {
-                video_options.height = std::max(screenHeight, 480);
-            }
-
-            bool windowed;
-            if (configGetBool(&resolutionConfig, "MAIN", "WINDOWED", &windowed)) {
-                video_options.fullscreen = !windowed;
-            }
-
-            int scaleValue;
-            if (config_get_value(&resolutionConfig, "MAIN", "SCALE_2X", &scaleValue)) {
-                video_options.scale = scaleValue + 1;
-                video_options.width /= video_options.scale;
-                video_options.height /= video_options.scale;
-            }
-        }
-        config_exit(&resolutionConfig);
+    if (gInterfaceBarWidth > video_options.width) {
+        gInterfaceBarWidth = 640;
     }
 
     initWindow(&video_options, flags);
@@ -183,6 +172,11 @@ int game_init(const char* windowTitle, bool isMapper, int font, int flags, int a
     if (!game_in_mapper) {
         game_splash_screen();
     }
+
+    // PT-BR: takes a second or two, so it's done when there is something to see.
+    svgaSetSideArtFunc(sideArtBuild);
+    modSettingsStartHd();
+    renderPresent();
 
     FMInit();
     text_add_manager(&alias_mgr);
@@ -381,6 +375,7 @@ void game_reset()
     gdialog_reset();
     combat_reset();
     game_user_wants_to_quit = 0;
+    obj_set_item_highlight_mode(false);
     automap_reset();
     init_options_menu();
 }
@@ -432,11 +427,27 @@ int game_handle_input(int eventCode, bool isInCombatMode)
         dialogue_system_enter();
     }
 
+    // Hold Left Shift to temporarily highlight loose items, non-empty containers, and lootable corpses.
+    bool wantItemHighlight = gModSettings.highlight && (keys[SDL_SCANCODE_LSHIFT] != 0) && intface_is_enabled();
+    if (wantItemHighlight != obj_get_item_highlight_mode()) {
+        obj_set_item_highlight_mode(wantItemHighlight);
+        tile_refresh_display();
+    }
+
     if (eventCode == -1) {
         if ((mouse_get_buttons() & MOUSE_EVENT_WHEEL) != 0) {
             int wheelX;
             int wheelY;
             mouseGetWheel(&wheelX, &wheelY);
+
+            if (display_is_mouse_over() && wheelY != 0) {
+                if (wheelY > 0) {
+                    display_scroll_up(-1, -1);
+                } else {
+                    display_scroll_down(-1, -1);
+                }
+                return 0;
+            }
 
             int dx = 0;
             if (wheelX > 0) {
@@ -1105,6 +1116,8 @@ static void game_help()
     int helpWindowY = (screenGetHeight() - HELP_SCREEN_HEIGHT) / 2;
     int win = win_add(helpWindowX, helpWindowY, HELP_SCREEN_WIDTH, HELP_SCREEN_HEIGHT, 0, WINDOW_HIDDEN | WINDOW_MOVE_ON_TOP);
     if (win != -1) {
+        win_set_fixed_picture(win, NULL);
+
         unsigned char* windowBuffer = win_get_buf(win);
         if (windowBuffer != NULL) {
             int backgroundFid = art_id(OBJ_TYPE_INTERFACE, 297, 0, 0, 0);
@@ -1316,6 +1329,8 @@ static void game_splash_screen()
     db_fread(palette, 1, 768, stream);
     db_fread(data, 1, SPLASH_WIDTH * SPLASH_HEIGHT, stream);
     db_fclose(stream);
+
+    svgaSetSplash(true);
 
     int splashWindowX = (screenGetWidth() - SPLASH_WIDTH) / 2;
     int splashWindowY = (screenGetHeight() - SPLASH_HEIGHT) / 2;

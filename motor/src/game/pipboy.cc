@@ -544,6 +544,17 @@ int pipboy(int intent)
 
         int keyCode = get_input();
 
+        if (keyCode == -1 && (mouse_get_buttons() & MOUSE_EVENT_WHEEL) != 0) {
+            int wheelX = 0;
+            int wheelY = 0;
+            mouseGetWheel(&wheelX, &wheelY);
+            if (wheelY > 0) {
+                keyCode = KEY_PAGE_UP;
+            } else if (wheelY < 0) {
+                keyCode = KEY_PAGE_DOWN;
+            }
+        }
+
         if (intent == PIPBOY_OPEN_INTENT_REST) {
             keyCode = 504;
             intent = PIPBOY_OPEN_INTENT_UNSPECIFIED;
@@ -662,8 +673,10 @@ static int StartPipboy(int intent)
         return -1;
     }
 
+    win_set_fixed_screen(pip_win, PIPBOY_WINDOW_HEIGHT);
+
     scrn_buf = win_get_buf(pip_win);
-    memcpy(scrn_buf, pipbmp[PIPBOY_FRM_BACKGROUND], PIPBOY_WINDOW_WIDTH * PIPBOY_WINDOW_HEIGHT);
+    buf_to_buf(pipbmp[PIPBOY_FRM_BACKGROUND], PIPBOY_WINDOW_WIDTH, PIPBOY_WINDOW_HEIGHT, PIPBOY_WINDOW_WIDTH, scrn_buf, PIPBOY_WINDOW_WIDTH);
 
     pip_note();
     pip_num(game_time_hour(), 4, PIPBOY_WINDOW_TIME_X, PIPBOY_WINDOW_TIME_Y);
@@ -703,6 +716,7 @@ static int StartPipboy(int intent)
                 pipbmp[PIPBOY_FRM_LITTLE_RED_BUTTON_DOWN],
                 NULL,
                 BUTTON_FLAG_TRANSPARENT);
+            win_button_set_label(btn, 95);
             if (btn != -1) {
                 win_register_button_sound_func(btn, gsound_red_butt_press, gsound_red_butt_release);
             }

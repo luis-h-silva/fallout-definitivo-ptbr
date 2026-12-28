@@ -214,6 +214,54 @@ bool heap_exit(Heap* heap)
     return true;
 }
 
+#ifdef FALLOUT_SELFTEST
+// Finds damaged heap as early as possible.
+void heap_selftest(Heap* heap, const char* where)
+{
+    static bool enabled = getenv("SELFTEST_VALIDATE") != NULL;
+    static Heap* heaps[8];
+    static int heapsLength = 0;
+    static char last[8][256];
+    if (!enabled) {
+        return;
+    }
+    if (heap != NULL) {
+        int index = 0;
+        while (index < heapsLength && heaps[index] != heap) index++;
+        if (index == heapsLength && heapsLength < 8) heaps[heapsLength++] = heap;
+    }
+    static int counter = 0;
+    counter++;
+    for (int index = 0; index < heapsLength; index++) {
+        Heap* current = heaps[index];
+        if (current->data == NULL) continue;
+        unsigned char* ptr = current->data;
+        int blocks = current->moveableBlocks + current->freeBlocks + current->lockedBlocks;
+        int total = 0;
+        int previous = -1;
+        for (int block = 0; block < blocks; block++) {
+            HeapBlockHeader* header = (HeapBlockHeader*)ptr;
+            bool good = (unsigned int)header->guard == HEAP_BLOCK_HEADER_GUARD && header->size > 0 && total + header->size + (int)HEAP_BLOCK_OVERHEAD_SIZE <= current->size;
+            if (good) {
+                HeapBlockFooter* footer = (HeapBlockFooter*)(ptr + header->size + HEAP_BLOCK_HEADER_SIZE);
+                good = (unsigned int)footer->guard == HEAP_BLOCK_FOOTER_GUARD;
+            }
+            if (!good) {
+                fprintf(stderr, "HEAP DAMAGED heap %d (size %d) block %d of %d at %d previous size %d, now %s (%d), before %s\n", index, current->size, block, blocks, total, previous, where, counter, last[index]);
+                unsigned char* from = ptr - 64 < current->data ? current->data : ptr - 64;
+                for (unsigned char* byte = from; byte < ptr + 64; byte++) fprintf(stderr, "%s%02x", byte == ptr ? " | " : " ", *byte);
+                fprintf(stderr, "\n");
+                abort();
+            }
+            previous = header->size;
+            total += header->size + HEAP_BLOCK_OVERHEAD_SIZE;
+            ptr += header->size + HEAP_BLOCK_OVERHEAD_SIZE;
+        }
+        snprintf(last[index], sizeof(last[index]), "%s (%d)", where, counter);
+    }
+}
+#endif
+
 // 0x44A0B0
 bool heap_allocate(Heap* heap, int* handleIndexPtr, int size, int a4)
 {
@@ -227,6 +275,10 @@ bool heap_allocate(Heap* heap, int* handleIndexPtr, int size, int a4)
     if (heap == NULL || handleIndexPtr == NULL || size == 0) {
         goto err;
     }
+
+#ifdef FALLOUT_SELFTEST
+    heap_selftest(heap, "allocate");
+#endif
 
     if (a4 != 0 && a4 != 1) {
         a4 = 0;
@@ -826,6 +878,16 @@ static bool heap_find_free_block(Heap* heap, int size, void** blockPtr, int a4)
     int reservedFreeBlockIndex;
     HeapBlockHeader* blockHeader;
     HeapBlockFooter* blockFooter;
+
+#ifdef FALLOUT_SELFTEST
+    // Every block is allocated separately, so that the sanitizer can see writes
+    // outside of it and use of evicted blocks.
+    static bool separateBlocks = getenv("SELFTEST_HEAP") != NULL;
+    if (separateBlocks) {
+        a4 = 0;
+        goto system;
+    }
+#endif
 
     if (!heap_build_free_list(heap)) {
         goto system;

@@ -6,6 +6,7 @@
 
 #include "game/gconfig.h"
 #include "game/moviefx.h"
+#include "game/wordwrap.h"
 #include "int/memdbg.h"
 #include "int/sound.h"
 #include "int/window.h"
@@ -56,6 +57,10 @@ static int stepMovie();
 
 // 0x505B30
 static int GNWWin = -1;
+
+// PT-BR: when movie is enlarged there is no place for subtitles below the
+// picture, they are drawn on top of it.
+static char currentSubtitle[260] = "";
 
 // 0x505B34
 static int subtitleFont = -1;
@@ -209,6 +214,9 @@ static unsigned char* alphaBuf;
 
 static SDL_Surface* gMovieSdlSurface = NULL;
 
+// PT-BR: called before every frame.
+static MovieFrameProc* movieFrameFunc = NULL;
+
 // 0x4783F0
 void movieSetPreDrawFunc(MoviePreDrawFunc* func)
 {
@@ -315,6 +323,16 @@ static void movie_MVE_ShowFrame(SDL_Surface* surface, int srcWidth, int srcHeigh
 
     SDL_SetSurfacePalette(surface, gSdlSurface->format->palette);
     SDL_BlitSurface(surface, &srcRect, gSdlSurface, &destRect);
+
+    int frame;
+    int dropped;
+    _MVE_rmFrameCounts(&frame, &dropped);
+    if (movieFrameFunc != NULL) {
+        movieFrameFunc(frame);
+    }
+
+    // PT-BR: subtitles are drawn over the movie in the resolution of the monitor.
+    svgaSetSubtitle(currentSubtitle);
     SDL_BlitSurface(gSdlSurface, NULL, gSdlTextureSurface, NULL);
     renderPresent();
 }
@@ -364,6 +382,11 @@ static void movieShowFrame(SDL_Surface* a1, int a2, int a3, int a4, int a5, int 
 void movieSetFrameGrabFunc(MovieFrameGrabProc* func)
 {
     movieFrameGrabFunc = func;
+}
+
+void movieSetFrameFunc(MovieFrameProc* func)
+{
+    movieFrameFunc = func;
 }
 
 // 0x4788B0
@@ -559,6 +582,9 @@ static void cleanupMovie(int a1)
         myfree(subtitleList, __FILE__, __LINE__); // "..\\int\\MOVIE.C", 852
         subtitleList = next;
     }
+    currentSubtitle[0] = '\0';
+    svgaSetSubtitle(NULL);
+    svgaSetPictureEdges(0, 0);
 
     running = 0;
     movieSubRectFlag = 0;
@@ -683,6 +709,7 @@ static DB_FILE* openFile(char* filePath)
 // 0x479184
 static void openSubtitle(char* filePath)
 {
+    currentSubtitle[0] = '\0';
     subtitleW = win_width(GNWWin);
     subtitleH = text_height() + 4;
 
@@ -779,6 +806,14 @@ static void doSubtitle()
         }
 
         MovieSubtitleListNode* next = subtitleList->next;
+
+        if (svgaGetFixedScreenMode() != FIXED_SCREEN_MODE_BORDERS) {
+            strncpy(currentSubtitle, subtitleList->text, sizeof(currentSubtitle) - 1);
+            myfree(subtitleList->text, __FILE__, __LINE__);
+            myfree(subtitleList, __FILE__, __LINE__);
+            subtitleList = next;
+            continue;
+        }
 
         win_fill(GNWWin, 0, v2, subtitleW, subtitleH, 0);
 

@@ -78,6 +78,12 @@ typedef struct Window {
     Button* clickedButton;
     MenuBar* menuBar;
     WindowBlitProc* blitProc;
+    // PT-BR: when not zero this window is an old fixed 640x480 screen which may
+    // be enlarged to the whole monitor. The area is the part of the window which
+    // must stay visible.
+    bool isFixedScreen;
+    Rect fixedScreenArea;
+    bool fixedScreenIsPicture;
 } Window;
 
 typedef struct Button {
@@ -107,6 +113,8 @@ typedef struct Button {
     ButtonCallback* pressSoundFunc;
     ButtonCallback* releaseSoundFunc;
     ButtonGroup* buttonGroup;
+    // PT-BR: width of the text to the right, it reacts to mouse too.
+    int labelWidth;
     Button* prev;
     Button* next;
 } Button;

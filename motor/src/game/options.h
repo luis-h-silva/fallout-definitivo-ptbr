@@ -6,6 +6,8 @@
 namespace fallout {
 
 int do_options();
+int do_prefscreen();
+void show_preferences(bool load_texts);
 int PauseWindow(bool is_world_map);
 int init_options_menu();
 int save_options(DB_FILE* stream);
