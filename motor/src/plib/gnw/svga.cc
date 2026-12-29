@@ -567,6 +567,9 @@ static SideArtFunc* gSideArtFunc = NULL;
 
 static std::string gSubtitle;
 
+static const std::vector<RollingLine>* gRollingLines = NULL;
+static double gRollingPosition = 0.0;
+
 // While the screen fades to one color (or from it) the picture stays the same,
 // that color is drawn over it.
 static bool gFadeIsActive = false;
@@ -1077,6 +1080,64 @@ static const unsigned char* currentIndexes()
 // The text would not be better than it is.
 #define HD_TEXT_MIN_SCALE 1.4
 
+bool svgaIsHdTextActive(double* scalePtr)
+{
+    svgaUpdateView();
+    if (gViewSource.h <= 0) {
+        return false;
+    }
+
+    *scalePtr = (double)gViewDest.h / gViewSource.h;
+    return gHdEnabled && *scalePtr >= HD_TEXT_MIN_SCALE;
+}
+
+void svgaSetRollingLines(const std::vector<RollingLine>* lines)
+{
+    gRollingLines = lines;
+    gRollingPosition = 0.0;
+}
+
+void svgaSetRollingPosition(double rows)
+{
+    gRollingPosition = rows;
+}
+
+static void drawRollingLines()
+{
+    if (gRollingLines == NULL) {
+        return;
+    }
+
+    const SDL_Color* colors = currentColors();
+    double scale = (double)gViewDest.h / gViewSource.h;
+    int start = gViewDest.y + gViewDest.h - (int)floor(gRollingPosition * scale + 0.5);
+    double fadeHeight = gViewDest.h * 0.07;
+
+    SDL_RenderSetClipRect(gSdlRenderer, &gViewDest);
+    for (size_t index = 0; index < gRollingLines->size(); index++) {
+        const RollingLine& line = (*gRollingLines)[index];
+        int capHeight = (int)((line.bottom - line.top) * scale * hdTextGetScale(line.font) + 0.5);
+        int baseline = start + (int)floor(line.bottom * scale + 0.5);
+        if (baseline + capHeight < gViewDest.y || line.text.empty()) {
+            continue;
+        }
+        if (baseline - capHeight * 2 > gViewDest.y + gViewDest.h) {
+            break;
+        }
+
+        // Appears and disappears smoothly.
+        double distance = std::min(baseline - capHeight - gViewDest.y, gViewDest.y + gViewDest.h - baseline);
+        double light = std::min(std::max(distance / fadeHeight, 0.0), 1.0);
+
+        // A bit wider than usual, small letters are easier to read.
+        int width = hdTextGetWidth(line.font, line.text, capHeight) * 108 / 100;
+        width = std::min(width, gViewDest.w * 96 / 100);
+        int left = gViewDest.x + (gViewDest.w - width) / 2;
+        hdTextDrawWord(gSdlRenderer, line.font, line.text, left, left + width, baseline, capHeight, false, &(colors[line.color]), (int)(light * 255));
+    }
+    SDL_RenderSetClipRect(gSdlRenderer, NULL);
+}
+
 static void findTexts()
 {
     gTextWords.clear();
@@ -1480,6 +1541,7 @@ void renderPresent()
     }
 
     drawTexts();
+    drawRollingLines();
 
     if (!gSubtitle.empty() && gViewKind == VIEW_KIND_PICTURE) {
         hdTextDraw(gSdlRenderer, gSubtitle.c_str(), &gViewDest, outputWidth, outputHeight);

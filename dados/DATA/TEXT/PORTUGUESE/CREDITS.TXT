@@ -1,5 +1,8 @@
 #FALLOUT: VERSÃO DEFINITIVA PT-BR
 
+@Criação e montagem do mod
+Luis H. (ludhico)
+
 @Motor: Fallout Community Edition
 Alexander Batalov
 

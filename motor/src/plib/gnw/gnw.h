@@ -2,6 +2,10 @@
 #define FALLOUT_PLIB_GNW_GNW_H_
 
 #include <stddef.h>
+#include <stdint.h>
+
+#include <utility>
+#include <vector>
 
 #include "plib/gnw/gnw_types.h"
 #include "plib/gnw/rect.h"
@@ -58,6 +62,9 @@ void win_set_fixed_screen(int win, int rows);
 void win_set_fixed_picture(int win, const Rect* area);
 bool win_get_fixed_screen(Rect* area, bool* isPicturePtr);
 bool win_any_visible();
+
+// PT-BR: beginning and end of everything what is drawn by existing windows.
+void win_get_all_buffers(std::vector<std::pair<uintptr_t, uintptr_t>>& buffers);
 void win_move(int win_index, int x, int y);
 void win_draw(int win);
 void win_draw_rect(int win, const Rect* rect);

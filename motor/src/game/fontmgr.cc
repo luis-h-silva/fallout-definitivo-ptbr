@@ -460,6 +460,17 @@ static void getCapitalRows(int* topPtr, int* bottomPtr)
     }
 }
 
+void FMtext_capital_rows(int* top, int* bottom)
+{
+    getCapitalRows(top, bottom);
+}
+
+int FMtext_clear_color(int color)
+{
+    int clearColor;
+    return gClearText && getClearTextColor(color, &clearColor) ? clearColor : color;
+}
+
 // PT-BR: remembers where every word is, so it can be drawn again in high
 // resolution.
 static void describeText(const char* string, int length, int color, TextMapLayout* layout, int* widthPtr)

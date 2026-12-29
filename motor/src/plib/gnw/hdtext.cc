@@ -380,8 +380,7 @@ float hdTextGetScale(int number)
     return font != NULL ? font->scale : 1.0f;
 }
 
-// Draws the word so that it has exactly the given width.
-static bool renderWord(SDL_Renderer* renderer, HdWordFont* font, const std::string& text, int width, int capHeight, bool outline, HdWord* word)
+static std::vector<int> decodeWord(const HdWordFont* font, const std::string& text)
 {
     std::vector<int> letters(text.size());
     for (size_t index = 0; index < text.size(); index++) {
@@ -391,10 +390,16 @@ static bool renderWord(SDL_Renderer* renderer, HdWordFont* font, const std::stri
         }
         letters[index] = decodeCharacter(ch);
     }
+    return letters;
+}
 
+// Length of the word in units of the font. `startPtr` is empty space before the
+// first letter.
+static int measureWord(const HdWordFont* font, const std::vector<int>& letters, int* startPtr)
+{
+    int start = 0;
     // Width without empty space on both sides.
     int length = 0;
-    int start = 0;
     for (size_t index = 0; index < letters.size(); index++) {
         int advance;
         int bearing;
@@ -413,6 +418,28 @@ static bool renderWord(SDL_Renderer* renderer, HdWordFont* font, const std::stri
             length += stbtt_GetCodepointKernAdvance(&(font->info), letters[index], letters[index + 1]);
         }
     }
+    *startPtr = start;
+    return length;
+}
+
+int hdTextGetWidth(int fontNumber, const std::string& text, int capHeight)
+{
+    HdWordFont* font = findWordFont(fontNumber);
+    if (font == NULL) {
+        return 0;
+    }
+
+    int start;
+    int length = measureWord(font, decodeWord(font, text), &start);
+    return (int)ceilf(length * font->stretch * capHeight / font->capHeight);
+}
+
+// Draws the word so that it has exactly the given width.
+static bool renderWord(SDL_Renderer* renderer, HdWordFont* font, const std::string& text, int width, int capHeight, bool outline, HdWord* word)
+{
+    std::vector<int> letters = decodeWord(font, text);
+    int start;
+    int length = measureWord(font, letters, &start);
     if (length <= 0) {
         return false;
     }
@@ -520,7 +547,7 @@ static bool renderWord(SDL_Renderer* renderer, HdWordFont* font, const std::stri
     return true;
 }
 
-void hdTextDrawWord(SDL_Renderer* renderer, int fontNumber, const std::string& text, int left, int right, int baseline, int capHeight, bool outline, const SDL_Color* color)
+void hdTextDrawWord(SDL_Renderer* renderer, int fontNumber, const std::string& text, int left, int right, int baseline, int capHeight, bool outline, const SDL_Color* color, int alpha)
 {
     HdWordFont* font = findWordFont(fontNumber);
     if (font == NULL || text.empty() || right <= left || capHeight <= 0) {
@@ -550,6 +577,7 @@ void hdTextDrawWord(SDL_Renderer* renderer, int fontNumber, const std::string& t
 
     SDL_Rect dest = { left - word->left, baseline - word->baseline, word->width, word->height };
     SDL_SetTextureColorMod(word->texture, color->r, color->g, color->b);
+    SDL_SetTextureAlphaMod(word->texture, (Uint8)alpha);
     SDL_RenderCopy(renderer, word->texture, NULL, &dest);
 }
 

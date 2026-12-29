@@ -1196,6 +1196,37 @@ bool win_any_visible()
     return false;
 }
 
+void win_get_all_buffers(std::vector<std::pair<uintptr_t, uintptr_t>>& buffers)
+{
+    for (int index = 0; index < num_windows; index++) {
+        const Window* w = window[index];
+        if (w == NULL) {
+            continue;
+        }
+
+        if (w->buffer != NULL) {
+            buffers.push_back(std::make_pair((uintptr_t)w->buffer, (uintptr_t)w->buffer + w->width * w->height));
+        }
+
+        for (const Button* button = w->buttonListHead; button != NULL; button = button->next) {
+            const unsigned char* images[] = {
+                button->normalImage,
+                button->pressedImage,
+                button->hoverImage,
+                button->disabledNormalImage,
+                button->disabledPressedImage,
+                button->disabledHoverImage,
+            };
+            size_t size = rectGetWidth(&(button->rect)) * rectGetHeight(&(button->rect));
+            for (size_t image = 0; image < sizeof(images) / sizeof(images[0]); image++) {
+                if (images[image] != NULL) {
+                    buffers.push_back(std::make_pair((uintptr_t)images[image], (uintptr_t)images[image] + size));
+                }
+            }
+        }
+    }
+}
+
 // 0x4C39D0
 int win_width(int win)
 {

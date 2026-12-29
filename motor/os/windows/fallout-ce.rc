@@ -3,8 +3,8 @@
 IDI_ICON1 ICON DISCARDABLE "fallout-ce.ico"
 
 VS_VERSION_INFO VERSIONINFO
-FILEVERSION 1,0,1,0
-PRODUCTVERSION 1,0,1,0
+FILEVERSION 1,0,2,0
+PRODUCTVERSION 1,0,2,0
 FILEOS VOS_NT_WINDOWS32
 FILETYPE VFT_APP
 BEGIN
@@ -15,8 +15,8 @@ BEGIN
             VALUE "CompanyName", L"luis-h-silva"
             VALUE "FileDescription", L"Fallout: Vers\x00E3o Definitiva PT-BR"
             VALUE "ProductName", L"Fallout: Vers\x00E3o Definitiva PT-BR"
-            VALUE "FileVersion", L"1.0.1"
-            VALUE "ProductVersion", L"1.0.1"
+            VALUE "FileVersion", L"1.0.2"
+            VALUE "ProductVersion", L"1.0.2"
             VALUE "InternalName", L"fallout-ptbr"
             VALUE "LegalCopyright", L"Motor: Fallout Community Edition, de Alexander Batalov. Fallout pertence \x00E0 Bethesda Softworks."
             VALUE "Comments", L"Vers\x00E3o modificada do Fallout Community Edition (github.com/alexbatalov/fallout1-ce). Sustainable Use License 1.0, uso n\x00E3o comercial."

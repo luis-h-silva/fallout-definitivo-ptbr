@@ -16,6 +16,10 @@ int FMtext_spacing();
 int FMtext_size(const char* string);
 int FMtext_max();
 int FMtext_curr();
+// PT-BR: rows of a capital letter in the current font.
+void FMtext_capital_rows(int* top, int* bottom);
+// PT-BR: color which is used for this one when texts are highlighted.
+int FMtext_clear_color(int color);
 void FMtext_to_buf(unsigned char* buf, const char* string, int length, int pitch, int color);
 
 } // namespace fallout

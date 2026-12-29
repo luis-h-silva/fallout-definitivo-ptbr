@@ -1,5 +1,11 @@
 # Mudanças
 
+## 1.0.2
+
+- Créditos desenhados na resolução do monitor, com rolagem suave. Antes, cada linha entrava e saía da tela com a letra antiga, e o texto subia aos pulos.
+- Depois de ver os créditos até o fim, o menu principal voltava com a letra original. O mod guardava uma lista dos textos da tela e descartava os mais antigos quando ela enchia, mesmo os que ainda estavam visíveis. O mesmo podia acontecer em uma partida longa.
+- Títulos dos créditos mais claros.
+
 ## 1.0.1
 
 - Carregar e salvar jogo funcionam na velocidade normal. O jogo original limitava essas telas a 24 quadros por segundo, e até o cursor andava aos pulos. O mesmo limite saiu da digitação do nome, da escolha de idade e gênero, dos botões de + e -, das preferências, das listas de arquivos e da viagem no mapa-múndi.

@@ -5,11 +5,18 @@
 
 #include <algorithm>
 #include <map>
+#include <utility>
+
+#include "plib/gnw/gnw.h"
+#include "plib/gnw/svga.h"
 
 namespace fallout {
 
-// More than there can be on the screen and in all windows.
+// When there are more texts than this the oldest ones are forgotten, see
+// `forgetOldTexts`.
 #define TEXT_MAP_MAX_SIZE 4000
+#define TEXT_MAP_KEEP_LABELS 1500
+#define TEXT_MAP_KEEP_TEXTS 1000
 
 struct TextMapEntry {
     int pitch;
@@ -18,7 +25,10 @@ struct TextMapEntry {
     // Position of the text inside of this area.
     int originX;
     int originY;
+    // Larger for texts which were used later.
     unsigned int serial;
+    // Comes from a picture, see `textMapAdd`.
+    bool isLabel;
     std::shared_ptr<const TextMapLayout> layout;
     // Pixels with the text and without it. They are equal where the text did
     // not change anything.
@@ -30,6 +40,7 @@ typedef std::multimap<uintptr_t, TextMapEntry> TextMap;
 
 static TextMap gTextMap;
 static unsigned int gTextMapSerial = 0;
+static size_t gTextMapLimit = TEXT_MAP_MAX_SIZE;
 
 // The largest distance between the first and the last pixel of one entry.
 static uintptr_t gTextMapMaxSpan = 0;
@@ -63,22 +74,55 @@ static bool findPosition(uintptr_t address, const TextMapEntry& entry, uintptr_t
     return true;
 }
 
+// Most of texts are in temporary buffers which are long gone. But a window can
+// stay for hours, and its texts are drawn only once.
+static void forgetOldTexts()
+{
+    std::vector<std::pair<uintptr_t, uintptr_t>> buffers;
+    win_get_all_buffers(buffers);
+    if (gSdlSurface != NULL) {
+        uintptr_t start = (uintptr_t)gSdlSurface->pixels;
+        buffers.push_back(std::make_pair(start, start + (uintptr_t)gSdlSurface->pitch * gSdlSurface->h));
+    }
+
+    std::vector<TextMap::iterator> old[2];
+    for (TextMap::iterator it = gTextMap.begin(); it != gTextMap.end(); ++it) {
+        uintptr_t start = it->first;
+        uintptr_t end = start + (uintptr_t)it->second.pitch * it->second.height;
+        bool isUsed = false;
+        for (size_t index = 0; index < buffers.size() && !isUsed; index++) {
+            isUsed = start < buffers[index].second && end > buffers[index].first;
+        }
+        if (!isUsed) {
+            old[it->second.isLabel ? 1 : 0].push_back(it);
+        }
+    }
+
+    for (int kind = 0; kind < 2; kind++) {
+        size_t keep = kind == 0 ? TEXT_MAP_KEEP_TEXTS : TEXT_MAP_KEEP_LABELS;
+        if (old[kind].size() <= keep) {
+            continue;
+        }
+        std::sort(old[kind].begin(), old[kind].end(), [](const TextMap::iterator& a, const TextMap::iterator& b) {
+            return a->second.serial > b->second.serial;
+        });
+        for (size_t index = keep; index < old[kind].size(); index++) {
+            gTextMap.erase(old[kind][index]);
+        }
+    }
+
+    // Do not check it all the time if everything is in use.
+    gTextMapLimit = std::max(gTextMap.size() * 3 / 2, (size_t)TEXT_MAP_MAX_SIZE);
+}
+
 static void addEntry(uintptr_t address, const TextMapEntry& entry)
 {
     gTextMapMaxSpan = std::max(gTextMapMaxSpan, (uintptr_t)entry.pitch * entry.height);
     TextMap::iterator it = gTextMap.insert(std::make_pair(address, entry));
     it->second.serial = gTextMapSerial++;
 
-    if (gTextMap.size() > TEXT_MAP_MAX_SIZE) {
-        // Forget about older half, these are temporary buffers which are long
-        // gone.
-        for (it = gTextMap.begin(); it != gTextMap.end();) {
-            if (gTextMapSerial - it->second.serial > TEXT_MAP_MAX_SIZE / 2) {
-                it = gTextMap.erase(it);
-            } else {
-                ++it;
-            }
-        }
+    if (gTextMap.size() > gTextMapLimit) {
+        forgetOldTexts();
     }
 }
 
@@ -171,6 +215,7 @@ void textMapEnd(const TextMapLayout& layout)
     entry.originX = 0;
     entry.originY = 0;
     entry.serial = 0;
+    entry.isLabel = false;
     entry.layout = std::make_shared<TextMapLayout>(layout);
     entry.before = std::make_shared<std::vector<unsigned char>>(gTextMapBefore);
     entry.after = std::make_shared<std::vector<unsigned char>>(entry.width * entry.height);
@@ -202,6 +247,7 @@ void textMapAdd(const unsigned char* buf, int pitch, int width, int height, cons
     entry.originX = 0;
     entry.originY = 0;
     entry.serial = 0;
+    entry.isLabel = true;
     entry.layout = layout;
     entry.after = after;
     entry.before = before;
@@ -261,6 +307,7 @@ void textMapCopy(const unsigned char* src, int srcPitch, int width, int height, 
         if (isMoved) {
             it = gTextMap.erase(it);
         } else {
+            it->second.serial = gTextMapSerial++;
             ++it;
         }
     }
@@ -287,6 +334,7 @@ void textMapCopy(const unsigned char* src, int srcPitch, int width, int height, 
 
         item->address = (uintptr_t)dest + (intptr_t)destPitch * item->y + item->x;
         entry->pitch = destPitch;
+        entry->isLabel = false;
 
         // Only a part of this text can be copied, like when the mouse cursor
         // moves over it.

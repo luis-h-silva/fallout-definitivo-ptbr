@@ -1,6 +1,9 @@
 #ifndef FALLOUT_PLIB_GNW_SVGA_H_
 #define FALLOUT_PLIB_GNW_SVGA_H_
 
+#include <string>
+#include <vector>
+
 #include <SDL.h>
 
 #include "fps_limiter.h"
@@ -68,6 +71,26 @@ void svgaSetPictureEdges(int left, int right);
 
 // PT-BR: subtitle over a movie or a picture, `NULL` removes it.
 void svgaSetSubtitle(const char* text);
+
+// PT-BR: lines which go up over a picture, like credits. They are drawn at the
+// resolution of the monitor.
+struct RollingLine {
+    std::string text;
+    int font;
+    // Index in the palette.
+    int color;
+    // Rows with capital letters, relative to the first line.
+    int top;
+    int bottom;
+};
+
+// Texts are drawn at the resolution of the monitor, `scalePtr` is the size of one
+// pixel of the game.
+bool svgaIsHdTextActive(double* scalePtr);
+// `NULL` removes lines. They have to exist while they are shown.
+void svgaSetRollingLines(const std::vector<RollingLine>* lines);
+// Number of rows since the first line appeared at the bottom.
+void svgaSetRollingPosition(double rows);
 
 // PT-BR: fades the picture to a single color and back without drawing it again.
 void svgaBeginFade(const unsigned char* palette, const unsigned char* color);

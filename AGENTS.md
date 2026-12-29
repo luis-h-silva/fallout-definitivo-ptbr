@@ -8,7 +8,7 @@ Leia este arquivo antes de responder sobre o projeto ou mudar qualquer coisa nel
 
 - **Para quem:** quem já tem o Fallout 1, principalmente pela Steam, e quer jogar em português, em tela cheia e sem travar.
 - **O que não é:** o jogo completo. Não há executável original, música, vídeo, mapa ou arquivo `.DAT` aqui, e eles não podem ser adicionados.
-- **Situação:** versão 1.0.1. Testada no Windows 10 com a versão da Steam. A da GOG não foi testada.
+- **Situação:** versão 1.0.2. Testada no Windows 10 com a versão da Steam. A da GOG não foi testada.
 - **Download:** [página do mod no Nexus](https://www.nexusmods.com/fallout/mods/41).
 - **Idioma:** documentação, commits e textos do jogo em português do Brasil. Comentários no código em inglês, como no projeto original. Os trechos deste mod são marcados com `// PT-BR:`.
 
@@ -30,7 +30,7 @@ Partes do motor que são deste mod:
 |---|---|
 | `plib/gnw/svga.cc` | Janela, tela cheia, ampliação e composição do quadro final. |
 | `plib/gnw/hd.cc` | Rede neural que amplia a imagem em OpenGL 3.0. Só recalcula as áreas que mudaram. |
-| `plib/gnw/textmap.cc` | Anota cada texto que o jogo desenha e acompanha as cópias entre buffers. |
+| `plib/gnw/textmap.cc` | Anota cada texto que o jogo desenha e acompanha as cópias entre buffers. Nunca descarta texto de janela aberta. |
 | `plib/gnw/hdtext.cc` | Desenha esses textos com letra vetorial. A escala de cada fonte fica na tabela `HdWordFont`. |
 | `game/hdlabels.cc`, `game/hdlabels_data.h` | Rótulos que são parte das imagens. O segundo arquivo é gerado por `ferramentas/hd/rotulos.py`: não edite à mão. |
 | `game/modopt.cc`, `game/modcfg.cc` | Tela de ajustes do mod e leitura do `fallout-ptbr.ini`. |

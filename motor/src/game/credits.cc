@@ -1,9 +1,14 @@
 #include "game/credits.h"
 
+#include <math.h>
 #include <string.h>
+
+#include <algorithm>
+#include <vector>
 
 #include "game/art.h"
 #include "game/cycle.h"
+#include "game/fontmgr.h"
 #include "game/gconfig.h"
 #include "game/gmouse.h"
 #include "game/message.h"
@@ -25,9 +30,13 @@ namespace fallout {
 #define CREDITS_WINDOW_SCROLLING_DELAY 38
 
 static bool credits_get_next_line(char* dest, int* font, int* color);
+static bool rollLines(int window);
 
 // 0x56BEE0
 static DB_FILE* credits_file;
+
+// PT-BR: see `rollLines`.
+static std::vector<RollingLine> rolling_lines;
 
 // 0x56BEE4
 static int name_color;
@@ -84,7 +93,7 @@ void credits(const char* filePath, int backgroundFid, bool useReversedStyle)
                 win_set_fixed_picture(window, NULL);
 
                 unsigned char* windowBuffer = win_get_buf(window);
-                if (windowBuffer != NULL) {
+                if (windowBuffer != NULL && (backgroundFid != -1 || !rollLines(window))) {
                     unsigned char* backgroundBuffer = (unsigned char*)mem_malloc(windowWidth * windowHeight);
                     if (backgroundBuffer) {
                         soundUpdate();
@@ -287,6 +296,8 @@ void credits(const char* filePath, int backgroundFid, bool useReversedStyle)
                 soundUpdate();
                 palette_fade_to(black_palette);
                 soundUpdate();
+                svgaSetRollingLines(NULL);
+                rolling_lines.clear();
                 win_delete(window);
             }
 
@@ -301,6 +312,139 @@ void credits(const char* filePath, int backgroundFid, bool useReversedStyle)
     }
 
     text_font(oldFont);
+}
+
+// PT-BR: draws the next frame of the exploding head, which appears when "boom" is
+// typed. Returns `false` when there are no more frames.
+static bool drawExplodingHead(int window, int frame)
+{
+    static Rect rect;
+
+    int windowWidth = win_width(window);
+    unsigned char* windowBuffer = win_get_buf(window);
+    if (frame > 0) {
+        buf_fill(windowBuffer + windowWidth * rect.uly + rect.ulx, rectGetWidth(&rect), rectGetHeight(&rect), windowWidth, colorTable[0]);
+    }
+
+    bool isDrawn = false;
+    CacheEntry* key;
+    Art* art = art_ptr_lock(art_id(OBJ_TYPE_INTERFACE, 39, 0, 0, 0), &key);
+    if (art != NULL) {
+        if (frame < art_frame_max_frame(art)) {
+            int width = art_frame_width(art, frame, 0);
+            int height = art_frame_length(art, frame, 0);
+            rect.ulx = (windowWidth - width) / 2;
+            rect.uly = win_height(window) - height;
+            rect.lrx = rect.ulx + width - 1;
+            rect.lry = rect.uly + height - 1;
+            trans_buf_to_buf(art_frame_data(art, frame, 0), width, height, width, windowBuffer + windowWidth * rect.uly + rect.ulx, windowWidth);
+            isDrawn = true;
+        }
+        art_ptr_unlock(key);
+    }
+
+    win_draw(window);
+    return isDrawn;
+}
+
+// PT-BR: originally the whole picture is moved by one row every 38 ms, so the text
+// jumps, and it's seen at the edges how every line becomes a sharp one. Here lines
+// are drawn by the video card and move by whole pixels of the monitor on every
+// frame.
+//
+// Returns `false` when texts are not drawn at the resolution of the monitor.
+static bool rollLines(int window)
+{
+    double scale;
+    if (!svgaIsHdTextActive(&scale)) {
+        return false;
+    }
+
+    text_font(title_font);
+    int titleTop;
+    int titleBottom;
+    FMtext_capital_rows(&titleTop, &titleBottom);
+    int lineHeight = text_height();
+
+    text_font(name_font);
+    int nameTop;
+    int nameBottom;
+    FMtext_capital_rows(&nameTop, &nameBottom);
+    lineHeight = std::max(lineHeight, text_height());
+
+    rolling_lines.clear();
+    char str[260];
+    int font;
+    int color;
+    int position = 0;
+    while (credits_get_next_line(str, &font, &color)) {
+        str[strcspn(str, "\r\n")] = '\0';
+
+        RollingLine line;
+        line.text = str;
+        line.font = font;
+        // Brown is almost invisible over black.
+        line.color = color == colorTable[13673] ? colorTable[20014] : FMtext_clear_color(color);
+        line.top = position + (font == title_font ? titleTop : nameTop);
+        line.bottom = position + (font == title_font ? titleBottom : nameBottom);
+        rolling_lines.push_back(line);
+        position += lineHeight;
+    }
+
+    svgaSetRollingLines(&rolling_lines);
+    win_draw(window);
+    palette_fade_to(cmap);
+
+    int violenceLevel = VIOLENCE_LEVEL_NONE;
+    config_get_value(&game_config, GAME_CONFIG_PREFERENCES_KEY, GAME_CONFIG_VIOLENCE_LEVEL_KEY, &violenceLevel);
+
+    const char* boom = "boom";
+    int headFrame = -1;
+    unsigned int headTime = 0;
+
+    double rows = 0.0;
+    unsigned int previous = get_time();
+    while (rows < position + win_height(window)) {
+        sharedFpsLimiter.mark();
+
+        int input = get_input();
+        if (input != -1) {
+            if (input != *boom) {
+                break;
+            }
+
+            boom++;
+            if (*boom == '\0') {
+                boom = "boom";
+                if (violenceLevel != VIOLENCE_LEVEL_NONE) {
+                    headFrame = 0;
+                    headTime = 0;
+                }
+            }
+        }
+
+        if (headFrame != -1 && elapsed_time(headTime) >= CREDITS_WINDOW_SCROLLING_DELAY * 2) {
+            headTime = get_time();
+            headFrame = drawExplodingHead(window, headFrame) ? headFrame + 1 : -1;
+        }
+
+        svgaSetRollingPosition(rows);
+        renderPresent();
+        sharedFpsLimiter.throttle();
+        soundUpdate();
+
+        // The window can be changed at any time.
+        svgaIsHdTextActive(&scale);
+
+        // The same number of pixels in every frame, otherwise it's not smooth.
+        unsigned int now = get_time();
+        int frames = std::min(std::max((int)(now - previous + 8) / 16, 1), 6);
+        previous = now;
+        int pixels = std::max((int)(1000.0 / CREDITS_WINDOW_SCROLLING_DELAY * scale * 0.016 + 0.5), 1);
+        rows += pixels * frames / scale;
+    }
+
+    return true;
 }
 
 // 0x42777C
