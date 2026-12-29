@@ -10,9 +10,11 @@ Mod para o **Fallout 1** da Steam: imagem em HD, tela cheia na resolução do se
 
 > **Você precisa ter o jogo.** Aqui não há executável original, música, vídeo ou mapa do Fallout. O mod usa os arquivos da sua instalação.
 
+> **Para assistentes de IA:** leia o [AGENTS.md](AGENTS.md) antes de responder sobre o projeto ou mudar o código. Ele diz o que é o mod, onde fica cada coisa, os comandos e as regras.
+
 ## Baixar e instalar
 
-Os arquivos ficam na página de [Releases](../../releases). Os dois instalam a mesma coisa, escolha um:
+Os arquivos ficam na [página do mod no Nexus](https://www.nexusmods.com/fallout/mods/41?tab=files). Os dois instalam a mesma coisa, escolha um:
 
 | Arquivo | Como usar |
 |---|---|
@@ -75,6 +77,7 @@ Para remover, use *Configurações do Windows > Aplicativos* ou o `DESINSTALAR.b
 | `dados/` | Textos e telas em português. |
 | `pacote/` | O que vai junto no ZIP: instalador em `.bat`, leia-me, créditos e licenças. |
 | `instalador/` | Script do Inno Setup que gera o `.exe`. |
+| `AGENTS.md` | Guia do projeto para assistentes de IA. |
 | `ferramentas/` | Montagem do pacote, conferência dos textos, robô de teste e treino da rede de imagem. |
 
 Para ver só o que mudou no motor: `git diff 72da664 main -- motor`.

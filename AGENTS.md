@@ -9,6 +9,7 @@ Leia este arquivo antes de responder sobre o projeto ou mudar qualquer coisa nel
 - **Para quem:** quem já tem o Fallout 1, principalmente pela Steam, e quer jogar em português, em tela cheia e sem travar.
 - **O que não é:** o jogo completo. Não há executável original, música, vídeo, mapa ou arquivo `.DAT` aqui, e eles não podem ser adicionados.
 - **Situação:** versão 1.0.0. Testada no Windows 10 com a versão da Steam. A da GOG não foi testada.
+- **Download:** [página do mod no Nexus](https://www.nexusmods.com/fallout/mods/41).
 - **Idioma:** documentação, commits e textos do jogo em português do Brasil. Comentários no código em inglês, como no projeto original. Os trechos deste mod são marcados com `// PT-BR:`.
 
 ## Onde fica cada coisa
@@ -33,6 +34,7 @@ Partes do motor que são deste mod:
 | `plib/gnw/hdtext.cc` | Desenha esses textos com letra vetorial. A escala de cada fonte fica na tabela `HdWordFont`. |
 | `game/hdlabels.cc`, `game/hdlabels_data.h` | Rótulos que são parte das imagens. O segundo arquivo é gerado por `ferramentas/hd/rotulos.py`: não edite à mão. |
 | `game/modopt.cc`, `game/modcfg.cc` | Tela de ajustes do mod e leitura do `fallout-ptbr.ini`. |
+| `plib/gnw/winmain.cc` | Início do programa: espera a cópia anterior fechar, ou mostra a que já está aberta, e grava o `falha-ptbr.txt` se o jogo cair. |
 | `selftest.cc` | Robô de teste. Só entra na compilação com `-DSELFTEST=ON`. |
 
 ## Comandos
