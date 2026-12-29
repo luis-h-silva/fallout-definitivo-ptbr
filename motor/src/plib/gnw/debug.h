@@ -11,6 +11,7 @@ void debug_register_log(const char* fileName, const char* mode);
 void debug_register_screen();
 void debug_register_env();
 void debug_register_func(DebugFunc* func);
+bool debug_is_active();
 int debug_printf(const char* format, ...);
 int debug_puts(char* string);
 void debug_clear();

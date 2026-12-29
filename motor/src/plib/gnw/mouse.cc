@@ -421,6 +421,43 @@ void mouse_hide()
     }
 }
 
+// Converts movement of the mouse to movement of the cursor.
+static void scaleMovement(int* xPtr, int* yPtr)
+{
+    int x = *xPtr;
+    int y = *yPtr;
+
+    // PT-BR: follow the system cursor.
+    int cursorX;
+    int cursorY;
+    if (dxinput_get_absolute_position(&cursorX, &cursorY) && svgaWindowToScreen(&cursorX, &cursorY)) {
+        cursorX = std::min(std::max(cursorX, scr_view.ulx), scr_view.lrx);
+        cursorY = std::min(std::max(cursorY, scr_view.uly), scr_view.lry);
+        x = cursorX - (mouse_x + mouse_hotx);
+        y = cursorY - (mouse_y + mouse_hoty);
+        gAbsoluteMouse = true;
+    } else {
+        gAbsoluteMouse = false;
+    }
+
+    // Adjust for mouse senstivity.
+    // PT-BR: keep the fractional part, otherwise slow movements are lost when the
+    // sensitivity is below 1.0 (e.g. when the picture is scaled up).
+    static double remainderX = 0.0;
+    static double remainderY = 0.0;
+    double scaledX = x * mouse_sensitivity + remainderX;
+    double scaledY = y * mouse_sensitivity + remainderY;
+    if (!gAbsoluteMouse) {
+        x = (int)scaledX;
+        y = (int)scaledY;
+        remainderX = scaledX - x;
+        remainderY = scaledY - y;
+    }
+
+    *xPtr = x;
+    *yPtr = y;
+}
+
 // 0x4B4DD8
 void mouse_info()
 {
@@ -505,32 +542,7 @@ void mouse_info()
         y = 0;
     }
 
-    // PT-BR: follow the system cursor.
-    int cursorX;
-    int cursorY;
-    if (dxinput_get_absolute_position(&cursorX, &cursorY) && svgaWindowToScreen(&cursorX, &cursorY)) {
-        cursorX = std::min(std::max(cursorX, scr_view.ulx), scr_view.lrx);
-        cursorY = std::min(std::max(cursorY, scr_view.uly), scr_view.lry);
-        x = cursorX - (mouse_x + mouse_hotx);
-        y = cursorY - (mouse_y + mouse_hoty);
-        gAbsoluteMouse = true;
-    } else {
-        gAbsoluteMouse = false;
-    }
-
-    // Adjust for mouse senstivity.
-    // PT-BR: keep the fractional part, otherwise slow movements are lost when the
-    // sensitivity is below 1.0 (e.g. when the picture is scaled up).
-    static double remainderX = 0.0;
-    static double remainderY = 0.0;
-    double scaledX = x * mouse_sensitivity + remainderX;
-    double scaledY = y * mouse_sensitivity + remainderY;
-    if (!gAbsoluteMouse) {
-        x = (int)scaledX;
-        y = (int)scaledY;
-        remainderX = scaledX - x;
-        remainderY = scaledY - y;
-    }
+    scaleMovement(&x, &y);
 
     if (vcr_state == VCR_STATE_PLAYING) {
         if (((vcr_terminate_flags & VCR_TERMINATE_ON_MOUSE_PRESS) != 0 && buttons != 0)
@@ -554,6 +566,48 @@ void mouse_info()
     if (gMouseWheelX != 0 || gMouseWheelY != 0) {
         mouse_buttons |= MOUSE_EVENT_WHEEL;
         raw_buttons |= MOUSE_EVENT_WHEEL;
+    }
+}
+
+static void moveCursor(int delta_x, int delta_y)
+{
+    if (delta_x == 0 && delta_y == 0) {
+        return;
+    }
+
+    Rect mouseRect;
+    mouseRect.ulx = mouse_x;
+    mouseRect.uly = mouse_y;
+    mouseRect.lrx = mouse_width + mouse_x - 1;
+    mouseRect.lry = mouse_length + mouse_y - 1;
+
+    mouse_x += delta_x;
+    mouse_y += delta_y;
+    mouse_clip();
+
+    win_refresh_all(&mouseRect);
+
+    mouse_show();
+
+    raw_x = mouse_x;
+    raw_y = mouse_y;
+}
+
+// PT-BR: Moves the cursor between two calls of `mouse_info`. Buttons and wheel are
+// not touched, they are for the next `mouse_info`.
+void mouse_follow()
+{
+    if (!have_mouse || mouse_is_hidden || mouse_disabled || vcr_state != VCR_STATE_TURNED_OFF) {
+        return;
+    }
+
+    int x;
+    int y;
+    dxinput_get_mouse_movement(&x, &y);
+    scaleMovement(&x, &y);
+    if (x != 0 || y != 0) {
+        mouse_idling = 0;
+        moveCursor(x, y);
     }
 }
 
@@ -646,24 +700,7 @@ void mouse_simulate_input(int delta_x, int delta_y, int buttons)
 
     raw_buttons = mouse_buttons;
 
-    if (delta_x != 0 || delta_y != 0) {
-        Rect mouseRect;
-        mouseRect.ulx = mouse_x;
-        mouseRect.uly = mouse_y;
-        mouseRect.lrx = mouse_width + mouse_x - 1;
-        mouseRect.lry = mouse_length + mouse_y - 1;
-
-        mouse_x += delta_x;
-        mouse_y += delta_y;
-        mouse_clip();
-
-        win_refresh_all(&mouseRect);
-
-        mouse_show();
-
-        raw_x = mouse_x;
-        raw_y = mouse_y;
-    }
+    moveCursor(delta_x, delta_y);
 }
 
 // 0x4B5154

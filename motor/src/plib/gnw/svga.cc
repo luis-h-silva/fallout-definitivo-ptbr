@@ -1,5 +1,11 @@
 #include "plib/gnw/svga.h"
 
+#if _WIN32
+#define NOMINMAX
+#define WIN32_LEAN_AND_MEAN
+#include <windows.h>
+#endif
+
 #include <algorithm>
 #include <math.h>
 #include <stdlib.h>
@@ -1394,6 +1400,48 @@ static bool drawWithUnderlay()
     return true;
 }
 
+// Writes real speed of the screen to the log.
+static void measureFrames()
+{
+    if (!debug_is_active()) {
+        return;
+    }
+
+    static Uint64 periodStart = 0;
+    static Uint64 previous = 0;
+    static Uint64 worst = 0;
+    static int frames = 0;
+    static int kind = -1;
+
+    Uint64 now = SDL_GetPerformanceCounter();
+    Uint64 frequency = SDL_GetPerformanceFrequency();
+    if (kind != gViewKind || now - previous > frequency) {
+        // Another screen, or something was loaded.
+        kind = gViewKind;
+        periodStart = now;
+        worst = 0;
+        frames = 0;
+    } else {
+        worst = std::max(worst, now - previous);
+        frames++;
+        if (now - periodStart >= frequency * 5) {
+            debug_printf("video: %.1f frames per second, %.1f ms at worst, screen %d\n",
+                (double)frames * frequency / (now - periodStart), worst * 1000.0 / frequency, kind);
+            periodStart = now;
+            worst = 0;
+            frames = 0;
+#if _WIN32
+            // The launcher has to close itself after it starts the game.
+            HWND launcher = FindWindowW(NULL, L"Fallout: A Post Nuclear Role Playing Game");
+            if (launcher != NULL) {
+                debug_printf("launcher: still open%s\n", IsHungAppWindow(launcher) ? ", not responding" : "");
+            }
+#endif
+        }
+    }
+    previous = now;
+}
+
 void renderPresent()
 {
 #ifdef FALLOUT_SELFTEST
@@ -1453,6 +1501,8 @@ void renderPresent()
     }
 #endif
     SDL_RenderPresent(gSdlRenderer);
+
+    measureFrames();
 }
 
 } // namespace fallout

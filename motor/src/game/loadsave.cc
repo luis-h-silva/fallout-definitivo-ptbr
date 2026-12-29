@@ -467,6 +467,7 @@ int SaveGame(int mode)
     renderPresent();
 
     dbleclkcntr = 24;
+    unsigned int counterTime = get_time();
 
     int rc = -1;
     int doubleClickSlot = -1;
@@ -641,9 +642,9 @@ int SaveGame(int mode)
                 }
 
                 if (scrollCounter > 14.4) {
-                    while (elapsed_time(start) < 1000 / scrollVelocity) { }
+                    wait_for_tick(start, 1000 / scrollVelocity);
                 } else {
-                    while (elapsed_time(start) < 1000 / 24) { }
+                    wait_for_tick(start, 1000 / 24);
                 }
 
                 keyCode = get_input();
@@ -679,15 +680,21 @@ int SaveGame(int mode)
                 ShowSlotList(LOAD_SAVE_WINDOW_TYPE_SAVE_GAME);
             }
 
-            win_draw(lsgwin);
-
-            dbleclkcntr -= 1;
-            if (dbleclkcntr == 0) {
-                dbleclkcntr = 24;
-                doubleClickSlot = -1;
+            // PT-BR: originally the whole screen worked at 24 frames per second,
+            // now it's only the counter.
+            bool isTick = elapsed_time(counterTime) >= 1000 / 24;
+            if (selectionChanged || isTick) {
+                win_draw(lsgwin);
             }
 
-            while (elapsed_time(tick) < 1000 / 24) {
+            if (isTick) {
+                counterTime = tick;
+
+                dbleclkcntr -= 1;
+                if (dbleclkcntr == 0) {
+                    dbleclkcntr = 24;
+                    doubleClickSlot = -1;
+                }
             }
         }
 
@@ -1032,6 +1039,7 @@ int LoadGame(int mode)
     DrawInfoBox(slot_cursor);
     win_draw(lsgwin);
     dbleclkcntr = 24;
+    unsigned int counterTime = get_time();
 
     int rc = -1;
     int doubleClickSlot = -1;
@@ -1202,9 +1210,9 @@ int LoadGame(int mode)
                 }
 
                 if (scrollCounter > 14.4) {
-                    while (elapsed_time(start) < 1000 / scrollVelocity) { }
+                    wait_for_tick(start, 1000 / scrollVelocity);
                 } else {
-                    while (elapsed_time(start) < 1000 / 24) { }
+                    wait_for_tick(start, 1000 / 24);
                 }
 
                 keyCode = get_input();
@@ -1246,15 +1254,22 @@ int LoadGame(int mode)
                 ShowSlotList(2);
             }
 
-            win_draw(lsgwin);
-
-            dbleclkcntr -= 1;
-            if (dbleclkcntr == 0) {
-                dbleclkcntr = 24;
-                doubleClickSlot = -1;
+            // PT-BR: originally the whole screen worked at 24 frames per second,
+            // now it's only the counter.
+            bool isTick = elapsed_time(counterTime) >= 1000 / 24;
+            if (selectionChanged || isTick) {
+                win_draw(lsgwin);
             }
 
-            while (elapsed_time(time) < 1000 / 24) { }
+            if (isTick) {
+                counterTime = time;
+
+                dbleclkcntr -= 1;
+                if (dbleclkcntr == 0) {
+                    dbleclkcntr = 24;
+                    doubleClickSlot = -1;
+                }
+            }
         }
 
         if (rc == 1) {
@@ -2334,8 +2349,7 @@ static int get_input_str2(int win, int doneKeyCode, int cancelKeyCode, char* des
             win_draw(win);
         }
 
-        while (elapsed_time(tick) < 1000 / 24) {
-        }
+        wait_for_tick(tick, 1000 / 24);
 
         renderPresent();
         sharedFpsLimiter.throttle();

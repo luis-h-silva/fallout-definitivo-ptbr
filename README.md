@@ -1,6 +1,6 @@
 # Fallout: Versão Definitiva PT-BR
 
-![Versão 1.0.0](https://img.shields.io/badge/vers%C3%A3o-1.0.0-c9a227) ![Windows 10 ou mais novo](https://img.shields.io/badge/Windows-10%20ou%20mais%20novo-3a5a40) ![Uso não comercial](https://img.shields.io/badge/uso-n%C3%A3o%20comercial-555555)
+![Versão 1.0.1](https://img.shields.io/badge/vers%C3%A3o-1.0.1-c9a227) ![Windows 10 ou mais novo](https://img.shields.io/badge/Windows-10%20ou%20mais%20novo-3a5a40) ![Uso não comercial](https://img.shields.io/badge/uso-n%C3%A3o%20comercial-555555)
 
 [Baixar](#baixar-e-instalar) · [O que muda](#o-que-muda) · [Problemas](#problemas) · [Créditos](#créditos) · [Licenças](#licenças) · [English](#english)
 
@@ -18,8 +18,8 @@ Os arquivos ficam na [página do mod no Nexus](https://www.nexusmods.com/fallout
 
 | Arquivo | Como usar |
 |---|---|
-| `Fallout-Versao-Definitiva-PT-BR-1.0.0-Instalador.exe` | Abra, confira a pasta do jogo e clique em Avançar. |
-| `Fallout-Versao-Definitiva-PT-BR-1.0.0.zip` | Extraia tudo e dê dois cliques em `INSTALAR.bat`. |
+| `Fallout-Versao-Definitiva-PT-BR-1.0.1-Instalador.exe` | Abra, confira a pasta do jogo e clique em Avançar. |
+| `Fallout-Versao-Definitiva-PT-BR-1.0.1.zip` | Extraia tudo e dê dois cliques em `INSTALAR.bat`. |
 
 Depois é só abrir o Fallout pela Steam e clicar em Jogar. O launcher não é alterado.
 
@@ -65,6 +65,7 @@ Para remover, use *Configurações do Windows > Aplicativos* ou o `DESINSTALAR.b
 - **"Acesso negado" ao abrir o instalador:** o antivírus ainda pode estar analisando o programa, que é novo para ele. Espere um minuto e abra de novo. Se continuar, use o ZIP. Não precisa desligar o antivírus.
 - **Fechou sozinho:** o jogo grava `falha-ptbr.txt` na pasta do Fallout. Abra uma [issue](../../issues) com esse arquivo e conte o que estava fazendo.
 - **Sem som:** se o menu avisar que o Windows não abriu nenhuma saída de som, use *Reiniciar* no Windows. Desligar e ligar pode não resolver.
+- **O launcher demora ou para de responder depois de clicar em Play:** espere, sem clicar de novo. Ele só fecha quando o Windows termina de abrir o jogo, e o antivírus pode atrasar isso. Para pular o launcher, veja o [LEIA-ME](pacote/LEIA-ME.txt).
 - **A Steam atualizou ou verificou os arquivos:** instale o mod de novo.
 - **Ajuste de tela deu errado:** apague o `fallout-ptbr.ini`.
 - **Imagem estranha ou lenta:** desligue *Imagem em HD* nos ajustes do mod.

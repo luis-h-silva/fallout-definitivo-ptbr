@@ -129,6 +129,12 @@ void debug_register_func(DebugFunc* proc)
     }
 }
 
+// PT-BR: Is there anything that receives messages?
+bool debug_is_active()
+{
+    return debug_func != NULL;
+}
+
 // 0x4B3008
 int debug_printf(const char* format, ...)
 {

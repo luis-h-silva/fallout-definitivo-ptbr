@@ -110,6 +110,12 @@ PROBLEMAS
 ---------
 Se o jogo fechar sozinho, ele grava falha-ptbr.txt na pasta do Fallout.
 Se a Steam atualizar ou "verificar os arquivos", instale o mod de novo.
+Launcher parado depois de clicar em Play: espere, sem clicar de novo. Ele só
+  fecha quando o Windows termina de abrir o jogo, e o antivírus pode atrasar.
+  Para pular o launcher: na Steam, botão direito no Fallout, Propriedades,
+  Geral, Opções de inicialização, e cole a linha abaixo, trocando o caminho
+  pela pasta do seu jogo:
+  "C:\Program Files (x86)\Steam\steamapps\common\Fallout\fallout-ptbr.exe" %command%
 Sem som: se o jogo avisar no menu que o Windows não abriu nenhuma saída de som,
   use Reiniciar no Windows (Desligar e ligar pode não resolver). Se não avisar,
   confira o dispositivo de saída e o volume em PREFERÊNCIAS.

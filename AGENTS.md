@@ -8,7 +8,7 @@ Leia este arquivo antes de responder sobre o projeto ou mudar qualquer coisa nel
 
 - **Para quem:** quem já tem o Fallout 1, principalmente pela Steam, e quer jogar em português, em tela cheia e sem travar.
 - **O que não é:** o jogo completo. Não há executável original, música, vídeo, mapa ou arquivo `.DAT` aqui, e eles não podem ser adicionados.
-- **Situação:** versão 1.0.0. Testada no Windows 10 com a versão da Steam. A da GOG não foi testada.
+- **Situação:** versão 1.0.1. Testada no Windows 10 com a versão da Steam. A da GOG não foi testada.
 - **Download:** [página do mod no Nexus](https://www.nexusmods.com/fallout/mods/41).
 - **Idioma:** documentação, commits e textos do jogo em português do Brasil. Comentários no código em inglês, como no projeto original. Os trechos deste mod são marcados com `// PT-BR:`.
 
@@ -55,10 +55,11 @@ Pré-requisitos e opções do robô estão em [docs/COMPILAR.md](docs/COMPILAR.m
 3. **A imagem do jogo é de 8 bits com paleta.** Desenhe nos buffers originais. O HD é aplicado depois, em `svga.cc`.
 4. **Confira limites de memória.** O código de 1997 escreve fora do lugar em vários pontos, e foi essa a causa da maioria dos crashes. Mudança em leitura de arquivo, mapa, combate, conversa ou tela precisa passar no robô sem erro do ASAN.
 5. **Não quebre jogo salvo.** O formato é o do jogo original.
-6. **Opção nova vai para a tela de ajustes do mod**, em `modopt.cc`. Nada de tecla ou botão espalhado.
-7. **Instalar e desinstalar são simétricos.** Depois de remover, a pasta do jogo volta a ser idêntica. Se mudar o `instalador.ps1`, mude o `fallout-ptbr.iss` junto.
-8. **Crédito é obrigatório.** Trabalho de outra pessoa entra em `pacote/CREDITOS.txt` com nome, link e licença, e a licença vai para `pacote/licencas/`.
-9. **Nada de uso comercial.** O motor segue a Sustainable Use License 1.0 e os textos, a CC BY-NC-SA 4.0. Veja [LICENSE.md](LICENSE.md).
+6. **Tela que espera usa `wait_for_tick`**, nunca um laço vazio. Assim o cursor continua andando na velocidade normal.
+7. **Opção nova vai para a tela de ajustes do mod**, em `modopt.cc`. Nada de tecla ou botão espalhado.
+8. **Instalar e desinstalar são simétricos.** Depois de remover, a pasta do jogo volta a ser idêntica. Se mudar o `instalador.ps1`, mude o `fallout-ptbr.iss` junto.
+9. **Crédito é obrigatório.** Trabalho de outra pessoa entra em `pacote/CREDITOS.txt` com nome, link e licença, e a licença vai para `pacote/licencas/`.
+10. **Nada de uso comercial.** O motor segue a Sustainable Use License 1.0 e os textos, a CC BY-NC-SA 4.0. Veja [LICENSE.md](LICENSE.md).
 
 ## Termos
 

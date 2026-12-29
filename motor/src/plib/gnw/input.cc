@@ -4,6 +4,8 @@
 #include <stdio.h>
 #include <stdlib.h>
 
+#include <algorithm>
+
 #include "audio_engine.h"
 #include "platform_compat.h"
 #include "plib/color/color.h"
@@ -671,6 +673,44 @@ void block_for_tocks(unsigned int ms)
         // NOTE: Uninline
         diff = elapsed_time(start);
     } while (diff < ms);
+}
+
+// PT-BR: Waits until `delay` ms have passed since `start`. Many screens do their
+// work 24 times per second, and originally nothing moved between these ticks, not
+// even the cursor. Here the cursor follows the mouse at the usual speed. The last
+// frame is presented by the caller.
+void wait_for_tick(unsigned int start, unsigned int delay)
+{
+#ifdef FALLOUT_SELFTEST
+    if (getenv("SELFTEST") != NULL) {
+        mouse_follow();
+        while (elapsed_time(start) < delay) {
+        }
+        return;
+    }
+#endif
+
+    unsigned int elapsed = elapsed_time(start);
+    if (elapsed >= delay) {
+        return;
+    }
+
+    // Equal intervals, otherwise the movement is uneven.
+    unsigned int remaining = delay - elapsed;
+    unsigned int frames = mouse_hidden() ? 1 : std::max((remaining + 7) / 14, 1U);
+    for (unsigned int frame = 1; frame <= frames; frame++) {
+        unsigned int end = elapsed + remaining * frame / frames;
+        unsigned int now = elapsed_time(start);
+        if (now < end) {
+            SDL_Delay(end - now);
+        }
+
+        mouse_follow();
+
+        if (frame != frames) {
+            renderPresent();
+        }
+    }
 }
 
 // 0x4B3C28

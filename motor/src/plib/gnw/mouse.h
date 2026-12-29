@@ -40,6 +40,7 @@ int mouse_set_anim_frames(unsigned char* frames, int num_frames, int start_frame
 void mouse_show();
 void mouse_hide();
 void mouse_info();
+void mouse_follow();
 void mouse_simulate_input(int delta_x, int delta_y, int buttons);
 bool mouse_in(int left, int top, int right, int bottom);
 bool mouse_click_in(int left, int top, int right, int bottom);

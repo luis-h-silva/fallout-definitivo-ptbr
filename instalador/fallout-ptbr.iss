@@ -6,7 +6,7 @@
 #ifndef Pacote
   #define Pacote "..\saida\pacote"
 #endif
-#define Versao "1.0.0"
+#define Versao "1.0.1"
 #define Nome "Fallout: Versão Definitiva PT-BR"
 #define Docs "Versao Definitiva PT-BR"
 

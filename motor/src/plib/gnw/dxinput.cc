@@ -111,6 +111,13 @@ bool dxinput_get_mouse_state(MouseData* mouseState)
     return true;
 }
 
+// PT-BR: Only the movement, clicks stay in the queue for `dxinput_get_mouse_state`.
+void dxinput_get_mouse_movement(int* x, int* y)
+{
+    SDL_PumpEvents();
+    SDL_GetRelativeMouseState(x, y);
+}
+
 // 0x4E05A8
 bool dxinput_acquire_keyboard()
 {

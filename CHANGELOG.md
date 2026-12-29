@@ -1,5 +1,11 @@
 # Mudanças
 
+## 1.0.1
+
+- Carregar e salvar jogo funcionam na velocidade normal. O jogo original limitava essas telas a 24 quadros por segundo, e até o cursor andava aos pulos. O mesmo limite saiu da digitação do nome, da escolha de idade e gênero, dos botões de + e -, das preferências, das listas de arquivos e da viagem no mapa-múndi.
+- "NONE", na criação de personagem, agora é "SEM NOME".
+- Com `LOG=1`, o registro mostra a velocidade real de cada tela e avisa se o launcher continuou aberto.
+
 ## 1.0.0
 
 ### Crashes e travamentos corrigidos
