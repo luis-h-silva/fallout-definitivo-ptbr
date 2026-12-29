@@ -77,7 +77,7 @@ Para remover, use *Configurações do Windows > Aplicativos* ou o `DESINSTALAR.b
 | `instalador/` | Script do Inno Setup que gera o `.exe`. |
 | `ferramentas/` | Montagem do pacote, conferência dos textos, robô de teste e treino da rede de imagem. |
 
-Para ver só o que mudou no motor: `git diff motor-original main -- motor`.
+Para ver só o que mudou no motor: `git diff 72da664 main -- motor`.
 
 Quer compilar? Está em [docs/COMPILAR.md](docs/COMPILAR.md).
 

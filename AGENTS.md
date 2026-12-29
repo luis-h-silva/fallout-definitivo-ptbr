@@ -15,7 +15,7 @@ Leia este arquivo antes de responder sobre o projeto ou mudar qualquer coisa nel
 
 | Caminho | Conteúdo |
 |---|---|
-| `motor/` | Código do jogo. A tag `motor-original` guarda o Community Edition sem mudanças (commit `0609bcf`). |
+| `motor/` | Código do jogo. O primeiro commit deste repositório (`72da664`) guarda o Community Edition sem mudanças, na versão `0609bcf` dele. |
 | `dados/DATA/` | Textos (`TEXT/PORTUGUESE`), telas com rótulos traduzidos (`ART/INTRFACE`) e biografias (`PREMADE`). |
 | `pacote/` | O que vai no ZIP: `INSTALAR.bat`, `DESINSTALAR.bat`, `ferramentas/instalador.ps1`, leia-me, créditos e licenças. |
 | `instalador/` | Script do Inno Setup. Segue as mesmas regras do `instalador.ps1`. |
@@ -41,7 +41,7 @@ Partes do motor que são deste mod:
 ./ferramentas/montar.sh                                   # compila para Windows e gera o ZIP em saida/
 python3 ferramentas/validar.py INGLES dados/DATA/TEXT/PORTUGUESE   # confere os textos
 ./ferramentas/robo.sh /caminho/do/Fallout 1 0-66          # percorre os mapas com ASAN e UBSAN
-git diff motor-original main -- motor                     # tudo o que mudou no motor
+git diff 72da664 main -- motor                            # tudo o que mudou no motor
 ```
 
 Pré-requisitos e opções do robô estão em [docs/COMPILAR.md](docs/COMPILAR.md).
