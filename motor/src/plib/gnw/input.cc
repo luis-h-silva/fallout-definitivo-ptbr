@@ -2,6 +2,7 @@
 
 #include <limits.h>
 #include <stdio.h>
+#include <stdlib.h>
 
 #include "audio_engine.h"
 #include "platform_compat.h"
@@ -1152,7 +1153,13 @@ void GNW95_process_message()
             }
             break;
         case SDL_QUIT:
-            exit(EXIT_SUCCESS);
+            // PT-BR: `exit` destroyed the data of the game while the sound thread
+            // was still using it.
+            svgaHideWindow();
+            audioEngineExit();
+            debug_printf("closed by window\n");
+            fflush(NULL);
+            _Exit(EXIT_SUCCESS);
             break;
         }
     }

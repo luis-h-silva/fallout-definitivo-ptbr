@@ -16,6 +16,8 @@
 - Vida negativa no painel lia memória fora da imagem dos números.
 - Congelamento no controle de quadros.
 - Tela preta em computador sem placa de som ativa.
+- Abrir o jogo com outra cópia aberta, ou ainda fechando: a nova terminava sem janela e sem aviso, e parecia um crash. Agora ela espera a anterior fechar ou traz a janela que já está aberta. Ter outro jogo da Interplay aberto, como o Fallout 2, também não impede mais.
+- Fechar pela janela (Alt+F4) apagava os dados do jogo com o som ainda tocando.
 
 ### Tela
 - Imagem em HD: uma rede neural pequena amplia vídeos, menus e cenário 3 vezes na placa de vídeo (OpenGL 3.0). Na abertura, o jogo confere se a placa dá o resultado certo e mede a velocidade. Se algo falhar, usa a ampliação comum.

@@ -23,6 +23,7 @@ void GNW95_SetPalette(unsigned char* palette);
 void GNW95_ShowRect(unsigned char* src, unsigned int src_pitch, unsigned int a3, unsigned int src_x, unsigned int src_y, unsigned int src_width, unsigned int src_height, unsigned int dest_x, unsigned int dest_y);
 
 bool svga_init(VideoOptions* video_options);
+void svgaHideWindow();
 void svga_exit();
 int screenGetWidth();
 int screenGetHeight();

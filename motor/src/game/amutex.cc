@@ -18,6 +18,7 @@ bool autorun_mutex_create()
     autorun_mutex = CreateMutexA(NULL, FALSE, "InterplayGenericAutorunMutex");
     if (GetLastError() == ERROR_ALREADY_EXISTS) {
         CloseHandle(autorun_mutex);
+        autorun_mutex = NULL;
         return false;
     }
 #endif

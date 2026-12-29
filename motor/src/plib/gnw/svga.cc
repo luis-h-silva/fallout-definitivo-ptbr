@@ -421,8 +421,17 @@ bool svga_init(VideoOptions* video_options)
     return true;
 }
 
+// PT-BR: the window goes away at once, whatever there is still to be closed.
+void svgaHideWindow()
+{
+    if (gSdlWindow != NULL) {
+        SDL_HideWindow(gSdlWindow);
+    }
+}
+
 void svga_exit()
 {
+    svgaHideWindow();
     destroyRenderer();
 
     if (gSdlWindow != NULL) {

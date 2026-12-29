@@ -78,17 +78,68 @@ static LONG WINAPI writeCrashReport(EXCEPTION_POINTERS* info)
 }
 #endif
 
+#if _WIN32
+// PT-BR: taken while the game is running, until the very end of the process.
+// The installer looks for it too.
+static HANDLE gRunningMutex = NULL;
+
+// PT-BR: original game closed without a word when there was another copy, even
+// when the other one was only finishing. Now the new copy waits for it, or shows
+// the window which is already open.
+//
+// Returns `false` if this copy should not continue.
+static bool waitForOtherCopy()
+{
+    gRunningMutex = CreateMutexA(NULL, TRUE, "FalloutVersaoDefinitivaPTBR");
+    if (gRunningMutex == NULL || GetLastError() != ERROR_ALREADY_EXISTS) {
+        return true;
+    }
+
+    int visible = 0;
+    for (DWORD start = GetTickCount(); GetTickCount() - start < 15000;) {
+        DWORD rc = WaitForSingleObject(gRunningMutex, 100);
+        if (rc == WAIT_OBJECT_0 || rc == WAIT_ABANDONED) {
+            return true;
+        }
+
+        HWND window = FindWindowW(L"SDL_app", L"Fallout: Vers\x00E3o Definitiva PT-BR");
+        if (window == NULL || !IsWindowVisible(window)) {
+            visible = 0;
+            continue;
+        }
+
+        // It is not closing if it stays on the screen.
+        visible++;
+        if (visible == 8) {
+            if (IsIconic(window)) {
+                ShowWindow(window, SW_RESTORE);
+            }
+            SetForegroundWindow(window);
+            return false;
+        }
+    }
+
+    MessageBoxW(NULL,
+        L"O Fallout que estava aberto ainda n\x00E3o terminou de fechar.\n\n"
+        L"Abra o Gerenciador de Tarefas, finalize falloutwHR.exe e abra o jogo de novo.",
+        L"Fallout: Vers\x00E3o Definitiva PT-BR", MB_OK | MB_ICONINFORMATION);
+    return false;
+}
+#endif
+
 int main(int argc, char* argv[])
 {
     int rc;
 
 #if _WIN32
-    GNW95_mutex = CreateMutexA(0, TRUE, "GNW95MUTEX");
-    if (GetLastError() != ERROR_SUCCESS) {
-        return 0;
-    }
     SetUnhandledExceptionFilter(writeCrashReport);
     SetProcessDPIAware();
+
+    if (!waitForOtherCopy()) {
+        return 0;
+    }
+
+    GNW95_mutex = CreateMutexA(0, TRUE, "GNW95MUTEX");
 
     // PT-BR: always run from the game folder, whatever shortcut started it.
     char* basePath = SDL_GetBasePath();

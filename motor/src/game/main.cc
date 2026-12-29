@@ -101,9 +101,9 @@ static bool main_death_voiceover_done;
 // 0x4725E8
 int gnw_main(int argc, char** argv)
 {
-    if (!autorun_mutex_create()) {
-        return 1;
-    }
+    // PT-BR: other games have this mutex too (Fallout 2, for example), so it does
+    // not stop this one. See `waitForOtherCopy`.
+    autorun_mutex_create();
 
     if (!main_init_system(argc, argv)) {
         return 1;
@@ -296,6 +296,9 @@ static int main_reset_system()
 // 0x472924
 static void main_exit_system()
 {
+    // PT-BR: a new copy of the game takes a visible window for an open game.
+    svgaHideWindow();
+
     gsound_background_stop();
 
     // NOTE: Uninline.
