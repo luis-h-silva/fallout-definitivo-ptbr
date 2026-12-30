@@ -2,7 +2,7 @@
 # Compila o motor para Windows e monta saida/pacote e o ZIP.
 set -e
 RAIZ=$(cd "$(dirname "$0")/.." && pwd); cd "$RAIZ"
-VERSAO=1.0.2
+VERSAO=1.0.3
 S=saida/pacote
 
 echo "[1/3] Compilando o motor"

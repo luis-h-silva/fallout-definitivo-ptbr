@@ -1,6 +1,6 @@
 ﻿CRÉDITOS
 ========
-Fallout: Versão Definitiva PT-BR 1.0.2
+Fallout: Versão Definitiva PT-BR 1.0.3
 Criação e montagem do mod: Luis H. (ludhico), https://github.com/luis-h-silva
 
 Este mod reúne e adapta o trabalho de muita gente. Abaixo está quem fez o quê,

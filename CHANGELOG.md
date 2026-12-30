@@ -1,5 +1,11 @@
 # Mudanças
 
+## 1.0.3
+
+- Jogo salvo com personagem sem nome aparece como "SEM NOME" na tela de carregar, e não mais como "None".
+- Com `LOG=1`, o registro avisa quando a lista de textos em HD descarta os mais antigos.
+- `ferramentas/testar_instalador.sh`: teste do instalador, que para com erro claro no primeiro resultado inesperado.
+
 ## 1.0.2
 
 - Créditos desenhados na resolução do monitor, com rolagem suave. Antes, cada linha entrava e saía da tela com a letra antiga, e o texto subia aos pulos.

@@ -8,7 +8,7 @@ Leia este arquivo antes de responder sobre o projeto ou mudar qualquer coisa nel
 
 - **Para quem:** quem já tem o Fallout 1, principalmente pela Steam, e quer jogar em português, em tela cheia e sem travar.
 - **O que não é:** o jogo completo. Não há executável original, música, vídeo, mapa ou arquivo `.DAT` aqui, e eles não podem ser adicionados.
-- **Situação:** versão 1.0.2. Testada no Windows 10 com a versão da Steam. A da GOG não foi testada.
+- **Situação:** versão 1.0.3. Testada no Windows 10 com a versão da Steam. A da GOG não foi testada.
 - **Download:** [página do mod no Nexus](https://www.nexusmods.com/fallout/mods/41).
 - **Idioma:** documentação, commits e textos do jogo em português do Brasil. Comentários no código em inglês, como no projeto original. Os trechos deste mod são marcados com `// PT-BR:`.
 
@@ -20,7 +20,7 @@ Leia este arquivo antes de responder sobre o projeto ou mudar qualquer coisa nel
 | `dados/DATA/` | Textos (`TEXT/PORTUGUESE`), telas com rótulos traduzidos (`ART/INTRFACE`) e biografias (`PREMADE`). |
 | `pacote/` | O que vai no ZIP: `INSTALAR.bat`, `DESINSTALAR.bat`, `ferramentas/instalador.ps1`, leia-me, créditos e licenças. |
 | `instalador/` | Script do Inno Setup. Segue as mesmas regras do `instalador.ps1`. |
-| `ferramentas/` | `montar.sh` (compila e empacota), `validar.py` (confere os textos), `robo.sh` (teste automático), `hd/` (treino da rede de imagem e tabela de rótulos). |
+| `ferramentas/` | `montar.sh` (compila e empacota), `validar.py` (confere os textos), `robo.sh` (teste automático do jogo), `testar_instalador.sh` (instala e remove em pastas falsas), `hd/` (treino da rede de imagem e tabela de rótulos). |
 | `docs/` | Como compilar e imagens. |
 | `saida/` | Gerado. Fica fora do Git. |
 
@@ -43,6 +43,7 @@ Partes do motor que são deste mod:
 ./ferramentas/montar.sh                                   # compila para Windows e gera o ZIP em saida/
 python3 ferramentas/validar.py INGLES dados/DATA/TEXT/PORTUGUESE   # confere os textos
 ./ferramentas/robo.sh /caminho/do/Fallout 1 0-66          # percorre os mapas com ASAN e UBSAN
+./ferramentas/testar_instalador.sh INSTALADOR.exe /caminho/do/Fallout   # instala, atualiza e remove no Wine
 git diff 72da664 main -- motor                            # tudo o que mudou no motor
 ```
 
@@ -57,7 +58,7 @@ Pré-requisitos e opções do robô estão em [docs/COMPILAR.md](docs/COMPILAR.m
 5. **Não quebre jogo salvo.** O formato é o do jogo original.
 6. **Tela que espera usa `wait_for_tick`**, nunca um laço vazio. Assim o cursor continua andando na velocidade normal.
 7. **Opção nova vai para a tela de ajustes do mod**, em `modopt.cc`. Nada de tecla ou botão espalhado.
-8. **Instalar e desinstalar são simétricos.** Depois de remover, a pasta do jogo volta a ser idêntica. Se mudar o `instalador.ps1`, mude o `fallout-ptbr.iss` junto.
+8. **Instalar e desinstalar são simétricos.** Depois de remover, a pasta do jogo volta a ser idêntica. Se mudar o `instalador.ps1`, mude o `fallout-ptbr.iss` junto e rode o `testar_instalador.sh`.
 9. **Crédito é obrigatório.** Trabalho de outra pessoa entra em `pacote/CREDITOS.txt` com nome, link e licença, e a licença vai para `pacote/licencas/`.
 10. **Nada de uso comercial.** O motor segue a Sustainable Use License 1.0 e os textos, a CC BY-NC-SA 4.0. Veja [LICENSE.md](LICENSE.md).
 

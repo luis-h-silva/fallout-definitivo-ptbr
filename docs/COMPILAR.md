@@ -19,6 +19,15 @@ ISCC.exe instalador\fallout-ptbr.iss
 
 Ele usa `saida/pacote` e segue as mesmas regras do `INSTALAR.bat`. Um consegue atualizar ou remover o que o outro instalou.
 
+## Testar o instalador
+
+```bash
+sudo apt install wine xvfb
+./ferramentas/testar_instalador.sh INSTALADOR.exe /caminho/do/Fallout
+```
+
+Instala, atualiza e remove o mod em pastas falsas, com o `.exe` e com o `.bat`, e confere se tudo volta a ser como era. Precisa do [PowerShell](https://learn.microsoft.com/powershell/) e de `saida/pacote`, criado pelo `montar.sh`. Para no primeiro resultado inesperado, com o motivo, e termina com código 1. Da pasta do jogo, só lê quatro arquivos pequenos. `WINE`, `PWSH` e `WINEPREFIX` mudam os programas e a pasta do Wine.
+
 ## Conferir os textos
 
 ```bash

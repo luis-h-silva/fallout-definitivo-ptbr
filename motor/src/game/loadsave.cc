@@ -2042,7 +2042,9 @@ static void DrawInfoBox(int a1)
     case SLOT_STATE_OCCUPIED:
         do {
             LoadSaveSlotData* ptr = &(LSData[a1]);
-            text_to_buf(lsgbuf + LS_WINDOW_WIDTH * 254 + 396, ptr->characterName, LS_WINDOW_WIDTH, LS_WINDOW_WIDTH, color);
+            // PT-BR: this name means that it was not chosen.
+            const char* characterName = strcmp(ptr->characterName, "None") == 0 ? "SEM NOME" : ptr->characterName;
+            text_to_buf(lsgbuf + LS_WINDOW_WIDTH * 254 + 396, characterName, LS_WINDOW_WIDTH, LS_WINDOW_WIDTH, color);
 
             int v4 = ptr->gameTime / 600;
             int minutes = v4 % 60;

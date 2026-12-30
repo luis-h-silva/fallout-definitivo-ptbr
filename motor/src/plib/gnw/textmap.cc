@@ -7,6 +7,7 @@
 #include <map>
 #include <utility>
 
+#include "plib/gnw/debug.h"
 #include "plib/gnw/gnw.h"
 #include "plib/gnw/svga.h"
 
@@ -85,6 +86,7 @@ static void forgetOldTexts()
         buffers.push_back(std::make_pair(start, start + (uintptr_t)gSdlSurface->pitch * gSdlSurface->h));
     }
 
+    size_t total = gTextMap.size();
     std::vector<TextMap::iterator> old[2];
     for (TextMap::iterator it = gTextMap.begin(); it != gTextMap.end(); ++it) {
         uintptr_t start = it->first;
@@ -113,6 +115,12 @@ static void forgetOldTexts()
 
     // Do not check it all the time if everything is in use.
     gTextMapLimit = std::max(gTextMap.size() * 3 / 2, (size_t)TEXT_MAP_MAX_SIZE);
+
+    // Has to be the last one, a debug window draws its own texts.
+    debug_printf("texts: %d forgotten, %d left, %d of them are in use\n",
+        (int)(total - gTextMap.size()),
+        (int)gTextMap.size(),
+        (int)(total - old[0].size() - old[1].size()));
 }
 
 static void addEntry(uintptr_t address, const TextMapEntry& entry)
