@@ -4,8 +4,10 @@ python rotulos.py INTRFACE-do-jogo INTRFACE-do-mod fontes COLOR.PAL hdlabels_dat
 
 fontes: label.ttf (League Gothic, wdth 88), cond.ttf (Barlow Condensed Bold),
 text.ttf (Barlow SemiBold) e wide.ttf (Saira, wdth 125, wght 680).
+
+O hd/ajuda.json, com os textos da tela de ajuda, vem do ../arte_ajuda.py.
 """
-import os,struct,sys
+import json,os,struct,sys
 import numpy as np
 from PIL import ImageFont
 from scipy import ndimage as nd
@@ -17,7 +19,7 @@ PAL=np.frombuffer(open(PALETA,'rb').read()[:768],np.uint8).reshape(256,3).astype
 _ruim=(PAL>63).any(1); PAL*=4; PAL[_ruim]=0
 
 # Cada rótulo: texto, área na imagem, tipo de cor e, se preciso, (esquerda, largura) e (topo, base).
-G,W,R,Y,B='gold','white','red','yellow','blue'
+G,W,R,Y,B,K='gold','white','red','yellow','blue','switch'
 def dn(ids): return ids
 S={}
 def add(name,num,*labels): S[name]=(num,labels)
@@ -46,16 +48,19 @@ add('MVENUM',290,*[(str(d),(10*d,0,10*d+9,12),'num',(10*d+(2 if d==1 else 0),4 i
 add('NUMBERS',82,*[(str(d),(120*s+9*d,1,120*s+9*d+9,16),k,(120*s+9*d+(3 if d==1 else 1),3 if d==1 else 7),(3,13)) for s,k in enumerate((W,Y,R)) for d in range(10)])
 add('BIGNUM',170,*[(str(d),(168*s+14*d+3,1,168*s+14*d+14,23),k,(168*s+14*d+(6 if d==1 else 5),5 if d==1 else 8),(3,19)) for s,k in enumerate((W,R)) for d in range(10)])
 add('MONTHS',129,*[(t,(1,15*i+1,28,15*i+14),W) for i,t in enumerate('JAN FEV MAR ABR MAI JUN JUL AGO SET OUT NOV DEZ'.split())])
-add('AUTOMAP',171,('SCANNER',(128,453,202,469),G),('CANCELAR',(297,453,358,469),G,(297,64)))
+add('AUTOMAP',171,('SCANNER',(128,453,202,469),G),('CANCELAR',(297,453,358,469),G,(297,64)),('MÁX',(481,326,496,340),K,(480,17),(328,338)))
+# A alavanca cobre um pedaço do LO, então o texto novo fica um pouco mais baixo.
+add('AUTOUP',172,('MÍN',(22,39,40,51),K,(23,17),(43,53))); add('AUTODWN',173,('MÍN',(22,43,40,51),K,(23,17),(43,53)))
 add('CALLED',118,('CANCELAR',(187,268,252,284),G,(189,66),(271,282)))
 add('USE',113,('CANCELAR',(154,327,231,346),G,(155,72)))
 def metric(rgb,kind):
     r,g,b=rgb[...,0],rgb[...,1],rgb[...,2]
     if kind in(G,Y): m=(r+g)/2-b; m[(r-g)>70]=0; return m
+    if kind==K: return np.maximum(np.maximum(r,g),b)
     if kind==W: return np.minimum(np.minimum(r,g),b)
     if kind==B: return r+0
     return r-np.maximum(g,b) if kind==R else r
-TH={'num':0,G:42,Y:26,W:60,R:26,B:84}
+TH={'num':0,K:84,G:42,Y:26,W:60,R:26,B:84}
 def process(a,lab):
     text,rect,kind=lab[:3]; H,Wd=a.shape
     if rect is None: rect=(0,0,Wd,H)
@@ -94,7 +99,7 @@ def emit(out):
     F={110:ImageFont.truetype(fonte('label.ttf'),400),111:ImageFont.truetype(fonte('cond.ttf'),400),112:ImageFont.truetype(fonte('text.ttf'),400),100:ImageFont.truetype(fonte('wide.ttf'),400)}
     def natural(f,t,cap):
         b=f.getbbox(t,anchor='ls'); h=-f.getbbox('H',anchor='ls')[1]; return (b[2]-b[0])*cap/h
-    COL={'num':(28<<10)|(25<<5)|7,G:(28<<10)|(25<<5)|7,W:(28<<10)|(28<<5)|27,Y:(28<<10)|(25<<5)|5,R:(29<<10)|(3<<5)|3,B:(27<<10)|(28<<5)|30}
+    COL={'num':(28<<10)|(25<<5)|7,K:(28<<10)|(25<<5)|7,G:(28<<10)|(25<<5)|7,W:(28<<10)|(28<<5)|27,Y:(28<<10)|(25<<5)|5,R:(29<<10)|(3<<5)|3,B:(27<<10)|(28<<5)|30}
     bits=[]; lines=[]
     for n,(num,labels) in S.items():
         a=load(n)
@@ -119,8 +124,20 @@ def emit(out):
                 for x in range(x0,x1): h=((h^(int(a[y,x]!=0) if m[y-y0,x-x0] or 59<=a[y,x]<=65 or 80<=a[y,x]<=82 else int(a[y,x])))*16777619)&0xffffffff
             off=len(bits); fl=m.ravel().astype(np.uint8); by=np.packbits(fl); bits.extend(int(v) for v in by)
             tt=''.join(c if ord(c)<128 else '\\%03o'%c.encode('cp1252')[0] for c in t)
-            lines.append('    { %d, "%s", %d, %d, %d, %d, %d, %d, %d, %d, %d, %d, %d, %d, 0x%08X, %d }, // %s'%(num,tt,x0,y0,x1-x0,y1-y0,r['left'],r['width'],r['top'],r['bottom'],font,align,COL[r['kind']],1 if r['kind'] in(G,'num') else 0,h,off,n))
+            lines.append('    { %d, "%s", %d, %d, %d, %d, %d, %d, %d, %d, %d, %d, %d, %d, 0x%08X, %d }, // %s'%(num,tt,x0,y0,x1-x0,y1-y0,r['left'],r['width'],r['top'],r['bottom'],font,align,COL[r['kind']],1 if r['kind'] in(G,K,'num') else 0,h,off,n))
             print(n,t,'cap',cap,'w',r['width'],'font',font,'align',align)
+    # Tela de ajuda: tem paleta própria, a cor já é o número dela (0x8000).
+    ajuda=json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'ajuda.json')))
+    a=load('HELPSCRN')
+    for r in ajuda['rotulos']:
+        x0,y0,x1,y1=r['caixa']; by=bytes.fromhex(r['mascara'])
+        m=np.unpackbits(np.frombuffer(by,np.uint8))[:(x1-x0)*(y1-y0)].reshape(y1-y0,x1-x0)
+        h=2166136261
+        for y in range(y0,y1):
+            for x in range(x0,x1): h=((h^(int(a[y,x]!=0) if m[y-y0,x-x0] or 59<=a[y,x]<=65 or 80<=a[y,x]<=82 else int(a[y,x])))*16777619)&0xffffffff
+        off=len(bits); bits.extend(by)
+        tt=''.join(c if ord(c)<128 else '\\%03o""'%c.encode('cp1252')[0] for c in r['texto']).replace('??','?\\?')
+        lines.append('    { %d, "%s", %d, %d, %d, %d, %d, %d, %d, %d, %d, %d, %d, %d, 0x%08X, %d }, // %s'%(297,tt,x0,y0,x1-x0,y1-y0,r['esquerda'],r['largura'],r['topo'],r['base'],121,r['lado'],0x8000|ajuda['cor'],1,h,off,'HELPSCRN'))
     o='#ifndef FALLOUT_GAME_HDLABELS_DATA_H_\n#define FALLOUT_GAME_HDLABELS_DATA_H_\n\nnamespace fallout {\n\n// Made by `ferramentas/hd/rotulos.py`.\n//\n// Only positions and shapes of the letters, there are no pictures here.\nstatic const HdLabel kHdLabels[] = {\n    // picture, text, area (x, y, width, height), text (left, width, top, bottom), font, align, color, outline, checksum, mask\n'
     o+='\n'.join(lines)+'\n};\n\nstatic const unsigned char kHdLabelMasks[] = {\n'
     for i in range(0,len(bits),20): o+='    '+' '.join('0x%02X,'%b for b in bits[i:i+20])+'\n'

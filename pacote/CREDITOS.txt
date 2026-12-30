@@ -61,8 +61,8 @@ Textos, legendas e telas em português: MaiconVts (Maicon Vitor Theodoro da Silv
   Mudanças feitas aqui: rótulos encurtados para caber nas telas, falas e linhas
   de combate com numeração repetida corrigidas, uma página do Pip-Boy ajustada,
   alguns termos que estavam em inglês traduzidos, telas de seleção de personagem
-  e do mapa-múndi redesenhadas e textos novos da tela de ajustes. A dublagem do
-  projeto não está incluída aqui.
+  e do mapa-múndi redesenhadas, tela de ajuda e bilhete do Pip-Boy traduzidos e
+  textos novos da tela de ajustes. A dublagem do projeto não está incluída aqui.
 
 Biografias dos personagens prontos: Julio-Rats
   https://github.com/Julio-Rats/Fallout-1-PT-BR
@@ -132,6 +132,12 @@ BIBLIOTECAS E FERRAMENTAS
     https://github.com/Omnibus-Type/Saira
     Usada no rodapé do menu e na placa SKILLDEX.
     As quatro fontes vão dentro do programa, só com as letras necessárias.
+  Fonte Rock Salt, de Font Diner (Sideshow)    licença Apache 2.0
+    https://fonts.google.com/specimen/Rock+Salt
+    Usada no bilhete do Pip-Boy, já desenhada na imagem.
+  Fonte Playfair Display, de Claus Eggers Sørensen    SIL Open Font License 1.1
+    https://github.com/clauseggers/Playfair-Display
+    Usada no título do mesmo bilhete, já desenhada na imagem.
   MinGW-w64, usado para compilar               licenças em licencas/
   Fonte Liberation Sans, da Red Hat, usada para desenhar textos em duas telas
 

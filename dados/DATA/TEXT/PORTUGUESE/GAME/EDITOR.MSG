@@ -11,7 +11,7 @@
 {100}{}{PRONTO}
 {101}{}{OPÇÕES}
 {102}{}{CANCELAR}
-{103}{}{IMPRIMIR}
+{103}{}{EXPORTAR}
 {104}{}{IDADE}
 {105}{}{SEXO}
 {106}{}{NOME}
@@ -147,7 +147,7 @@
 #
 {600}{}{SALVAR}
 {601}{}{CARREGAR}
-{602}{}{IMPRIMIR EM ARQUIVO}
+{602}{}{SALVAR FICHA EM TXT}
 {603}{}{APAGAR}
 {604}{}{PRONTO}
 {605}{}{Tem certeza de que quer apagar}      # line 1
@@ -161,7 +161,7 @@
 {613}{}{Arquivo de personagem inválido.}
 {614}{}{Dados do personagem inválidos.}
 {615}{}{Erro ao ler a lista de arquivos!}
-{616}{}{IMPRIMIR}
+{616}{}{FICHA}
 {617}{}{JOGADOR}
 {618}{}{BLANK.GCD}
 

@@ -1,0 +1,1565 @@
+{
+"cor": 7,
+"rotulos": [
+{
+"texto": "FALLOUT Ajuda Rápida",
+"lado": 2,
+"caixa": [
+7,
+7,
+296,
+46
+],
+"esquerda": 7,
+"largura": 288,
+"topo": 10,
+"base": 36,
+"mascara": "00000000000000000000000000000000001f000000000000000000000000003e000000007fff87f83f807f000ff07f3fffffe003fc1fc000001fc000007ffc007e00003f803f80003fffc7fc3fe07fc01ffe7ffffffff003ff1ff000001ff000003fff007f80001fe03fe0001ffff3fe1ff03fe01fffbffffffff801ff8ff800000ff800001fffc07fc0001ff01ff0000ffff9ff8ff81ff01ffffffffffffc00ffc7fc000007fc00000ffff03fc0000ff80ff80007fffdffc7fc0ff80ffffffffffffe007fe3fe000003fe000007fffc3fe00007fc07fc0003fffeffe3fe07fc0fffffffffffff003ff9ff000001ff000003fffe1fe00003fe03fe0001fffe7ff1ff03fe07ffffffffffff803ffc7f000000ff800001ffff0fe00000ff01ff0000ffff3ffcff81ff03ffffffffffffc01ffe3fffbf8fffc7f800ffffc7f87ffc7f1fff8ff87fc03ffe7fc0ff81ffffffffc7fc000fff3fffffffffefff007fffefff3fffbfdfffcffe3fe01fff3fe07fc0ffffffffe3fe0007ff9fffffffffffffc03fffffffffffffffffefff9ff00fff9ff03fe07ffffffff1ff0003ffeffffffffffffff01fffffffffffffffffffffefff87ffcff81ff03ffffffff8ff8003fff7fffffffffffff80fffffffffffffffffffffffffc3fff7fc0ff81ffffffffc7fc001fffbfffffffffffffc07ffffffffffffffffffffffffe3fffbfe07fc0ffffffffe3fe000fffdffffffffffffff03fffffffffffffffffffffffff1fffdff03fe07ffffffff1ff0007ffeffffffffffffff81fffffffffffffffffffffffff8fffeff81ff03ffffffff8ff8007fffffffffffffffffc0ffff7ffffffffffffffffffffc7fff7fc0ff81ffffffffc7fc003fffffffffffffffffe07fffbffffffffffffffffffffe3fffffe07fc0ffffffffe3fe001ffffffffffffffffff03fff9fffffffffffffffffffff3ffffff03fe07ffffffff1ff000ffffffffffffffffff81fffcffffffffffffffffffff81ffffff81ff03ffffffff8ff8007fffffffffffffffffc0ffffffffffffffffffffffffc0ffffffc0ff81ffffffffc7fc007fffffffffffffffffe07fffffffffffffffffffffffe07fffffe07fc0ffffffffe3fe003ffffffffffffffffff03ffffffffffffffffffffffff03ffffffffffffffffffff1ff001ffffffffffffffffff81ffffffffffffffffffffffff83ffffffffffffffffffff8ff800ffffffffffffffffffc0ffffffffffffffffffffffffc1ffffffffffffffffffff87fc007fffffffffffffffffe07fffffffffffffffffffffffe0ffffffffffffffffbfffc3fe007ffffffffffffffffff03ffffffffffffffffffffffff07fdfffffffffffffcfffc1ff003fe7fffffffffffffff81ffffffffffffffffffffffff03fc7ffffffffffffc7ffe0ff801ff3fffffffffffffffc0ffffffffffffffffffffffff81fe3fffffffffbffc1ffe03fc00ff9fffefffefffdfffe07fbfffffffff3fdfffffffdfc0fe0fffffffff87f803fc01fc003f87fff3ffe3ffe7ffe01fcfe7ffffff1fc7ffc7ffc0000000000000000000000000000000007ff8000000000000000000001ff0000000000000000000000000000000000000000000003ffc000000000000000000000ff8000000000000000000000000000000000000000000001ffc0000000000000000000007fc000000000000000000000000000000000000000000000ffe0000000000000000000003fe0000000000000000000000000000000000000000000007ff0000000000000000000001ff0000000000000000000000000000000000000000000003ff00000000000000000000007f8000000000000000000000000000000000000000000001fe00000000000000000000003f8000000000000000000000000000000000000000000000700000000000000000000000000000000000000"
+},
+{
+"texto": "Mover",
+"lado": 2,
+"caixa": [
+46,
+66,
+87,
+83
+],
+"esquerda": 47,
+"largura": 39,
+"topo": 68,
+"base": 80,
+"mascara": "fff00000007ff80000003ffc0000001ffff7fff7ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff3fffffffff9fffffffffcfffffffffe7fffffffff3fffffffff9ffffbf7ffc000700060000"
+},
+{
+"texto": "Mirar",
+"lado": 2,
+"caixa": [
+46,
+95,
+82,
+113
+],
+"esquerda": 47,
+"largura": 33,
+"topo": 98,
+"base": 110,
+"mascara": "001c00000fffe00000ffff00000ffff00000fffffbefefffffffffffffffffffffffffffffffffffeffffffffeffffffffcffffffff8ffffffff8ffffffff8ffffffff8ffffffff8ffffefff8000003000"
+},
+{
+"texto": "Dar comandos",
+"lado": 2,
+"caixa": [
+46,
+129,
+141,
+146
+],
+"esquerda": 47,
+"largura": 92,
+"topo": 130,
+"base": 144,
+"mascara": "ff00000000000000007e0001ff8000000000000000fc0003ff0000000000000001f80007fefbf87cfdffe7dfcfff8f8ffffff9ffffffffffffffff9ffffff7ffffffffffffffffbfffffffffffffffffffffff7fffffbffffffffffffffffeffffff7ffffffffffffffffdfffffcfffffffffffffffffbfffff1fffffffffffffffff7ffffe3ffffffffffffffffffffffc7ffffffffffffffffffffff87ffffffffffffffffbfffff0fffffffffffffffff7fbffe0feffffffffffffdfc001c0007060000c000c0e0e0"
+},
+{
+"texto": "Usar em algo",
+"lado": 2,
+"caixa": [
+46,
+160,
+132,
+180
+],
+"esquerda": 47,
+"largura": 84,
+"topo": 162,
+"base": 174,
+"mascara": "ffc0000000000000fc0003ff80000000000003f0000ffe0000000000000fc0003fffcfff87fffe07fffef8ffffffff3ffffc7ffffffbfffffffdfffff9ffffffeffffffff7ffffefffffffffffffffdfffffbffffffffffffffe7ffffefffffffffffffff1fffffbffffffffffffffc7ffffefffffffffffffff1fffffbffffffffffffffc7ffffefffffffffffffff1fffffbffffffe7ffffffc7ffffefffffff8feffffe0fffff9ffffffc0c0c18000600001807fdc000000000000000001fe00000000000000000007f80000000000000000001f800"
+},
+{
+"texto": "(Shift + clique esquerdo para correr)",
+"lado": 2,
+"caixa": [
+90,
+67,
+266,
+83
+],
+"esquerda": 92,
+"largura": 172,
+"topo": 69,
+"base": 79,
+"mascara": "3e8070000001c000000000000000000000000000007c3ffffff0001fe0000000000000f8000000000000007e7ffffff8001fe0000000000000f8000000000000007e7ffffff8e0ffffffe1ef7fffffff8fdfff87dffffffe7ffffffdf3fffffff7ffffffffffdfffffeffffffffffffffffffbffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff7ffffff9f3ffffffffffffffffffffffffffffffffff7ffffff9f3fffffff7fffffffffffffffffffffffffe7ffffff803fffffff7ffffffffffdfffffeffffffffe3fffff7000fffffdc1ef7fffb9f79fdfe7c79fee7ffc3e00000000000f8000003f0000001f8000000000003c0000000000000f8000001f0000001f00000000000000"
+},
+{
+"texto": "O botão direito",
+"lado": 2,
+"caixa": [
+181,
+113,
+252,
+127
+],
+"esquerda": 182,
+"largura": 69,
+"topo": 115,
+"base": 125,
+"mascara": "080000100007007000fcf80efc00ff01fe03fff03ffc01fe03fe07fff7ffff8fffffffcfffffffffbffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff7e7ffffffbfffffffc78fde7fde1ffcffff00"
+},
+{
+"texto": "troca o modo",
+"lado": 2,
+"caixa": [
+180,
+131,
+246,
+145
+],
+"esquerda": 182,
+"largura": 62,
+"topo": 133,
+"base": 143,
+"mascara": "00000000000000c00f000000000000fc07c000000000003f01ffffef8f9fffdffcfffffff7f7ffffffbfffffffffffffffeffffffffffffffffdffffffffffffffff7fffffffffffffffdffffffffffffffff7fffffffffffffffdfffffffffffffffe3ffffff7f7ffffff03e71cf870ffb8f380"
+},
+{
+"texto": "do cursor.",
+"lado": 2,
+"caixa": [
+181,
+149,
+231,
+163
+],
+"esquerda": 182,
+"largura": 48,
+"topo": 151,
+"base": 161,
+"mascara": "0e000000000007c00000000001f00000000001ffc7fffffff8fffbffffffff3fffffffffffcfffffffffffe3fffffffffff8fffffffffffffffffffffffffffffffffffffffffffffffffffff9ffffffffcfb838fe39cc40"
+},
+{
+"texto": "Usar/Pegar",
+"lado": 2,
+"caixa": [
+47,
+200,
+124,
+220
+],
+"esquerda": 48,
+"largura": 74,
+"topo": 202,
+"base": 214,
+"mascara": "ffc000007ff800000007ff000003ffe00000003ff800003fff80000001fffe7ffdfffff7fbefeffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff7ffffffffffffffffff3ffffffffdfffffffff9ffffffffefcfffffffcfffffffff7e7ffffffe7ffffffff3f3fffffff1ffffffff9f9fffffff87f7fffffcfc7f7ffff80c0c1800018063fec0000000000000001fe00000000000000000ff000000000000000007e00000"
+},
+{
+"texto": "Girar",
+"lado": 2,
+"caixa": [
+47,
+240,
+81,
+258
+],
+"esquerda": 48,
+"largura": 32,
+"topo": 242,
+"base": 256,
+"mascara": "047800000fff000007ffc00003fff00000ffffffffbffffffffffffffffffffffffffffffffffffffffffffffffff3fffffffcffffffff3fffffffcffffffff1fffffffc3fffdffe0300018000"
+},
+{
+"texto": "Examinar",
+"lado": 2,
+"caixa": [
+47,
+282,
+111,
+300
+],
+"esquerda": 48,
+"largura": 61,
+"topo": 284,
+"base": 298,
+"mascara": "0000000007000000ffc000000f800000ffc000001f800000ffc000001fc00000ffffbefffffe3efefffffffffffffffefffffffffffffffffffffffffffffffefffffffffffffffefffffffffffffffefffffffffffffff8fffffffffffffff8fffffffffffffff8fffffffffffffff8fffffffffffffff8fffffffffffffff8fffffffffffffff80000380000003000"
+},
+{
+"texto": "Descarregar",
+"lado": 2,
+"caixa": [
+47,
+324,
+129,
+344
+],
+"esquerda": 48,
+"largura": 80,
+"topo": 326,
+"base": 338,
+"mascara": "ff0000000000000000003fe000000000000000000ffc000000000000000003fffcf8f9fbffff3fffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffcffffffffffffffffffff3fffffffffffffffffffcffffffffffffffffffff3fffffffffffffffffffcffffffffffffffffffff3fcfffdffffffbffffffc000e0c1c3000039ff6000000000000000007fc000000000000000001fe0000000000000000003f0000"
+},
+{
+"texto": "Perícias",
+"lado": 2,
+"caixa": [
+47,
+365,
+101,
+383
+],
+"esquerda": 48,
+"largura": 52,
+"topo": 368,
+"base": 380,
+"mascara": "00000000380003fc0007c1f0000ffc003f0fe0003ff000fc3f8000fffffffffff1f3ffffffffffffeffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffcfffffffffffff3ffffffffffffcfffffffffffff1ffffffffffffc3ffffffffff8c0300018030300"
+},
+{
+"texto": "Falar",
+"lado": 2,
+"caixa": [
+184,
+200,
+219,
+217
+],
+"esquerda": 185,
+"largura": 33,
+"topo": 202,
+"base": 214,
+"mascara": "ffc1f8001ff83f0003ff07e0007ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff3fffffffe7effffffcfdffffff9fbffffff3f3fffffe7e7fffffc0038030000"
+},
+{
+"texto": "Largar item",
+"lado": 2,
+"caixa": [
+184,
+240,
+261,
+261
+],
+"esquerda": 185,
+"largura": 75,
+"topo": 242,
+"base": 256,
+"mascara": "000000000001e0000007e0000000001f8000003f0000000000ffc00001f80000000007fe00000fc3efffffffbffffffe7e3ffffffffdfffffffbf3ffffffffefffffffffbfffffffff7ffffffffdfffffffffbffffffffefffffffffdfffffffff7ffffffff8ffffffffffffffffffc7fffffffffffffffffe3ffffffffffffffffff1ffffffffffffffffff8ffffffffffffffffffc7ffffffffffffbffffe3fffffff801c01ff6000000c000000000ff800000000000000007f800000000000000001f80000000000000"
+},
+{
+"texto": "Usar item do",
+"lado": 2,
+"caixa": [
+184,
+274,
+267,
+292
+],
+"esquerda": 185,
+"largura": 81,
+"topo": 276,
+"base": 290,
+"mascara": "000000003c00000000001ff800000fc0000000fc03ff800001ff8000001f807ff000003ff0000003f00ffff3ffe7ffffffc1fff9fffffffefffffffc7fffbfffffffdfffffffdffffffffffffbfffffffbffffffffffff7fffffff7fffffffffffcfffffffeffffffffffff1fffffffdfffffffffffe3fffffffbfffffffffffc7fffffff7fffffffffff8fffffffeffffffffffff1fffffffdffffbffffffe3fffffff9fffe3fbffff87fffffff3fffc1818300000060000180c0"
+},
+{
+"texto": "inventário em",
+"lado": 2,
+"caixa": [
+184,
+293,
+275,
+311
+],
+"esquerda": 185,
+"largura": 89,
+"topo": 296,
+"base": 308,
+"mascara": "78000000000001e00000001f8000000001f07e00000003f00000003e7e0fc00000007e0000000fefc1f80000000ffffffefffffffff81fbff9ffffffffffffffffc7ffffbffffffffffffffff9ffffffffffffffffffffffbffffffffffffffffffffff7fffffffffffffffffffffeffffffffffffffffffffffdffffffffffffffffffffffbffffffffffffffffffffff7fffffffffffffffffffffeffffffffffffffffffffffdffffffffffffffffffffff1ffffffffff7ffffffffffc1ffffe000003800038000e00c0000"
+},
+{
+"texto": "Cancelar",
+"lado": 2,
+"caixa": [
+184,
+323,
+244,
+341
+],
+"esquerda": 185,
+"largura": 57,
+"topo": 326,
+"base": 338,
+"mascara": "0400000000000003f00000000f80007f80000001f8000ffc0000001fc000ffdf7f3f3fffefeffffffffffffffefffffffffffffffffffffffffffffefcffffffffffffefcffffffffffffeffffffffffffff8ffffffffffffff8ffffffffffffff8ffffffffffffff8ffffffffffffff87fffffffffffff83fffffff7fffff80c18000c1c03000"
+},
+{
+"texto": "A",
+"lado": 3,
+"caixa": [
+354,
+15,
+364,
+29
+],
+"esquerda": 355,
+"largura": 7,
+"topo": 17,
+"base": 27,
+"mascara": "3e0fc3f1fc7f1fc7f9feffbfeffbffffffe0"
+},
+{
+"texto": "Atacar!!!",
+"lado": 2,
+"caixa": [
+368,
+15,
+416,
+29
+],
+"esquerda": 370,
+"largura": 45,
+"topo": 17,
+"base": 27,
+"mascara": "1f0000001ffe3ff800003fff3ff800003fff3fffdfffffff3fffffffffff3fffffffffff7fffffffffff7ffffffffffe7ffffffffffe7ffffffffffffffffffffffffffffffffffffffffffffffe7fffff7fdffc"
+},
+{
+"texto": "C",
+"lado": 3,
+"caixa": [
+354,
+34,
+363,
+48
+],
+"esquerda": 356,
+"largura": 6,
+"topo": 36,
+"base": 46,
+"mascara": "1e3f9fffffffffffffffffffeff7f0f0"
+},
+{
+"texto": "Ficha do personagem",
+"lado": 2,
+"caixa": [
+369,
+34,
+478,
+51
+],
+"esquerda": 370,
+"largura": 107,
+"topo": 36,
+"base": 46,
+"mascara": "ffe1e00078000000000000000007ff1f8003e000000000000000003ff8fc003f000000000000000001ffffffe3ffcfffffffffffffffefffffffbfffffffffffffffffff7fffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffbfffffbffffffffffffffffffffdfffffcffe7fffcfbfffffffff800000000003f000000000fe000000000000000f8000000007e00000000000000038000000001e00000"
+},
+{
+"texto": "I",
+"lado": 3,
+"caixa": [
+358,
+52,
+363,
+66
+],
+"esquerda": 359,
+"largura": 3,
+"topo": 54,
+"base": 64,
+"mascara": "f7fffffffffffffff8"
+},
+{
+"texto": "Inventário",
+"lado": 2,
+"caixa": [
+369,
+52,
+423,
+66
+],
+"esquerda": 370,
+"largura": 51,
+"topo": 54,
+"base": 64,
+"mascara": "f80000003c3e03e000003ff8f80f800001ffe3f03ffffffffffffcfffffffffffffbffffffffffffeffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffefffffffffffffbfff9ffffffff80"
+},
+{
+"texto": "P",
+"lado": 3,
+"caixa": [
+354,
+70,
+364,
+84
+],
+"esquerda": 356,
+"largura": 6,
+"topo": 72,
+"base": 82,
+"mascara": "7e3feffbfffffffffffeff3f8fc3f0fc1e00"
+},
+{
+"texto": "Pip-Boy 2000",
+"lado": 2,
+"caixa": [
+369,
+70,
+437,
+87
+],
+"esquerda": 370,
+"largura": 66,
+"topo": 72,
+"base": 82,
+"mascara": "ffe007e0001e7df3cfff00ff0003fffffefff00ff8007ffffffffff8ffffffffffffffffcffffffffffffffffffffffffffffffffffffffffffffffffffffffffbffffffffffffffff7ffffffffffffffff7fffffffbffffffff7fffffffbffcfffff7fffffffbff8ffffe7fffffef9ff07effe7ffdf3c007e0000fe0000000007e0000fc0000000001c00007800000000"
+},
+{
+"texto": "Z",
+"lado": 3,
+"caixa": [
+355,
+88,
+364,
+102
+],
+"esquerda": 356,
+"largura": 6,
+"topo": 90,
+"base": 100,
+"mascara": "7f7ffffffffbf9fcfcff7ffffffffbf8"
+},
+{
+"texto": "Relógio do Pip-Boy",
+"lado": 2,
+"caixa": [
+369,
+88,
+464,
+105
+],
+"esquerda": 370,
+"largura": 93,
+"topo": 90,
+"base": 100,
+"mascara": "fe07bc0f001e01ff801f8001fe1ffc3f007e07ff807f8003fe3ff87e00fc0fff00ff8007ffffffffe7ff9ffff1ffffffffffffffdfffbffff3fffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffbfffffffffffffffffffffff7fffffffffffffffff9ffffefffffffffcfffbffff3ffffdfffffffff0ffe3cff83f3ff000000fe000000007e0000fe000001fc000000007c0000f8000001e000000000700001e0"
+},
+{
+"texto": "O/Esc",
+"lado": 3,
+"caixa": [
+331,
+106,
+363,
+120
+],
+"esquerda": 332,
+"largura": 30,
+"topo": 108,
+"base": 118,
+"mascara": "3e3ff0007f7ff800fffff800fffffffeffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff7fffffff3fe7ffbc"
+},
+{
+"texto": "Opções",
+"lado": 2,
+"caixa": [
+369,
+106,
+408,
+123
+],
+"esquerda": 370,
+"largura": 36,
+"topo": 108,
+"base": 118,
+"mascara": "3e000fc000fe003fc003fc007f8007ffffffffcfffffffffdffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff7ffffffffc7ff7ff7df00fcfc000001f9f0000000e1c00000"
+},
+{
+"texto": "B",
+"lado": 3,
+"caixa": [
+354,
+124,
+364,
+138
+],
+"esquerda": 356,
+"largura": 6,
+"topo": 126,
+"base": 136,
+"mascara": "7e3feffbfefffffffbfffffffffffeff9f80"
+},
+{
+"texto": "Trocar item ativo",
+"lado": 2,
+"caixa": [
+368,
+124,
+458,
+138
+],
+"esquerda": 370,
+"largura": 87,
+"topo": 126,
+"base": 136,
+"mascara": "7f80000003c000000078003ff0000001fe000001ff000ffc0000007fc00000ffc003ffffffffffffffe7fffffc7ffffffffffffffbffffff8ffffffffffffffffffffff3fffffffffffffffffffffcffffffffffffffffffffff3ffffffff7ffffffffffffcffffffff9fffffffffffff3fffffffe7ffffffffffffcffffffff9fffffffffffff3fffffffe7ffffffffffff87bcf3dff8fffffe7ffff7c0"
+},
+{
+"texto": "M",
+"lado": 3,
+"caixa": [
+353,
+142,
+363,
+156
+],
+"esquerda": 354,
+"largura": 8,
+"topo": 144,
+"base": 154,
+"mascara": "7fffffffffffffffffffffffffffffffdff0"
+},
+{
+"texto": "Trocar modo do mouse",
+"lado": 2,
+"caixa": [
+368,
+142,
+486,
+156
+],
+"esquerda": 370,
+"largura": 115,
+"topo": 144,
+"base": 154,
+"mascara": "7f800000000000f001e00000000003ff000000000007e00fc0000000000ffc00000000001f803f00000000003ffffffffffffffff3ffefffffff7e7fffffffffffffffeffffffffffff8fffffffffffffffffffffffffffff3ffffffffffffffffffffffffffffcfffffffffffffffffffffffffffff3ffffffff7fffffffffffffffffffcffffffff9ffffffffffffffffffff3fffffffe7fffffffffffffffffffcffffffff9ffffffffffffffffffff3fffffffe7ffffffcfffbffffffff87bcf3dff8fffeffe1ffc7fff7ff7c0"
+},
+{
+"texto": "N",
+"lado": 3,
+"caixa": [
+354,
+160,
+363,
+174
+],
+"esquerda": 355,
+"largura": 7,
+"topo": 162,
+"base": 172,
+"mascara": "fffffffffffffffffffffffffffffffc"
+},
+{
+"texto": "Trocar modo do item",
+"lado": 2,
+"caixa": [
+368,
+160,
+475,
+174
+],
+"esquerda": 370,
+"largura": 104,
+"topo": 162,
+"base": 172,
+"mascara": "7f800000000000f001e01e00001ff800000000003f007e07fc0003ff000000000007e00fc0ff80007fffffffffffffffe7ffdfffffe7fffffffffffffffefffffffffe7fffffffffffffffffffffffffcffffffffffffffffffffffffff9ffffffffffffffffffffffffff3ffffffff7ffffffffffffffffe7fffffffcfffffffffffffffffcffffffff9fffffffffffffffff9ffffffff3fffffffffffffffff3fffffffe7ffffffcfffbfffffe3de79effc7fff7ff0ffe3fffff80"
+},
+{
+"texto": "S",
+"lado": 3,
+"caixa": [
+354,
+178,
+364,
+192
+],
+"esquerda": 356,
+"largura": 6,
+"topo": 180,
+"base": 190,
+"mascara": "1e1fc7fbfeffbfe7f9fefffffff9fe7f8780"
+},
+{
+"texto": "Skilldex",
+"lado": 2,
+"caixa": [
+368,
+178,
+411,
+192
+],
+"esquerda": 370,
+"largura": 39,
+"topo": 180,
+"base": 190,
+"mascara": "1ff3ff3c000ffeffef8001ffdffdf8007fffffffffefffffffffffffffffffffdffffffffff3fffffffffeffffffffff9ffffffffffbffffffffff3ffffffffff7fffffffffe3fffffffff80"
+},
+{
+"texto": "1",
+"lado": 3,
+"caixa": [
+356,
+196,
+363,
+210
+],
+"esquerda": 358,
+"largura": 4,
+"topo": 198,
+"base": 208,
+"mascara": "3effffffefcf9f3e7cf9f3e7c0"
+},
+{
+"texto": "Usar Furtividade",
+"lado": 2,
+"caixa": [
+369,
+196,
+454,
+210
+],
+"esquerda": 370,
+"largura": 82,
+"topo": 198,
+"base": 208,
+"mascara": "ff00003f8003e1f3c03c07fc0003fe01ff0fbe03f03fe0001ff00ffc7ff81f81fff7ffffffffffffffffcfffffffffffffffffffff7fffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff7ffffffffffffffffffffbffffffffffffffffffffdffffffffffffffffffffefffffffffffffff7fffff7efffffffffffff1f7fff1e3fe7fffffffff0"
+},
+{
+"texto": "2",
+"lado": 3,
+"caixa": [
+354,
+214,
+364,
+228
+],
+"esquerda": 356,
+"largura": 6,
+"topo": 216,
+"base": 226,
+"mascara": "1e1fc7fbfeffbfe7f8fe7f1fefffff7fdfe0"
+},
+{
+"texto": "Usar Arrombamento",
+"lado": 2,
+"caixa": [
+369,
+214,
+472,
+228
+],
+"esquerda": 370,
+"largura": 100,
+"topo": 216,
+"base": 226,
+"mascara": "ff00000f000000780000000001ff00003f000001f80000003c03fe00007e000003f0000000fc07fffffcffffffffffffffffffcfffffffffffffffffffffffffdfffffffffffffffffffffffffffffffefffffffffffffffffffffffffdfffffffffffffffffffffffff7ffffffffffffffffffffffffefffffffffffffffffffffffffdfffffffffffffffffffffffffbffffffffffffffffffe7fffff7ffffffffffffffffffc7dfffc7fff3ffffdfffffffff00"
+},
+{
+"texto": "3",
+"lado": 3,
+"caixa": [
+354,
+232,
+363,
+246
+],
+"esquerda": 356,
+"largura": 6,
+"topo": 234,
+"base": 244,
+"mascara": "7fbfdfeff7f9fcfeffffffdfeff7f0f0"
+},
+{
+"texto": "Usar Roubar",
+"lado": 2,
+"caixa": [
+369,
+232,
+433,
+246
+],
+"esquerda": 370,
+"largura": 61,
+"topo": 234,
+"base": 244,
+"mascara": "ff00003f00078000ff80007f800f8000ff80007fc00fc000fffffffffffffffefffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffeffffff7ffffffffeffffff7ffffffffcffffff7ffffffffcffffff7ffffffffc7fffff7ffffffffc3efffe3ffeffeff8"
+},
+{
+"texto": "4",
+"lado": 3,
+"caixa": [
+354,
+250,
+363,
+264
+],
+"esquerda": 355,
+"largura": 7,
+"topo": 252,
+"base": 262,
+"mascara": "3c3f1f8fc7f7ffffffffffffe3f1f878"
+},
+{
+"texto": "Usar Armadilhas",
+"lado": 2,
+"caixa": [
+369,
+250,
+454,
+264
+],
+"esquerda": 370,
+"largura": 82,
+"topo": 252,
+"base": 262,
+"mascara": "ff00000f000000fff80007fc0000fc00000fffc0003fe00007e000007ffe0001fff7ff3fffffffffffffcfffffffffffffffffffff7ffffffffffffffffffffbfffffefffffffffffffffffffff7ffffffffffffffffffff7ffffffffffffffffffffbffffffffffffffffffffdffffffffffffffffffffefffffffffffffff7fffff7ffffffffffffff1f7fff1ffffffffffffff0"
+},
+{
+"texto": "5",
+"lado": 3,
+"caixa": [
+355,
+268,
+364,
+282
+],
+"esquerda": 356,
+"largura": 6,
+"topo": 270,
+"base": 280,
+"mascara": "ff7fbfffeff7fbfdfeffffffdfe7f1e0"
+},
+{
+"texto": "Usar Prim. Socorros",
+"lado": 2,
+"caixa": [
+369,
+268,
+471,
+282
+],
+"esquerda": 370,
+"largura": 100,
+"topo": 270,
+"base": 280,
+"mascara": "ff00003f078000f80000000003fe0001fe3f0007f0000000000ff80007fcfc003fe0000000003ffffffffffff0fffffffffffcffffffffffffe3fffffffffffbffffffffffff8ffffffffffffffffffffffffe3ffffffffffffffffffffffff87fffffffffffffffff7ffffffbfffffffffffffffffdfffffffffffffffffffffffff7efffffffffffffffffffffffdfbfffffffffffffffff7fffff7efffffdfffffffffff8fbfff8f3dfffe3efbeffbdf7c0"
+},
+{
+"texto": "6",
+"lado": 3,
+"caixa": [
+355,
+286,
+364,
+300
+],
+"esquerda": 356,
+"largura": 6,
+"topo": 288,
+"base": 298,
+"mascara": "3c3fbfdfeff7fbfdffffffffffe7f1e0"
+},
+{
+"texto": "Usar Médico",
+"lado": 2,
+"caixa": [
+369,
+286,
+432,
+300
+],
+"esquerda": 370,
+"largura": 60,
+"topo": 288,
+"base": 298,
+"mascara": "ff00003fef1fc001ff0000fffe7fc003fe0001fffcff8007ffffffffffffffcfffffffffffffffdfffffffffffffffffffffffffffffffffffffffffffffffffffff7ffffffffffffffefffffffffffffffdfffffffffffffffbffffffffe7fffff7ffffffffc7dfffc7ffdfffdf00"
+},
+{
+"texto": "7",
+"lado": 3,
+"caixa": [
+355,
+304,
+364,
+318
+],
+"esquerda": 356,
+"largura": 6,
+"topo": 306,
+"base": 316,
+"mascara": "ff7ffffffffff8fc7e3f3f1f8fc7c3e0"
+},
+{
+"texto": "Usar Ciência",
+"lado": 2,
+"caixa": [
+369,
+304,
+434,
+318
+],
+"esquerda": 370,
+"largura": 62,
+"topo": 306,
+"base": 316,
+"mascara": "ff00001fff8007c07fc0001fffe003f03fe0000ffff801f81fff7fffffffffffcffffffffffffffff7ffffffffffffffffffffffffffffffffffffffffffffffffffffff7fffffffffffffffbfffffffffffffffdfffffffffffffffe7fffffffff7fffff3fffffffff9f7fff0fffffffff8"
+},
+{
+"texto": "8",
+"lado": 3,
+"caixa": [
+355,
+322,
+364,
+336
+],
+"esquerda": 356,
+"largura": 6,
+"topo": 324,
+"base": 334,
+"mascara": "3c3fbfdfeffffffdfeffffffdfe7e1e0"
+},
+{
+"texto": "Usar Consertar",
+"lado": 2,
+"caixa": [
+369,
+322,
+447,
+336
+],
+"esquerda": 370,
+"largura": 75,
+"topo": 324,
+"base": 334,
+"mascara": "ff00001f000000000003fe0000fe0000001e000ff80003fc000000fc003ffffffffffffffffffeffffffffffffffffffffffffffffffffffffffffffffffffffffffffffbffffffffffffffffffeffffff7ffffffffffff3fffffdffffffffffffcffffff7ffffffffffff3fffffcffffffffffffc7fffff3ffffffffffff0fbfff87cffff7fcfff80"
+},
+{
+"texto": "?",
+"lado": 3,
+"caixa": [
+354,
+340,
+363,
+354
+],
+"esquerda": 356,
+"largura": 6,
+"topo": 342,
+"base": 352,
+"mascara": "1e3f9ffffffffdfe7f3f1f0fc7e3e0e0"
+},
+{
+"texto": "Mostrar data e hora",
+"lado": 2,
+"caixa": [
+369,
+340,
+469,
+354
+],
+"esquerda": 370,
+"largura": 98,
+"topo": 342,
+"base": 352,
+"mascara": "ff80000000078000001f00000ffc00f00000f83e0001f00000ffc01f80000fc7e0001f00000ffffffffffbfffff1f9fffffeffffffffffffffffbfdffffffffffffffffffffffffdffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff7fffffffffffffffffffffffe7fffffffffffffffffffffffe7fffffffffffffffffffffffe7fffffffdfffffffffffffffe7fffffdfdfffffffffdf7f7fc3fffff8f9ffff7f"
+},
+{
+"texto": "<",
+"lado": 3,
+"caixa": [
+514,
+37,
+524,
+47
+],
+"esquerda": 516,
+"largura": 6,
+"topo": 36,
+"base": 46,
+"mascara": "0787f7fffeffbfe7fdff0f80e0"
+},
+{
+"texto": "Girar à esquerda",
+"lado": 2,
+"caixa": [
+528,
+34,
+613,
+51
+],
+"esquerda": 529,
+"largura": 83,
+"topo": 36,
+"base": 46,
+"mascara": "3de0000f00000000003c03ff80007c0000000003f03ffc0007e0000000001f81ffffffdf8fffffffffffcffffffffeffffffffffff7fffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffdffffffffffffffffffffcffffffffffffffffffffe7ffffffffffffffffffff3ffffffffffffff7fffff9ff7fffffffffff9efeff87f1efbfffff7ff80000000000007c00000000000000000003e00000000000000000000e00000000"
+},
+{
+"texto": ">",
+"lado": 3,
+"caixa": [
+514,
+55,
+524,
+65
+],
+"esquerda": 516,
+"largura": 6,
+"topo": 54,
+"base": 64,
+"mascara": "783f8ffbfe7fdffffbfcfc1c00"
+},
+{
+"texto": "Girar à direita",
+"lado": 2,
+"caixa": [
+528,
+52,
+599,
+66
+],
+"esquerda": 529,
+"largura": 69,
+"topo": 54,
+"base": 64,
+"mascara": "3fe0000f00fe00f000ffe0001f03fe03fe03ffc0003e07fc07fc07ffffff7e3fffffffeffffffffeffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffdfffffffffffffffff3ffffffffffffffffe7ffffffffffffffffcfffffffffff7fffff9ffffffffffe7bfbff1fcfffbffffc0"
+},
+{
+"texto": "Espaço",
+"lado": 3,
+"caixa": [
+485,
+70,
+523,
+87
+],
+"esquerda": 486,
+"largura": 36,
+"topo": 72,
+"base": 82,
+"mascara": "ff00000003fc0000000ff80000003ffffffffeffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff7ffbc001f807e00003e01f000007003800"
+},
+{
+"texto": "Passar o turno",
+"lado": 2,
+"caixa": [
+528,
+70,
+603,
+84
+],
+"esquerda": 529,
+"largura": 73,
+"topo": 72,
+"base": 82,
+"mascara": "fe00000000000000001fe0000000007c000003fe000000000fc000007ffffffffdf9ffffffeffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff7fffffffffffffffffcffffffffffefffffff9ffffffffffdfffffff3ffffffffffbffffffe3fbffffffff1ffdeffc3e1ffffff00"
+},
+{
+"texto": "Enter",
+"lado": 3,
+"caixa": [
+494,
+88,
+524,
+102
+],
+"esquerda": 495,
+"largura": 27,
+"topo": 90,
+"base": 100,
+"mascara": "7f000003fe1f000ff8fc003ffffffeffffffffffffffffffffffbffffffefffffff3ffffffcfffffff3ffffffcfffffff1ffffff80"
+},
+{
+"texto": "Encerrar o combate",
+"lado": 2,
+"caixa": [
+528,
+88,
+629,
+102
+],
+"esquerda": 529,
+"largura": 99,
+"topo": 90,
+"base": 100,
+"mascara": "ff000000000000000007800007f800000000000000007e03e03fe00000000000000003f01f01fffffffffff9f1ffffffffffefffffffffffdfdfffffffffff7ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffbffffffffffffffffffffffff9ffffffffffffffffffffffffcffffffffffffffffffffffffe7ffffffffffffffffffffffff1fcfffffffffff7ffff7ffdff87c3cfffff7fff0"
+},
+{
+"texto": "Tab",
+"lado": 3,
+"caixa": [
+502,
+106,
+523,
+120
+],
+"esquerda": 503,
+"largura": 19,
+"topo": 108,
+"base": 118,
+"mascara": "ff0787fc3e3fe3f1ffffefffffbffffcffffe7ffff3ffff9ffffcffffe7ffff3ffff9f7ff8"
+},
+{
+"texto": "Automapa",
+"lado": 2,
+"caixa": [
+527,
+106,
+581,
+123
+],
+"esquerda": 529,
+"largura": 51,
+"topo": 108,
+"base": 118,
+"mascara": "1f000000000000fc0f8000000003f03e000000000ffffffffffffc3ffffffffffff8fffffffffffff7ffffffffffffdfffffffffffff7ffffffffffffdfffffffffffffffffffffffffffffffffffffffffffffffffffffdfffffffffff7e0000000001f8000000000007c000000000000e000"
+},
+{
+"texto": "Home",
+"lado": 3,
+"caixa": [
+493,
+124,
+523,
+138
+],
+"esquerda": 494,
+"largura": 28,
+"topo": 126,
+"base": 136,
+"mascara": "ff000003fe00000ff800003ffffffefffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffbffffffc0"
+},
+{
+"texto": "Centrar no jogador",
+"lado": 2,
+"caixa": [
+528,
+124,
+624,
+141
+],
+"esquerda": 529,
+"largura": 93,
+"topo": 126,
+"base": 136,
+"mascara": "3c000000000000f00000f0007f001f00000001f80001f800ff003f00000001f80001f800fffffffffffefdfffffffffefffffffffffffdfffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffefffffffffffffefffffffffcfffffffffffffcfffffffffcfffffffffffffcfffffffffcfffffffffffffc7ffffffffcfffffffffffffc3cffffeffc7ffbfffffffff800000000000003f07f00000000000000000003f07e00000000000000000003e03c000000"
+},
+{
+"texto": "-",
+"lado": 3,
+"caixa": [
+516,
+147,
+523,
+153
+],
+"esquerda": 518,
+"largura": 4,
+"topo": 144,
+"base": 154,
+"mascara": "7fffffffef80"
+},
+{
+"texto": "Diminuir o brilho",
+"lado": 2,
+"caixa": [
+528,
+142,
+612,
+156
+],
+"esquerda": 529,
+"largura": 82,
+"topo": 144,
+"base": 154,
+"mascara": "fde01f001e0003c0ffc00fff01f003f0007c0ffe00fff03f003f0007e1ffe00fffffffffff7e7ffffffefffffffffff7f7ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffeffffffffffffffffffffcffffffffffffffffffffcffffffffffffffffffffcffffffffffffffffffffc7f7ffffffffdffffffffc3e3ffffffc"
+},
+{
+"texto": "+",
+"lado": 3,
+"caixa": [
+514,
+163,
+524,
+172
+],
+"esquerda": 516,
+"largura": 6,
+"topo": 162,
+"base": 172,
+"mascara": "1e0fc7fbfffffff7f8f81e00"
+},
+{
+"texto": "Aumentar o brilho",
+"lado": 2,
+"caixa": [
+527,
+160,
+620,
+174
+],
+"esquerda": 529,
+"largura": 89,
+"topo": 162,
+"base": 172,
+"mascara": "1f00000000000003c0ffc001f80000007800003f07ff000fc0000007e00001f83ff8007fffffffffffe7cfffffffc3ffffffffffff7f7fffffff1ffffffffffffffffffffff9ffffffffffffffffffffffefffffffffffffffffffffff7fffffffffffeffffffffffbffffffffffff7ffffffffffffffffffffffbffffffffffffffffffffffdfffffffffeffffffffffffc7f7fffffff3fffffffffffe1f1ffffffe0"
+},
+{
+"texto": "F1",
+"lado": 3,
+"caixa": [
+511,
+178,
+523,
+192
+],
+"esquerda": 512,
+"largura": 10,
+"topo": 180,
+"base": 190,
+"mascara": "7ffffffffffffffffffffffffffffffdffdffdf79f"
+},
+{
+"texto": "Ajuda",
+"lado": 2,
+"caixa": [
+527,
+178,
+558,
+195
+],
+"esquerda": 529,
+"largura": 28,
+"topo": 180,
+"base": 190,
+"mascara": "1ff00f807ff01f00ffe03e01ffffffe3ffffffe7ffffffdfffffffbfffffff7ffffffeffffffffffffffffffffffffffffffefffffffc0fe000001f8000001e00000"
+},
+{
+"texto": "F2",
+"lado": 3,
+"caixa": [
+509,
+196,
+523,
+210
+],
+"esquerda": 510,
+"largura": 12,
+"topo": 198,
+"base": 208,
+"mascara": "7ff3ffeffffffffffffffffffffffffbfffffffffffffdeff0"
+},
+{
+"texto": "Diminuir o volume",
+"lado": 2,
+"caixa": [
+528,
+196,
+620,
+210
+],
+"esquerda": 529,
+"largura": 90,
+"topo": 198,
+"base": 208,
+"mascara": "fde01f001e0000003c00000fff01f003f0000007c00000fff03f003f0000007e00000fffffffffff7e7ffffffffefffffffffff7f7ffffffffefffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffeffffffffffffffffffffffcffbfffffffffffffffffffcffbfffffffffffffffffffcffbfffffffffffffffffffc7f3ffffffffefdffffffffc3e1e7ffffffc"
+},
+{
+"texto": "F3",
+"lado": 3,
+"caixa": [
+509,
+214,
+523,
+228
+],
+"esquerda": 510,
+"largura": 12,
+"topo": 216,
+"base": 226,
+"mascara": "7ffffffffffffffffffffffffffffffffffffffffffbf9e7c0"
+},
+{
+"texto": "Aumentar o volume",
+"lado": 2,
+"caixa": [
+527,
+214,
+627,
+228
+],
+"esquerda": 529,
+"largura": 97,
+"topo": 216,
+"base": 226,
+"mascara": "1f00000000000000003c000003f0000000f000000007e000003f0000001f800000007e000003ffffffffffff3e7ffffffffe3ffffffffffff7f7fffffffff3ffffffffffffffffffffffff7ffffffffffffffffffffffff7ffffffffffffffffffffffff7fffffffffffeffffffffffff7fffffffffffeffbfffffffffffffffffffffeffbfffffffffffffffffffffeffbfffffffffffffffffffffc7f3ffffffffe7fffffffffffc3e1f7ffffffc"
+},
+{
+"texto": "Ctrl-S/F4",
+"lado": 3,
+"caixa": [
+474,
+232,
+523,
+246
+],
+"esquerda": 475,
+"largura": 47,
+"topo": 234,
+"base": 244,
+"mascara": "3e00f0f8fffc3ff8f8feffff3ffc7effffff9fffff7fffffcfffffbffffff7ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff7fffe3f7ffff1ffff1f9f7f787fcf078"
+},
+{
+"texto": "Salvar jogo",
+"lado": 2,
+"caixa": [
+527,
+232,
+586,
+249
+],
+"esquerda": 529,
+"largura": 56,
+"topo": 234,
+"base": 244,
+"mascara": "1e03c0000f00000fe0f80003f00001fe1f80007e00007fffffffffffffcffffffffffffffdffffffffffffffdffffffffffffffbffffffffffffffffffffffdffffffffffffff3fffffffffffffe7fffffbfffffffcffffff7fffffffbfffffc3dfffbff7fffff000000000fc1fc0000000001f83f80000000003e03c000"
+},
+{
+"texto": "Ctrl-L/F5",
+"lado": 3,
+"caixa": [
+475,
+250,
+524,
+264
+],
+"esquerda": 476,
+"largura": 46,
+"topo": 252,
+"base": 262,
+"mascara": "3e00f1e0ffff3ff8f9f8ffffbffc7cfc7fffdffffe7e7fffefffff3f3ffff7ffffff9ffffbffffffdffffdffffffeffffeffffffffffffffffffffffffffffffffffffdffffe7fffffe7ffff3ffbf7f1f7ff8ffcf1e0"
+},
+{
+"texto": "Carregar jogo",
+"lado": 2,
+"caixa": [
+528,
+250,
+598,
+267
+],
+"esquerda": 529,
+"largura": 68,
+"topo": 252,
+"base": 262,
+"mascara": "3c0000000001f00001fc0000000007c0000ff0000000003f00003ffffffffffffffffeffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff7ffffffffffffffffdffffffffffffffffe7ffffffffffffffff9ffffffffffffffffeffffff7ffffffffffffffffcf3ffe7ffffdffdffc0000000fe007f07f000000003f001f81f80000000078003c07c00"
+},
+{
+"texto": "F6",
+"lado": 3,
+"caixa": [
+509,
+268,
+523,
+282
+],
+"esquerda": 510,
+"largura": 12,
+"topo": 270,
+"base": 280,
+"mascara": "7ff3ffeffffffffffffffffffffffffffffffffffffbfde3c0"
+},
+{
+"texto": "Salvar rápido",
+"lado": 2,
+"caixa": [
+527,
+268,
+597,
+285
+],
+"esquerda": 529,
+"largura": 66,
+"topo": 270,
+"base": 280,
+"mascara": "1e03c000001e079e01fc1f800000f83ffc07f87e000007e0fff01ffffffffffffffffcfffffffffffffffffbfffffffffffffffff7ffffffffffffffffdfffffffffffffffffffffffffdffffffffffffffffe7ffffffff7fffffff9ffffffffdfffffffe7ffffffff7fffffff9ffffffff87bfff7fe3dffffffc000000000003f0000000000000000f80000000000000001c00000"
+},
+{
+"texto": "F7",
+"lado": 3,
+"caixa": [
+509,
+286,
+524,
+300
+],
+"esquerda": 511,
+"largura": 11,
+"topo": 288,
+"base": 298,
+"mascara": "7ffdffffffffffffffdfffbfff7ffefff9fff3f7e7efcfdf0f3e00"
+},
+{
+"texto": "Carregar rápido",
+"lado": 2,
+"caixa": [
+528,
+286,
+609,
+303
+],
+"esquerda": 529,
+"largura": 79,
+"topo": 288,
+"base": 298,
+"mascara": "3c000000000003c0f3c03f800000000003f0fff03fc00000000001f87ff81fffffffffffbfffffffeffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffdfffffffffffffffffffeffffffffffffffffffff7ffffffff7ffffffffffbffffffff1e7ffcfffff8f7ffffff00000003f800001f800000000001f800000fc00000000000780000038000000"
+},
+{
+"texto": "Ctrl-X/F10",
+"lado": 3,
+"caixa": [
+470,
+304,
+524,
+318
+],
+"esquerda": 472,
+"largura": 50,
+"topo": 306,
+"base": 316,
+"mascara": "1e00f1fe7fffe1ffc7efffffffc7ff9fbfffffffbffffe7ffffffefffff9fffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffbff9ffffeffffeffe7ffffbffdfbff079ffc7ff3cff80"
+},
+{
+"texto": "Sair/Menu principal",
+"lado": 2,
+"caixa": [
+527,
+304,
+628,
+321
+],
+"esquerda": 529,
+"largura": 98,
+"topo": 306,
+"base": 316,
+"mascara": "1e03c0fff00000003c007c00fbf83f0fff80000003f003e007dfe1f87ffc0000001f803f003efffffffffffffbfffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffdffffffffffffffffffffffffefffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffdffffffffffffffffffffffffefffffffffffffffffffffffff7ffffffffffffffffffffffff8f7fffcffffffefffffffffffc00000000000007e000007e00000000000000003e000001f00000000000000000e00000070000"
+},
+{
+"texto": "F12",
+"lado": 3,
+"caixa": [
+505,
+322,
+524,
+336
+],
+"esquerda": 506,
+"largura": 16,
+"topo": 324,
+"base": 334,
+"mascara": "7fff1ffff3ffff7fffeffffdffffbffff7fffeffff9ffffbf7fffeffffdffef3ff80"
+},
+{
+"texto": "Foto da tela",
+"lado": 2,
+"caixa": [
+528,
+322,
+589,
+336
+],
+"esquerda": 529,
+"largura": 59,
+"topo": 324,
+"base": 334,
+"mascara": "ff00000f00003c07f87c00fc07c3f03fe3e007e07e1f81fffffcfffbffffcffffff7ffffffff7ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff7fffffffdffffffbfffe7ffeffffffcfbfe1fff3ffff8"
+},
+{
+"texto": "Ctrl-P",
+"lado": 3,
+"caixa": [
+492,
+340,
+524,
+354
+],
+"esquerda": 493,
+"largura": 29,
+"topo": 342,
+"base": 352,
+"mascara": "3e01f1f87ff1f3fcfff1f3fefffff3fefffff3fffffffffffffffffefffffffefffffffcfffffff8fffffff0fffff3f07ffff3f03efff1e0"
+},
+{
+"texto": "Pausar",
+"lado": 2,
+"caixa": [
+528,
+340,
+566,
+354
+],
+"esquerda": 529,
+"largura": 35,
+"topo": 342,
+"base": 352,
+"mascara": "fe00000003fc0000000ff80000003ffffffffeffffffffffffffffffffffffffffbffffffffefffffffff3ffffffffcfbfffffff3efffffffcfbfffffff3e3ffffff80"
+},
+{
+"texto": "Trocar item ativo",
+"lado": 1,
+"caixa": [
+147,
+375,
+237,
+389
+],
+"esquerda": 149,
+"largura": 87,
+"topo": 377,
+"base": 387,
+"mascara": "7f80000007c000000078003ff0000001fe000001ff000ffc0000007fc00000ffc003ffffffffffffffc7fffffcfffffffffffffffbffffff9ffffffffffffffefffffff3fffffffffffffffffffffcffffffffffffffffffffff3ffffffff7ffffffffffffcffffffff9fffffffffffff3fffffffe7ffffffffffffcffffffff9ffffffffffffe3fffffffe7ffffffffffff87bdf7dff0fffffe7fffe7c0"
+},
+{
+"texto": "Pontos de Ação",
+"lado": 1,
+"caixa": [
+289,
+375,
+369,
+392
+],
+"esquerda": 291,
+"largura": 77,
+"topo": 377,
+"base": 387,
+"mascara": "7e000000007801e01f00ff800f00007c03f03f80ff801f80007c03f03f80fffffffff1ffe3f7fffcfffffffffbfff7fffffefffffffffffff7fffffffffffffffffff7fffffffffffffffffff7fffffffffffffffffff7fffffffffffffffffffffffffffdfffffffffffffffffffdfffffffbfffffffffffcfffffffbffeffffffe787ffffdf1ffc7fffffc0000000000000007c0000000000000000007c00000000000000000038000"
+},
+{
+"texto": "Perícias",
+"lado": 1,
+"caixa": [
+449,
+375,
+492,
+389
+],
+"esquerda": 450,
+"largura": 40,
+"topo": 377,
+"base": 387,
+"mascara": "fc003c3c001fe00f8fc003fc03f1f8007fffffffffcffffffffffdffffffffffbffffffffff7fffffffffeffffffffffdfffffffffffeffffffffffdffffffffef9ffffffffdf1ffffffff00"
+},
+{
+"texto": "Monitor",
+"lado": 3,
+"caixa": [
+67,
+423,
+107,
+437
+],
+"esquerda": 68,
+"largura": 37,
+"topo": 425,
+"base": 435,
+"mascara": "ff800f0000ffc01ff000ffc01ff000fffffffffefffffffffffffffffffffffffffffffffffffffefffffffffefffffffffcfffffffffcfffffffffcfffffffffcfffffffff8"
+},
+{
+"texto": "Botão de combate",
+"lado": 1,
+"caixa": [
+517,
+418,
+609,
+432
+],
+"esquerda": 518,
+"largura": 90,
+"topo": 420,
+"base": 430,
+"mascara": "fc003f001e0000000f00000ff07ff003f0000001f80f80ff0fff803f0000001f80fc0fffffffcfff0ffffffffffefffffffefff9fffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffcfff9ffffffffffffefbfff87ff0fbffffdfffc"
+},
+{
+"texto": "(fechado)",
+"lado": 1,
+"caixa": [
+537,
+432,
+589,
+448
+],
+"esquerda": 538,
+"largura": 49,
+"topo": 435,
+"base": 445,
+"mascara": "3c0000000003c7fe007800787e7fe00fc00f87effe00fc00fc7ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff7fffffffffffe7ffe7fffffffe3e0000000003c"
+},
+{
+"texto": "Inventário",
+"lado": 1,
+"caixa": [
+177,
+457,
+231,
+471
+],
+"esquerda": 178,
+"largura": 51,
+"topo": 459,
+"base": 469,
+"mascara": "780000001e1e03f000003ef8fc0fc00000ffe3f03ffffffffffffcfffffffffffffbfffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff9fffdffffffffc0"
+},
+{
+"texto": "Opções",
+"lado": 1,
+"caixa": [
+237,
+463,
+277,
+480
+],
+"esquerda": 239,
+"largura": 36,
+"topo": 465,
+"base": 475,
+"mascara": "1e0007e0007f800ff0007f800ff0007ffffffffcfffffffffefffffffffeffffffffffffffffffffffffffffffffffffffff7fffffffff7fffffffff7ffffffffe1ffdf7df7c01f9f0000001f9f0000000e0e00000"
+},
+{
+"texto": "Item ativo",
+"lado": 1,
+"caixa": [
+311,
+457,
+364,
+471
+],
+"esquerda": 312,
+"largura": 50,
+"topo": 459,
+"base": 469,
+"mascara": "f80000000f0007f8000007fc003fe000007fe001fffffc7fffffcffffff7ffffff7fffffbfffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffeffffff7ffffff7fffff9ffff9f0"
+},
+{
+"texto": "Munição",
+"lado": 1,
+"caixa": [
+375,
+463,
+419,
+480
+],
+"esquerda": 377,
+"largura": 41,
+"topo": 465,
+"base": 475,
+"mascara": "7fc00781f00ffc00fc3f80ffc00fc3f80ffffffffffcffffffffffefffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffe7fffffffffc0000007c0000000007c000000000380000"
+},
+{
+"texto": "Ficha",
+"lado": 1,
+"caixa": [
+438,
+457,
+468,
+471
+],
+"esquerda": 439,
+"largura": 27,
+"topo": 459,
+"base": 469,
+"mascara": "7fe1f003ffc7c00fff1f003fffff7cfffffffbfffffffffffffffffffffffffffffffffffffffffffffffffffffffffffde7ffffe0"
+}
+]
+}

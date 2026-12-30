@@ -1,5 +1,26 @@
 # Mudanças
 
+## Próxima versão
+
+### Luta
+- O personagem podia ficar sem a arma na mão depois de trocar de mão (B) no meio de um tiro, desvio ou queda. O clique para atirar não fazia nada, e só golpe corpo a corpo funcionava. Agora o jogo confere a mão antes de cada ataque e corrige sozinho.
+
+### Textos em HD
+- Números e letras que mudam na tela não se misturam mais com os antigos: idade, atributos, pontos de perícia e contadores.
+- Ao digitar, as letras ficam paradas no lugar, e apagar não deixa restos.
+- Mensagens longas em caixas de aviso quebram a linha. A do sensor de movimento passava da borda.
+
+### Em português
+- Dá para digitar acentos e ç em qualquer campo: nome, descrição do jogo salvo, nome de arquivo e conversa.
+- "Perguntar sobre" aceita o assunto com ou sem acento, e também com mais de uma palavra. Antes, 148 dos 808 assuntos tinham acento e nunca eram encontrados.
+- Legenda na tela de morte.
+- Tela de ajuda (F1) e bilhete do Pip-Boy traduzidos.
+- "IMPRIMIR", na ficha do personagem, agora é "EXPORTAR", e a lista não mostra mais os arquivos do mod.
+- Milhar com ponto na ficha: "1.000".
+
+### Desempenho
+- O escurecer e clarear entre telas dura sempre o mesmo tempo. Em computador lento, demorava muito mais.
+
 ## 1.0.3
 
 - Jogo salvo com personagem sem nome aparece como "SEM NOME" na tela de carregar, e não mais como "None".

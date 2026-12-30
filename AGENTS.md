@@ -20,7 +20,7 @@ Leia este arquivo antes de responder sobre o projeto ou mudar qualquer coisa nel
 | `dados/DATA/` | Textos (`TEXT/PORTUGUESE`), telas com rótulos traduzidos (`ART/INTRFACE`) e biografias (`PREMADE`). |
 | `pacote/` | O que vai no ZIP: `INSTALAR.bat`, `DESINSTALAR.bat`, `ferramentas/instalador.ps1`, leia-me, créditos e licenças. |
 | `instalador/` | Script do Inno Setup. Segue as mesmas regras do `instalador.ps1`. |
-| `ferramentas/` | `montar.sh` (compila e empacota), `validar.py` (confere os textos), `robo.sh` (teste automático do jogo), `testar_instalador.sh` (instala e remove em pastas falsas), `hd/` (treino da rede de imagem e tabela de rótulos). |
+| `ferramentas/` | `montar.sh` (compila e empacota), `validar.py` (confere os textos), `robo.sh` (teste automático do jogo), `testar_instalador.sh` (instala e remove em pastas falsas), `arte_ajuda.py` e `arte_bilhete.py` (telas com texto desenhado), `hd/` (treino da rede de imagem e tabela de rótulos). |
 | `docs/` | Como compilar e imagens. |
 | `saida/` | Gerado. Fica fora do Git. |
 
@@ -30,11 +30,13 @@ Partes do motor que são deste mod:
 |---|---|
 | `plib/gnw/svga.cc` | Janela, tela cheia, ampliação e composição do quadro final. |
 | `plib/gnw/hd.cc` | Rede neural que amplia a imagem em OpenGL 3.0. Só recalcula as áreas que mudaram. |
-| `plib/gnw/textmap.cc` | Anota cada texto que o jogo desenha e acompanha as cópias entre buffers. Nunca descarta texto de janela aberta. |
+| `plib/gnw/textmap.cc` | Anota cada texto que o jogo desenha e acompanha as cópias entre buffers. Nunca descarta texto de janela aberta. Sabe quais pixels de cada texto ainda estão na tela, para não misturar o antigo com o novo. |
 | `plib/gnw/hdtext.cc` | Desenha esses textos com letra vetorial. A escala de cada fonte fica na tabela `HdWordFont`. |
 | `game/hdlabels.cc`, `game/hdlabels_data.h` | Rótulos que são parte das imagens. O segundo arquivo é gerado por `ferramentas/hd/rotulos.py`: não edite à mão. |
 | `game/modopt.cc`, `game/modcfg.cc` | Tela de ajustes do mod e leitura do `fallout-ptbr.ini`. |
 | `plib/gnw/winmain.cc` | Início do programa: espera a cópia anterior fechar, ou mostra a que já está aberta, e grava o `falha-ptbr.txt` se o jogo cair. |
+| `game/intface.cc` | `intface_fix_hand()` põe na mão do personagem a arma escolhida no painel. Sem isso, o ataque à distância não começa e o jogo não avisa. |
+| `plib/gnw/input.cc` | Digitação com acentos. Vale só enquanto um campo está aberto (`gIsTextInput`). |
 | `selftest.cc` | Robô de teste. Só entra na compilação com `-DSELFTEST=ON`. |
 
 ## Comandos
