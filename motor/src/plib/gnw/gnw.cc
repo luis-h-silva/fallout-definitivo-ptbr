@@ -12,6 +12,7 @@
 #include "plib/gnw/intrface.h"
 #include "plib/gnw/memory.h"
 #include "plib/gnw/svga.h"
+#include "plib/gnw/textmap.h"
 #include "plib/gnw/text.h"
 #include "plib/gnw/vcr.h"
 #include "plib/gnw/winmain.h"
@@ -872,6 +873,7 @@ void GNW_win_refresh(Window* w, Rect* rect, unsigned char* a3)
                     GNW_button_refresh(w, &(v20->rect));
 
                     if (a3) {
+                        textMapPause(true);
                         if (buffering && (w->flags & WINDOW_TRANSPARENT)) {
                             w->blitProc(w->buffer + v20->rect.ulx - w->rect.ulx + (v20->rect.uly - w->rect.uly) * w->width,
                                 v20->rect.lrx - v20->rect.ulx + 1,
@@ -888,6 +890,7 @@ void GNW_win_refresh(Window* w, Rect* rect, unsigned char* a3)
                                 a3 + dest_pitch * (v20->rect.uly - rect->uly) + v20->rect.ulx - rect->ulx,
                                 dest_pitch);
                         }
+                        textMapPause(false);
                     } else {
                         if (buffering) {
                             if (w->flags & WINDOW_TRANSPARENT) {

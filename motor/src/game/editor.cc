@@ -39,6 +39,7 @@
 #include "plib/gnw/rect.h"
 #include "plib/gnw/svga.h"
 #include "plib/gnw/text.h"
+#include "plib/gnw/textmap.h"
 
 namespace fallout {
 
@@ -1473,6 +1474,7 @@ int get_input_str(int win, int cancelKeyCode, char* text, int maxLength, int x, 
     int nameWidth = text_width(copy);
 
     buf_fill(windowBuffer + windowWidth * y + x, nameWidth, text_height(), windowWidth, backgroundColor);
+    textMapSetTyping(true);
     text_to_buf(windowBuffer + windowWidth * y + x, copy, windowWidth, windowWidth, textColor);
 
     win_draw(win);
@@ -1505,7 +1507,7 @@ int get_input_str(int win, int cancelKeyCode, char* text, int maxLength, int x, 
                 nameLength--;
 
                 win_draw(win);
-            } else if ((keyCode >= KEY_FIRST_INPUT_CHARACTER && keyCode <= KEY_LAST_INPUT_CHARACTER) && nameLength < maxLength) {
+            } else if (isTextCharacter(keyCode) && text_char_width(keyCode) > 0 && nameLength < maxLength) {
                 if ((flags & 0x01) != 0) {
                     if (!isdoschar(keyCode)) {
                         break;
@@ -1542,6 +1544,7 @@ int get_input_str(int win, int cancelKeyCode, char* text, int maxLength, int x, 
         sharedFpsLimiter.throttle();
     }
 
+    textMapSetTyping(false);
     endTextInput();
 
     if (rc == 0 || nameLength > 0) {
@@ -3406,6 +3409,33 @@ static void StatButton(int eventCode)
     DrawInfoWin();
 }
 
+// PT-BR: the list shows everything with this extension, together with files of
+// the mod. It is only about character sheets here.
+static int hideModFiles(char** list, int length)
+{
+    static const char* const names[] = {
+        "registro-ptbr.txt",
+        "falha-ptbr.txt",
+        "readme.txt",
+        "leia-me.txt",
+    };
+
+    int count = 0;
+    for (int index = 0; index < length; index++) {
+        bool isHidden = false;
+        for (const char* name : names) {
+            if (compat_stricmp(list[index], name) == 0) {
+                isHidden = true;
+                break;
+            }
+        }
+        if (!isHidden) {
+            list[count++] = list[index];
+        }
+    }
+    return count;
+}
+
 // handle options dialog
 //
 // 0x431D44
@@ -3551,6 +3581,8 @@ static int OptionWindow()
                 char** fileList;
                 int fileListLength = db_get_file_list(string4, &fileList, NULL, 0);
                 if (fileListLength != -1) {
+                    fileListLength = hideModFiles(fileList, fileListLength);
+
                     // PRINT
                     strcpy(string1, getmsg(&editor_message_file, &mesg, 616));
 
@@ -3788,6 +3820,8 @@ static int OptionWindow()
         dialog_out(pattern, NULL, 0, 169, 126, colorTable[32328], NULL, colorTable[32328], 0);
         return 0;
     }
+
+    filesCount = hideModFiles(fileNames, filesCount);
 
     // PRINT
     char fileName[512];
@@ -4492,7 +4526,8 @@ char* itostndn(int value, char* dest)
                 value -= v16[index] * v18;
 
                 if (index == 0 || index == 3) {
-                    strcat(dest, ",");
+                    // PT-BR: "1.000".
+                    strcat(dest, ".");
                 }
             }
         }

@@ -24,6 +24,9 @@
 #include "plib/gnw/mouse.h"
 #include "plib/gnw/smooth.h"
 #include "plib/gnw/winmain.h"
+#ifdef FALLOUT_SELFTEST
+#include "selftest.h"
+#endif
 
 namespace fallout {
 
@@ -839,6 +842,10 @@ void svgaEndFade()
 // is `*scalePtr` times larger and should be drawn with the linear filter.
 static SDL_Texture* enlargePicture(const Uint32* pixels, int pitch, int width, int height, double finalScale, int* scalePtr)
 {
+#ifdef FALLOUT_SELFTEST
+    // Too slow without a real video card, and only letters are checked.
+    bool gHdEnabled = fallout::gHdEnabled && !selftest_letters();
+#endif
     if (gHdEnabled && hdGetCost(width, height) <= (gViewKind == VIEW_KIND_GAME ? HD_GAME_BUDGET : HD_SCREEN_BUDGET)) {
         SDL_Texture* texture = hdEnlarge(pixels, pitch, width, height, false);
         if (texture != NULL) {
@@ -1190,22 +1197,16 @@ static void drawTexts()
         int baseline = (int)floor(top + layout.bottom * scale - (fullHeight - capHeight) / 2 + 0.5);
         const SDL_Color* color = &(colors[layout.color]);
 
-        int pieces = word.holes.empty() ? 1 : (int)word.holes.size() * 2;
+        int pieces = word.parts.empty() ? 1 : (int)word.parts.size();
         for (int piece = 0; piece < pieces; piece++) {
-            if (!word.holes.empty()) {
+            if (!word.parts.empty()) {
                 // Mouse cursor or other window covers a part of the word.
-                int row = piece / 2;
-                const TextMapHole& hole = word.holes[row];
-                bool isWhole = hole.left >= hole.right;
-                if (isWhole && piece % 2 != 0) {
-                    continue;
-                }
-
+                const TextMapPart& part = word.parts[piece];
                 SDL_Rect clip;
-                clip.y = row == 0 ? gViewDest.y : (int)floor(top + row * scale + 0.5);
-                clip.h = (row + 1 == word.height ? gViewDest.y + gViewDest.h : (int)floor(top + (row + 1) * scale + 0.5)) - clip.y;
-                clip.x = piece % 2 == 0 ? gViewDest.x : (int)floor(viewToWindowX(word.x + hole.right) + 0.5);
-                clip.w = (isWhole || piece % 2 != 0 ? gViewDest.x + gViewDest.w : (int)floor(viewToWindowX(word.x + hole.left) + 0.5)) - clip.x;
+                clip.x = part.left == -TEXT_MAP_OPEN ? gViewDest.x : (int)floor(viewToWindowX(word.x + part.left) + 0.5);
+                clip.y = part.top == -TEXT_MAP_OPEN ? gViewDest.y : (int)floor(top + part.top * scale + 0.5);
+                clip.w = (part.right == TEXT_MAP_OPEN ? gViewDest.x + gViewDest.w : (int)floor(viewToWindowX(word.x + part.right) + 0.5)) - clip.x;
+                clip.h = (part.bottom == TEXT_MAP_OPEN ? gViewDest.y + gViewDest.h : (int)floor(top + part.bottom * scale + 0.5)) - clip.y;
                 if (clip.w <= 0 || clip.h <= 0) {
                     continue;
                 }
@@ -1213,7 +1214,7 @@ static void drawTexts()
             }
 
             if (word.word >= 0) {
-                hdTextDrawWord(gSdlRenderer, layout.font, layout.words[word.word].text, left, right, baseline, capHeight, layout.outline, color);
+                hdTextDrawWord(gSdlRenderer, layout.font, layout.words[word.word].text, left, right, baseline, capHeight, layout.outline, color, 255, &(layout.words[word.word]), layout.align);
             } else {
                 int thickness = std::max((int)(scale * 0.7), 1);
                 SDL_Rect line = { left, (int)floor(top + (word.height - 0.5) * scale) - thickness / 2, right - left, thickness };
@@ -1222,7 +1223,7 @@ static void drawTexts()
                 SDL_SetRenderDrawColor(gSdlRenderer, 0, 0, 0, 255);
             }
         }
-        if (!word.holes.empty()) {
+        if (!word.parts.empty()) {
             SDL_RenderSetClipRect(gSdlRenderer, &gViewDest);
         }
     }
@@ -1508,6 +1509,13 @@ void renderPresent()
 #ifdef FALLOUT_SELFTEST
     static int counter = 0;
     static int period = getenv("SELFTEST_DRAW") != NULL ? atoi(getenv("SELFTEST_DRAW")) : 5000;
+    if (selftest_letters() && gSdlTextureSurface != NULL) {
+        double scale;
+        if (svgaIsHdTextActive(&scale)) {
+            findTexts();
+            selftest_check_letters(currentIndexes(), gSdlSurface->pitch, gViewSource, currentColors());
+        }
+    }
     if (getenv("SELFTEST") != NULL && ++counter % period != 0) return;
 #endif
     if (gSdlRenderer == NULL || gSdlTextureSurface == NULL) {

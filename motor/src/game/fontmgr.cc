@@ -10,6 +10,9 @@
 #include "plib/db/db.h"
 #include "plib/gnw/text.h"
 #include "plib/gnw/textmap.h"
+#ifdef FALLOUT_SELFTEST
+#include "selftest.h"
+#endif
 
 namespace fallout {
 
@@ -514,6 +517,9 @@ static void describeText(const char* string, int length, int color, TextMapLayou
             TextMapWord* word = &(layout->words.back());
             word->text += *pch;
             word->width = left + width - word->left;
+            if (textMapIsTyping()) {
+                word->letters.push_back(std::make_pair(left - word->left, width));
+            }
         }
         position = end;
     }
@@ -547,7 +553,17 @@ void FMtext_to_buf(unsigned char* buf, const char* string, int length, int pitch
     // Old shadow is outside of the text.
     int shadow = !gClearText && (color & FONT_SHADOW) != 0 ? 1 : 0;
     textMapBegin(buf, pitch, width + shadow, gCurrentFont->maxHeight + shadow);
+#ifdef FALLOUT_SELFTEST
+    int height = gCurrentFont->maxHeight + shadow;
+    std::vector<unsigned char> before(selftest_letters() ? (width + shadow) * height : 0);
+    for (int y = 0; y < height && !before.empty(); y++) {
+        memcpy(&(before[(width + shadow) * y]), buf + pitch * y, width + shadow);
+    }
+#endif
     drawText(buf, string, length, pitch, color);
+#ifdef FALLOUT_SELFTEST
+    if (!before.empty()) selftest_mark_letters(buf, pitch, width + shadow, height, before.data());
+#endif
     textMapEnd(layout);
 }
 

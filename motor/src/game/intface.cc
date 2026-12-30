@@ -6,6 +6,7 @@
 #include <algorithm>
 
 #include "game/anim.h"
+#include "game/inventry.h"
 #include "game/art.h"
 #include "game/combat.h"
 #include "game/config.h"
@@ -37,6 +38,7 @@
 #include "plib/gnw/rect.h"
 #include "plib/gnw/svga.h"
 #include "plib/gnw/text.h"
+#include "plib/gnw/textmap.h"
 
 namespace fallout {
 
@@ -1992,6 +1994,46 @@ static int intface_change_fid_callback(Object* a1, Object* a2)
     return 0;
 }
 
+// PT-BR: an attack needs a picture of the character with the same weapon. When
+// there is no such picture the attack is not started, and nothing says why.
+//
+// It happens in the original game when hands are switched while the character
+// is still moving, for example dodges an attack: the interface shows the new
+// weapon, but the character keeps the old one, or empty hands.
+bool intface_fix_hand()
+{
+    if (interfaceWindow == -1 || intface_fid_is_changing || obj_dude == NULL) {
+        return false;
+    }
+
+    if (critter_is_dead(obj_dude) || critter_is_prone(obj_dude) || anim_busy(obj_dude)) {
+        return false;
+    }
+
+    int weaponAnimationCode = 0;
+    Object* item = itemCurrentItem == HAND_LEFT ? inven_left_hand(obj_dude) : inven_right_hand(obj_dude);
+    if (item != NULL && item_get_type(item) == ITEM_TYPE_WEAPON) {
+        weaponAnimationCode = item_w_anim_code(item);
+    }
+
+    int currentCode = (obj_dude->fid & 0xF000) >> 12;
+    if (currentCode == weaponAnimationCode) {
+        return false;
+    }
+
+    int fid = art_id(OBJ_TYPE_CRITTER, obj_dude->fid & 0xFFF, ANIM_STAND, weaponAnimationCode, obj_dude->rotation + 1);
+    if (!art_exists(fid)) {
+        return false;
+    }
+
+    debug_printf("hand: the character has weapon %d instead of %d, fixed\n", currentCode, weaponAnimationCode);
+    dude_stand(obj_dude, obj_dude->rotation, fid);
+
+    // The interface can be outdated as well.
+    intface_update_items(false);
+    return true;
+}
+
 // 0x455C74
 static void intface_change_fid_animate(int previousWeaponAnimationCode, int weaponAnimationCode)
 {
@@ -2019,6 +2061,11 @@ static void intface_change_fid_animate(int previousWeaponAnimationCode, int weap
     register_object_must_call(NULL, NULL, (AnimationCallback*)intface_change_fid_callback, -1);
 
     if (register_end() == -1) {
+        // PT-BR: the character is still dodging, shooting and so on, so weapons
+        // can't be changed now. The selected one is taken a bit later, see
+        // `intface_fix_hand`.
+        intface_fid_is_changing = false;
+        intface_redraw_items();
         return;
     }
 
@@ -2448,7 +2495,10 @@ static int construct_box_bar_win()
         // a coincidence. I guess we'll never find out.
         int y = (24 - text_height()) / 2;
         int x = (INDICATOR_BOX_WIDTH - text_width(text)) / 2;
+        // PT-BR: these pictures are created only once.
+        textMapSetPermanent(true);
         text_to_buf(indicator->data + INDICATOR_BOX_WIDTH * y + x, text, INDICATOR_BOX_WIDTH, INDICATOR_BOX_WIDTH, color);
+        textMapSetPermanent(false);
     }
 
     box_status_flag = true;
@@ -2472,6 +2522,7 @@ static void deconstruct_box_bar_win()
     for (int index = 0; index < INDICATOR_COUNT; index++) {
         IndicatorDescription* indicatorBoxDescription = &(bbox[index]);
         if (indicatorBoxDescription->data != NULL) {
+            textMapErase(indicatorBoxDescription->data, INDICATOR_BOX_WIDTH, INDICATOR_BOX_HEIGHT, INDICATOR_BOX_WIDTH);
             mem_free(indicatorBoxDescription->data);
             indicatorBoxDescription->data = NULL;
         }

@@ -7,6 +7,9 @@
 
 #include "plib/gnw/input.h"
 #include "plib/gnw/svga.h"
+#ifdef FALLOUT_SELFTEST
+#include "selftest.h"
+#endif
 
 namespace fallout {
 
@@ -215,7 +218,7 @@ static bool isSingleColor(const unsigned char* palette)
 // Performs animated palette transition.
 //
 // 0x4BFEE0
-void fadeSystemPalette(unsigned char* oldPalette, unsigned char* newPalette, int steps)
+void fadeSystemPalette(unsigned char* oldPalette, unsigned char* newPalette, unsigned int duration)
 {
     // PT-BR: one of them is usually black or white, the picture does not change.
     bool isFromColor = isSingleColor(oldPalette);
@@ -230,24 +233,31 @@ void fadeSystemPalette(unsigned char* oldPalette, unsigned char* newPalette, int
         svgaBeginFade(palette, isToColor ? newPalette : oldPalette);
     }
 
-    for (int step = 0; step < steps; step++) {
+    // PT-BR: the original engine counts how many steps it can do in this time
+    // when the game starts. The picture is still empty then, so later it took
+    // much longer on slow computers.
+    unsigned int start = get_time();
+    while (true) {
+        unsigned int elapsed = elapsed_time(start);
+        if (elapsed >= duration) {
+            break;
+        }
+
         sharedFpsLimiter.mark();
 
         unsigned char palette[768];
-
+        double progress = (double)elapsed / duration;
         for (int index = 0; index < 768; index++) {
-            palette[index] = oldPalette[index] - (oldPalette[index] - newPalette[index]) * step / steps;
+            palette[index] = (unsigned char)(oldPalette[index] - (oldPalette[index] - newPalette[index]) * progress);
         }
 
         if (colorFadeBkFuncP != NULL) {
-            if (step % 128 == 0) {
-                colorFadeBkFuncP();
-            }
+            colorFadeBkFuncP();
         }
 
         setSystemPalette(palette);
         if (isFade) {
-            svgaSetFade(isToColor ? (double)step / steps : 1.0 - (double)step / steps);
+            svgaSetFade(isToColor ? progress : 1.0 - progress);
         }
         renderPresent();
         sharedFpsLimiter.throttle();
@@ -525,6 +535,13 @@ bool loadColorTable(const char* path)
             setMixTableColor(index);
         }
     }
+
+#ifdef FALLOUT_SELFTEST
+    selftest_free_color(colorTable, 0x8000);
+    selftest_free_color(&(intensityColorTable[0][0]), 0x10000);
+    selftest_free_color(&(colorMixAddTable[0][0]), 0x10000);
+    selftest_free_color(&(colorMixMulTable[0][0]), 0x10000);
+#endif
 
     rebuildColorBlendTables();
 

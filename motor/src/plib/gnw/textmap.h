@@ -5,6 +5,7 @@
 
 #include <memory>
 #include <string>
+#include <utility>
 #include <vector>
 
 namespace fallout {
@@ -32,6 +33,9 @@ struct TextMapWord {
     // Position inside of the text.
     int left;
     int width;
+    // Position and width of every letter, relative to the word. Only for texts
+    // which are being typed, otherwise empty.
+    std::vector<std::pair<int, int>> letters;
 };
 
 struct TextMapLayout {
@@ -54,11 +58,17 @@ struct TextMapLayout {
     std::vector<TextMapWord> words;
 };
 
-// Part of a row which is covered with something else.
-struct TextMapHole {
+// Visible part of a word, relative to the word. Everything outside of it is
+// covered with something else.
+struct TextMapPart {
     int left;
+    int top;
     int right;
+    int bottom;
 };
+
+// The part is not limited from this side.
+#define TEXT_MAP_OPEN 10000
 
 struct TextMapVisibleWord {
     std::shared_ptr<const TextMapLayout> layout;
@@ -69,8 +79,8 @@ struct TextMapVisibleWord {
     int y;
     int width;
     int height;
-    // One for each row, empty when the whole word is visible.
-    std::vector<TextMapHole> holes;
+    // Empty when the whole word is visible.
+    std::vector<TextMapPart> parts;
 };
 
 // Pixel of a text and what is under it.
@@ -98,8 +108,27 @@ void textMapErase(const unsigned char* buf, int width, int height, int pitch);
 // Should be called after the outline is drawn around everything in the buffer.
 void textMapOutline(const unsigned char* buf, int width, int height, int pitch);
 
+// While a text is being typed every letter stays on its own place. Other texts
+// are stretched to the width of the old one, so all letters move a bit when a
+// new one is added.
+void textMapSetTyping(bool isTyping);
+bool textMapIsTyping();
+
+// Texts which are drawn now stay in the memory for the whole game and are copied
+// to the screen from time to time. Others are forgotten when there are too many
+// of them.
+void textMapSetPermanent(bool isPermanent);
+
+// The mouse cursor is drawn over everything together with a copy of what is
+// around it. Nothing is changed there, so texts stay as they are.
+void textMapPause(bool isPaused);
+
 // Finds texts which are visible on the screen.
 void textMapCollect(const unsigned char* screen, int pitch, int width, int height, std::vector<TextMapVisibleWord>& words, std::vector<TextMapPixel>& pixels);
+
+#ifdef FALLOUT_SELFTEST
+void textMapDump(const unsigned char* screen, int pitch, int width, int height, int left, int top, int right, int bottom);
+#endif
 
 } // namespace fallout
 

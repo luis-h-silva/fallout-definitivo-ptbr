@@ -12,6 +12,11 @@
 
 #include <limits.h>
 #include <stddef.h>
+#include <string.h>
+
+#include <algorithm>
+#include <string>
+#include <vector>
 
 #include "game/modopt.h"
 #include "game/modcfg.h"
@@ -47,6 +52,7 @@
 #include "selftest.h"
 #include <stdio.h>
 #include <stdlib.h>
+#include "platform_compat.h"
 #include "plib/color/color.h"
 #include "plib/gnw/debug.h"
 #include "plib/gnw/gnw.h"
@@ -118,6 +124,14 @@ int gnw_main(int argc, char** argv)
         main_load_new(map);
         extern void hdLabelsTest();
         hdLabelsTest();
+        if (strcmp(npc, "@death") == 0) {
+            palette_fade_to(white_palette);
+            main_unload_new();
+            main_reset_system();
+            main_death_scene();
+            main_exit_system();
+            return 0;
+        }
         selftest_scene(npc);
         main_game_loop();
         return 0;
@@ -583,6 +597,59 @@ static void main_selfrun_play()
     toggle = 1 - toggle;
 }
 
+// PT-BR: subtitles for the narrator on the death screen. The original game has
+// files with them, but does not use them here.
+struct DeathSubtitles {
+    std::vector<std::string> lines;
+    size_t length = 0;
+};
+
+static void main_death_load_subtitles(const char* fileName, DeathSubtitles* subtitles)
+{
+    int isEnabled = 0;
+    config_get_value(&game_config, GAME_CONFIG_PREFERENCES_KEY, GAME_CONFIG_SUBTITLES_KEY, &isEnabled);
+
+    char* language;
+    if (!isEnabled || !config_get_string(&game_config, GAME_CONFIG_SYSTEM_KEY, GAME_CONFIG_LANGUAGE_KEY, &language)) {
+        return;
+    }
+
+    char path[COMPAT_MAX_PATH];
+    snprintf(path, sizeof(path), "text\\%s\\cuts\\%s.txt", language, fileName);
+    DB_FILE* stream = db_fopen(path, "rt");
+    if (stream == NULL) {
+        return;
+    }
+
+    char string[256];
+    while (db_fgets(string, sizeof(string), stream) != NULL) {
+        // Every line has a number, like "1:text".
+        char* text = strchr(string, ':');
+        text = text != NULL ? text + 1 : string;
+        text[strcspn(text, "\r\n")] = '\0';
+        if (text[0] != '\0') {
+            subtitles->lines.push_back(text);
+            subtitles->length += strlen(text);
+        }
+    }
+    db_fclose(stream);
+}
+
+// Every line is visible for a time proportional to its length. `duration` is
+// length of the voice in seconds.
+static void main_death_show_subtitles(const DeathSubtitles& subtitles, unsigned int elapsed, int duration)
+{
+    double perLetter = duration > 0 ? duration * 1000.0 / subtitles.length : 80.0;
+    double end = 0.0;
+    for (size_t index = 0; index < subtitles.lines.size(); index++) {
+        end += subtitles.lines[index].size() * perLetter;
+        if (elapsed < end || index + 1 == subtitles.lines.size()) {
+            svgaSetSubtitle(subtitles.lines[index].c_str());
+            break;
+        }
+    }
+}
+
 // 0x472D90
 static void main_death_scene()
 {
@@ -651,11 +718,17 @@ static void main_death_scene()
                 main_death_voiceover_done = false;
                 gsound_speech_callback_set(main_death_voiceover_callback);
 
+                DeathSubtitles subtitles;
+                main_death_load_subtitles(strrchr(deathFileNameList[deathFileNameIndex], '\\') + 1, &subtitles);
+
                 unsigned int delay;
+                int speechDuration = 0;
                 if (gsound_speech_play(deathFileNameList[deathFileNameIndex], 10, 14, 15) == -1) {
-                    delay = 3000;
+                    // There should be enough time to read.
+                    delay = std::max((unsigned int)subtitles.length * 80, 3000U);
                 } else {
                     delay = UINT_MAX;
+                    speechDuration = gsound_speech_length_get();
                 }
 
                 gsound_speech_play_preloaded();
@@ -673,6 +746,8 @@ static void main_death_scene()
                     if (main_death_voiceover_done) {
                         break;
                     }
+
+                    main_death_show_subtitles(subtitles, elapsed_time(time), speechDuration);
 
                     renderPresent();
                     sharedFpsLimiter.throttle();
@@ -695,6 +770,7 @@ static void main_death_scene()
                     pause_for_tocks(500);
                 }
 
+                svgaSetSubtitle(NULL);
                 palette_fade_to(black_palette);
                 loadColorTable("color.pal");
             }

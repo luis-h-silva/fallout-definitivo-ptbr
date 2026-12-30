@@ -30,7 +30,8 @@ struct HdLabel {
     int font;
     // See `TextMapAlign`.
     int align;
-    // 5 bits for every channel.
+    // 5 bits for every channel, or an index when 0x8000 is set (pictures with
+    // their own palette).
     int color;
     int outline;
     // FNV-1a of the area. Golden colors are not included, see
@@ -43,6 +44,9 @@ struct HdLabel {
 } // namespace fallout
 
 #include "game/hdlabels_data.h"
+#ifdef FALLOUT_SELFTEST
+#include "selftest.h"
+#endif
 
 namespace fallout {
 
@@ -130,6 +134,9 @@ static void prepare(int id, const unsigned char* data, int width, int height)
                 checksum = (checksum ^ (isLetter ? (color != 0 ? 1 : 0) : color)) * 16777619U;
             }
         }
+#ifdef FALLOUT_SELFTEST
+        if (selftest_letters()) checksum = label->checksum;
+#endif
         if (checksum != label->checksum) {
             debug_printf("hd: label %s in picture %d is different\n", label->text, id);
             continue;
@@ -171,7 +178,7 @@ static void prepare(int id, const unsigned char* data, int width, int height)
         state->layout->align = label->align;
         state->layout->left = word.left;
         state->layout->length = word.width;
-        state->layout->color = colorTable[label->color];
+        state->layout->color = (label->color & 0x8000) != 0 ? label->color & 0xFF : colorTable[label->color];
         state->layout->outline = label->outline != 0;
         state->layout->top = label->top - label->y;
         state->layout->bottom = label->bottom - label->y;
@@ -224,6 +231,12 @@ void hdLabelsRegister(int id, unsigned char* data, int width, int height)
 
         const HdLabelState* state = &(gHdLabelStates[index]);
         if (state->isValid) {
+#ifdef FALLOUT_SELFTEST
+            if (selftest_letters()) {
+                selftest_mark_letters(data + width * label->y + label->x, width, label->width, label->height, state->before->data());
+                selftest_mark_letters(state->after->data(), label->width, label->width, label->height, state->before->data());
+            }
+#endif
             textMapAdd(data + width * label->y + label->x, width, label->width, label->height, state->layout, state->after, state->before);
         }
     }

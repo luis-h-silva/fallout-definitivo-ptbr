@@ -42,7 +42,7 @@ Color colorMixMul(Color a, Color b);
 int calculateColor(int a1, int a2);
 Color RGB2Color(ColorRGB c);
 int Color2RGB(int a1);
-void fadeSystemPalette(unsigned char* oldPalette, unsigned char* newPalette, int steps);
+void fadeSystemPalette(unsigned char* oldPalette, unsigned char* newPalette, unsigned int duration);
 void colorSetFadeBkFunc(fade_bk_func* callback);
 void setBlackSystemPalette();
 void setSystemPalette(unsigned char* palette);

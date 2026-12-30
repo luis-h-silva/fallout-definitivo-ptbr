@@ -4,6 +4,8 @@
 #include <stdio.h>
 #include <string.h>
 
+#include <string>
+
 #include "game/actions.h"
 #include "game/combat.h"
 #include "game/combatai.h"
@@ -40,6 +42,7 @@
 #include "plib/gnw/rect.h"
 #include "plib/gnw/svga.h"
 #include "plib/gnw/text.h"
+#include "plib/gnw/textmap.h"
 
 namespace fallout {
 
@@ -187,6 +190,7 @@ static void about_update_display(unsigned char should_redraw);
 static void about_clear_display(unsigned char should_redraw);
 static void about_reset_string();
 static void about_process_string();
+static int about_lookup_phrase(const char* search, bool isWhole);
 static int about_lookup_word(const char* search);
 static int about_lookup_name(const char* search);
 
@@ -3878,8 +3882,9 @@ static int about_process_input(int input)
         }
         return -1;
     default:
-        if (input >= 0 && about_input_index < 126) {
-            text_font(101);
+        // PT-BR: arrows and other keys without a character were added too.
+        text_font(101);
+        if (isTextCharacter(input) && text_char_width(input) > 0 && about_input_index < 126) {
             about_input_string[about_input_index] = '_';
 
             if (text_width(about_input_string) + text_char_width(input) < 244) {
@@ -3925,11 +3930,13 @@ static void about_update_display(unsigned char should_redraw)
         width -= text_char_width(about_input_string[skip++]);
     }
 
+    textMapSetTyping(true);
     text_to_buf(about_win_buf + about_win_width * 32 + 22,
         about_input_string + skip,
         244,
         about_win_width,
         colorTable[992]);
+    textMapSetTyping(false);
 
     if (should_redraw) {
         win_draw_rect(about_win, &about_input_rect);
@@ -3971,13 +3978,22 @@ static void about_process_string()
     about_input_string[about_input_index] = '\0';
 
     if (about_input_string[0] != '\0') {
-        tok = strtok(about_input_string, delimeters);
+        // PT-BR: "chip de agua" is one subject, so the whole text goes first.
+        std::string text = about_input_string;
+        found = about_lookup_phrase(text.c_str(), true);
+
+        tok = found ? NULL : strtok(about_input_string, delimeters);
         while (tok != NULL) {
             if (about_lookup_word(tok) || about_lookup_name(tok)) {
                 found = 1;
                 break;
             }
             tok = strtok(NULL, delimeters);
+        }
+
+        // "water" is enough for "water chip".
+        if (!found) {
+            found = about_lookup_phrase(text.c_str(), false);
         }
 
         if (!found) {
@@ -4036,6 +4052,98 @@ static void about_process_string()
     about_update_display(1);
 }
 
+// PT-BR: subjects are compared without accents and without case, not everybody
+// types them. Everything except letters and digits becomes one space, there is
+// one also on both sides.
+static std::string about_normalize(const char* text)
+{
+    // Letters 0xC0-0xDF, the next 32 are the same in lower case.
+    static const char letters[] = "aaaaaaaceeeeiiiidnooooo ouuuuyts";
+
+    std::string result = " ";
+    for (const char* pch = text; *pch != '\0'; pch++) {
+        unsigned char ch = (unsigned char)*pch;
+        if (ch >= 0xC0) {
+            ch = letters[ch & 0x1F];
+        } else if (ch >= 'A' && ch <= 'Z') {
+            ch += 'a' - 'A';
+        } else if (!((ch >= 'a' && ch <= 'z') || (ch >= '0' && ch <= '9'))) {
+            ch = ' ';
+        }
+        if (ch != ' ' || result[result.size() - 1] != ' ') {
+            result += (char)ch;
+        }
+    }
+    if (result[result.size() - 1] != ' ') {
+        result += ' ';
+    }
+    return result;
+}
+
+static int about_count_words(const std::string& text)
+{
+    int count = 0;
+    for (size_t index = 1; index < text.size(); index++) {
+        count += text[index] == ' ' ? 1 : 0;
+    }
+    return count;
+}
+
+static bool about_is_same(const char* first, const char* second)
+{
+    return about_normalize(first) == about_normalize(second);
+}
+
+static void about_reply(int message_list_id, int message_id)
+{
+    strncpy(dialogBlock.replyText, scr_get_msg_str_speech(message_list_id, message_id, 1), sizeof(dialogBlock.replyText) - 1);
+    *(dialogBlock.replyText + sizeof(dialogBlock.replyText) - 1) = '\0';
+    gdialog_unhide_reply();
+    gDialogProcessReply();
+}
+
+// Looks for subjects with several words. The original engine compares only
+// single words, so these ones could not be found.
+//
+// `isWhole` - the whole subject is in the text, otherwise the text is one of
+// words of the subject.
+static int about_lookup_phrase(const char* search, bool isWhole)
+{
+    Script* scr;
+    if (scr_ptr(dialog_target->sid, &scr) == -1) {
+        return 0;
+    }
+
+    std::string text = about_normalize(search);
+    if (!isWhole && (about_count_words(text) != 1 || text.size() < 6)) {
+        return 0;
+    }
+
+    const int lists[2] = { scr->scr_script_idx + 1, 1 };
+    const int starts[2] = { 1000, 600 * map_data.field_34 + 1000 };
+    for (int list = 0; list < 2; list++) {
+        for (int message_id = starts[list]; message_id < starts[list] + 100; message_id++) {
+            const char* str = scr_get_msg_str(lists[list], message_id);
+            if (str == NULL || compat_stricmp(str, "error") == 0) {
+                continue;
+            }
+
+            std::string subject = about_normalize(str);
+            int length = about_count_words(subject);
+            if (length < 2 || length > 4) {
+                continue;
+            }
+
+            if ((isWhole ? text.find(subject) : subject.find(text)) != std::string::npos) {
+                about_reply(lists[list], message_id + 100);
+                return 1;
+            }
+        }
+    }
+
+    return 0;
+}
+
 // 0x442B54
 static int about_lookup_word(const char* search)
 {
@@ -4049,7 +4157,7 @@ static int about_lookup_word(const char* search)
         message_list_id = scr->scr_script_idx + 1;
         for (message_id = 1000; message_id < 1100; message_id++) {
             str = scr_get_msg_str(message_list_id, message_id);
-            if (str != NULL && compat_stricmp(str, search) == 0) {
+            if (str != NULL && about_is_same(str, search)) {
                 found = message_id + 100;
                 break;
             }
@@ -4060,7 +4168,7 @@ static int about_lookup_word(const char* search)
         message_list_id = 1;
         for (message_id = 600 * map_data.field_34 + 1000; message_id < 600 * map_data.field_34 + 1100; message_id++) {
             str = scr_get_msg_str(message_list_id, message_id);
-            if (str != NULL && compat_stricmp(str, search) == 0) {
+            if (str != NULL && about_is_same(str, search)) {
                 found = message_id + 100;
                 break;
             }
@@ -4099,7 +4207,7 @@ static int about_lookup_name(const char* search)
 
     // NOTE: Implementation looks broken - why it checks against it's own name?
     // This defeats the purpose of looking up known names.
-    if (compat_stricmp(search, name) != 0) {
+    if (!about_is_same(search, name)) {
         return 0;
     }
 

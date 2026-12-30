@@ -11,6 +11,7 @@
 #include "plib/gnw/input.h"
 #include "plib/gnw/memory.h"
 #include "plib/gnw/text.h"
+#include "plib/gnw/textmap.h"
 
 namespace fallout {
 
@@ -111,7 +112,9 @@ int text_object_reset()
     }
 
     for (index = 0; index < text_object_index; index++) {
-        mem_free(text_object_list[index]->data);
+        TextObject* textObject = text_object_list[index];
+        textMapErase(textObject->data, textObject->width, textObject->height, textObject->width);
+        mem_free(textObject->data);
         mem_free(text_object_list[index]);
     }
 
@@ -279,7 +282,10 @@ int text_object_create(Object* object, char* string, int font, int color, int a5
         *ending = '\0';
 
         int width = text_width(beginning);
+        // PT-BR: it is copied to the map every time when something moves there.
+        textMapSetPermanent(true);
         text_to_buf(dest + (textObject->width - width) / 2, beginning, textObject->width, textObject->width, color);
+        textMapSetPermanent(false);
 
         *ending = c;
 
@@ -351,6 +357,19 @@ void text_object_render(Rect* rect)
     }
 }
 
+#ifdef FALLOUT_SELFTEST
+// Texts usually find a free place, but there is not always one.
+void text_object_test_move(int index, int x, int y)
+{
+    if (index < text_object_index) {
+        TextObject* textObject = text_object_list[index];
+        tile_coord(textObject->tile, &(textObject->x), &(textObject->y), map_elevation);
+        textObject->sx = x - textObject->x;
+        textObject->sy = y - textObject->y;
+    }
+}
+#endif
+
 // 0x49D438
 int text_object_count()
 {
@@ -389,6 +408,7 @@ static void text_object_bk()
                 textObjectsRemoved = true;
             }
 
+            textMapErase(textObject->data, textObject->width, textObject->height, textObject->width);
             mem_free(textObject->data);
             mem_free(textObject);
 

@@ -48,6 +48,7 @@
 #include "plib/gnw/memory.h"
 #include "plib/gnw/svga.h"
 #include "plib/gnw/text.h"
+#include "plib/gnw/textmap.h"
 
 namespace fallout {
 
@@ -2282,6 +2283,7 @@ static int get_input_str2(int win, int doneKeyCode, int cancelKeyCode, char* des
     int nameWidth = text_width(text);
 
     buf_fill(windowBuffer + windowWidth * y + x, nameWidth, lineHeight, windowWidth, backgroundColor);
+    textMapSetTyping(true);
     text_to_buf(windowBuffer + windowWidth * y + x, text, windowWidth, windowWidth, textColor);
 
     win_draw(win);
@@ -2322,7 +2324,7 @@ static int get_input_str2(int win, int doneKeyCode, int cancelKeyCode, char* des
                 text[textLength] = '\0';
                 text_to_buf(windowBuffer + windowWidth * y + x, text, windowWidth, windowWidth, textColor);
                 textLength--;
-            } else if ((keyCode >= KEY_FIRST_INPUT_CHARACTER && keyCode <= KEY_LAST_INPUT_CHARACTER) && textLength < maxLength) {
+            } else if (isTextCharacter(keyCode) && text_char_width(keyCode) > 0 && textLength < maxLength) {
                 if ((flags & 0x01) != 0) {
                     if (!isdoschar(keyCode)) {
                         break;
@@ -2357,6 +2359,7 @@ static int get_input_str2(int win, int doneKeyCode, int cancelKeyCode, char* des
         sharedFpsLimiter.throttle();
     }
 
+    textMapSetTyping(false);
     endTextInput();
 
     if (rc == 0) {

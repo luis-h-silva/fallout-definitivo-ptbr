@@ -4,6 +4,8 @@
 #include <string.h>
 
 #include <algorithm>
+#include <string>
+#include <vector>
 
 #include "game/art.h"
 #include "game/editor.h"
@@ -20,6 +22,7 @@
 #include "plib/gnw/input.h"
 #include "plib/gnw/svga.h"
 #include "plib/gnw/text.h"
+#include "plib/gnw/textmap.h"
 
 namespace fallout {
 
@@ -122,6 +125,37 @@ int flgids2[FILE_DIALOG_FRM_COUNT] = {
     200, // uparwon.frm - character editor
 };
 
+// The name of a file which is being typed.
+static void drawFileName(unsigned char* buf, const char* name, int pitch)
+{
+    textMapSetTyping(true);
+    text_to_buf(buf, name, pitch, pitch, colorTable[992]);
+    textMapSetTyping(false);
+}
+
+// PT-BR: the original engine wraps only lines of the body. Titles are longer
+// than the box in many languages, and what does not fit is drawn outside of it.
+static void wrapDialogText(const char* text, int width, std::vector<std::string>* lines)
+{
+    short beginnings[WORD_WRAP_MAX_COUNT];
+    short count;
+    if (text_width(text) <= width || word_wrap(text, width, beginnings, &count) != 0) {
+        lines->push_back(text);
+        return;
+    }
+
+    std::string string(text);
+    for (int index = 1; index < count; index++) {
+        std::string line = string.substr(beginnings[index - 1], beginnings[index] - beginnings[index - 1]);
+        while (!line.empty() && line.back() == ' ') {
+            line.pop_back();
+        }
+        if (!line.empty()) {
+            lines->push_back(line);
+        }
+    }
+}
+
 // 0x41BE70
 int dialog_out(const char* title, const char** body, int bodyLength, int x, int y, int titleColor, const char* a8, int bodyColor, int flags)
 {
@@ -146,6 +180,9 @@ int dialog_out(const char* title, const char** body, int bodyLength, int x, int 
         flags |= DIALOG_BOX_LARGE;
         flags &= ~DIALOG_BOX_0x20;
     }
+
+    // The same font is used for the text, see below.
+    text_font(101);
 
     int maximumLineWidth = 0;
     if (hasTitle) {
@@ -402,59 +439,31 @@ int dialog_out(const char* title, const char** body, int bodyLength, int x, int 
 
     text_font(101);
 
+    // Letters should not touch the frame.
+    int textWidth = backgroundWidth - 36;
+    std::vector<std::string> lines;
+    if (hasTitle) {
+        wrapDialogText(title, textWidth, &lines);
+    }
+    size_t titleLength = lines.size();
+    for (int index = 0; index < bodyLength; index++) {
+        // Lines which fit in the original engine are not changed.
+        wrapDialogText(body[index], text_width(body[index]) <= backgroundWidth - 26 ? backgroundWidth - 26 : textWidth, &lines);
+    }
+
     int v23 = ytable[dialogType];
 
     if ((flags & DIALOG_BOX_NO_VERTICAL_CENTERING) == 0) {
         int v41 = dblines[dialogType] * text_height() / 2 + v23;
-        v23 = v41 - ((bodyLength + 1) * text_height() / 2);
+        int length = std::max((int)lines.size() + (hasTitle ? 0 : 1), bodyLength + 1);
+        v23 = std::max(v41 - (length * text_height() / 2), ytable[dialogType] - text_height());
     }
 
-    if (hasTitle) {
-        if ((flags & DIALOG_BOX_NO_HORIZONTAL_CENTERING) != 0) {
-            text_to_buf(windowBuf + backgroundWidth * v23 + xtable[dialogType], title, backgroundWidth, backgroundWidth, titleColor);
-        } else {
-            int length = text_width(title);
-            text_to_buf(windowBuf + backgroundWidth * v23 + (backgroundWidth - length) / 2, title, backgroundWidth, backgroundWidth, titleColor);
-        }
+    for (size_t index = 0; index < lines.size(); index++) {
+        const char* string = lines[index].c_str();
+        int offset = (flags & DIALOG_BOX_NO_HORIZONTAL_CENTERING) != 0 ? xtable[dialogType] : (backgroundWidth - text_width(string)) / 2;
+        text_to_buf(windowBuf + backgroundWidth * v23 + offset, string, backgroundWidth, backgroundWidth, index < titleLength ? titleColor : bodyColor);
         v23 += text_height();
-    }
-
-    for (int v94 = 0; v94 < bodyLength; v94++) {
-        int len = text_width(body[v94]);
-        if (len <= backgroundWidth - 26) {
-            if ((flags & DIALOG_BOX_NO_HORIZONTAL_CENTERING) != 0) {
-                text_to_buf(windowBuf + backgroundWidth * v23 + xtable[dialogType], body[v94], backgroundWidth, backgroundWidth, bodyColor);
-            } else {
-                int length = text_width(body[v94]);
-                text_to_buf(windowBuf + backgroundWidth * v23 + (backgroundWidth - length) / 2, body[v94], backgroundWidth, backgroundWidth, bodyColor);
-            }
-            v23 += text_height();
-        } else {
-            short beginnings[WORD_WRAP_MAX_COUNT];
-            short count;
-            if (word_wrap(body[v94], backgroundWidth - 26, beginnings, &count) != 0) {
-                debug_printf("\nError: dialog_out");
-            }
-
-            for (int v48 = 1; v48 < count; v48++) {
-                int v51 = beginnings[v48] - beginnings[v48 - 1];
-                if (v51 >= 260) {
-                    v51 = 259;
-                }
-
-                char string[260];
-                strncpy(string, body[v94] + beginnings[v48 - 1], v51);
-                string[v51] = '\0';
-
-                if ((flags & DIALOG_BOX_NO_HORIZONTAL_CENTERING) != 0) {
-                    text_to_buf(windowBuf + backgroundWidth * v23 + xtable[dialogType], string, backgroundWidth, backgroundWidth, bodyColor);
-                } else {
-                    int length = text_width(string);
-                    text_to_buf(windowBuf + backgroundWidth * v23 + (backgroundWidth - length) / 2, string, backgroundWidth, backgroundWidth, bodyColor);
-                }
-                v23 += text_height();
-            }
-        }
     }
 
     win_draw(win);
@@ -1093,7 +1102,7 @@ int save_file_dialog(char* title, char** fileList, char* dest, int fileListLengt
     unsigned char* fileNameBufferPtr = windowBuffer + backgroundWidth * 190 + 57;
 
     buf_fill(fileNameBufferPtr, text_width(fileNameCopy), cursorHeight, backgroundWidth, 100);
-    text_to_buf(fileNameBufferPtr, fileNameCopy, backgroundWidth, backgroundWidth, colorTable[992]);
+    drawFileName(fileNameBufferPtr, fileNameCopy, backgroundWidth);
 
     win_draw(win);
 
@@ -1128,7 +1137,7 @@ int save_file_dialog(char* title, char** fileList, char* dest, int fileListLengt
             buf_fill(fileNameBufferPtr, text_width(fileNameCopy), cursorHeight, backgroundWidth, 100);
             fileNameCopy[fileNameCopyLength - 1] = ' ';
             fileNameCopy[fileNameCopyLength] = '\0';
-            text_to_buf(fileNameBufferPtr, fileNameCopy, backgroundWidth, backgroundWidth, colorTable[992]);
+            drawFileName(fileNameBufferPtr, fileNameCopy, backgroundWidth);
             fileNameCopyLength--;
             win_draw(win);
         } else if (keyCode < KEY_FIRST_INPUT_CHARACTER || keyCode > KEY_LAST_INPUT_CHARACTER || fileNameCopyLength >= 8) {
@@ -1181,7 +1190,7 @@ int save_file_dialog(char* title, char** fileList, char* dest, int fileListLengt
                     fileNameCopy[fileNameCopyLength] = ' ';
                     fileNameCopy[fileNameCopyLength + 1] = '\0';
 
-                    text_to_buf(fileNameBufferPtr, fileNameCopy, backgroundWidth, backgroundWidth, colorTable[992]);
+                    drawFileName(fileNameBufferPtr, fileNameCopy, backgroundWidth);
                     PrntFlist(windowBuffer, fileList, pageOffset, fileListLength, selectedFileIndex, backgroundWidth);
                 }
             } else if (keyCode == 506) {
@@ -1246,7 +1255,7 @@ int save_file_dialog(char* title, char** fileList, char* dest, int fileListLengt
             fileNameCopy[fileNameCopyLength] = keyCode & 0xFF;
             fileNameCopy[fileNameCopyLength + 1] = ' ';
             fileNameCopy[fileNameCopyLength + 2] = '\0';
-            text_to_buf(fileNameBufferPtr, fileNameCopy, backgroundWidth, backgroundWidth, colorTable[992]);
+            drawFileName(fileNameBufferPtr, fileNameCopy, backgroundWidth);
             fileNameCopyLength++;
 
             win_draw(win);

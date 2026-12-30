@@ -14,6 +14,16 @@ bool selftest_shake_mouse();
 int selftest_main();
 void selftest_scene(const char* npc);
 void selftest_message(int list, int num, bool found);
+
+// SELFTEST_LETTERS=1 - paints original letters with a color which nothing else
+// has, so any of them left on the screen with HD texts is noticed.
+bool selftest_letters();
+// Pictures and tables should not have this color.
+void selftest_free_color(unsigned char* data, size_t size);
+// Changes pixels which are different from `before`.
+void selftest_mark_letters(unsigned char* buf, int pitch, int width, int height, const unsigned char* before);
+// Reports letters on the screen.
+void selftest_check_letters(const unsigned char* screen, int pitch, const SDL_Rect& area, const SDL_Color* colors);
 #else
 static inline unsigned int selftest_ticks()
 {

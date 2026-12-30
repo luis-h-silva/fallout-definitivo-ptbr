@@ -151,8 +151,9 @@ void draw_shaded_box(unsigned char* buf, int pitch, int left, int top, int right
 // 0x4BDC80
 void cscale(unsigned char* src, int srcWidth, int srcHeight, int srcPitch, unsigned char* dest, int destWidth, int destHeight, int destPitch)
 {
-    int stepX = (destWidth << 16) / srcWidth;
-    int stepY = (destHeight << 16) / srcHeight;
+    // PT-BR: rounded up, otherwise the last row and column are not filled.
+    int stepX = ((destWidth << 16) + srcWidth - 1) / srcWidth;
+    int stepY = ((destHeight << 16) + srcHeight - 1) / srcHeight;
 
     for (int srcY = 0; srcY < srcHeight; srcY += 1) {
         int startDestY = (srcY * stepY) >> 16;
@@ -178,8 +179,9 @@ void cscale(unsigned char* src, int srcWidth, int srcHeight, int srcPitch, unsig
 // 0x4BDDF0
 void trans_cscale(unsigned char* src, int srcWidth, int srcHeight, int srcPitch, unsigned char* dest, int destWidth, int destHeight, int destPitch)
 {
-    int stepX = (destWidth << 16) / srcWidth;
-    int stepY = (destHeight << 16) / srcHeight;
+    // PT-BR: rounded up, otherwise the last row and column are not filled.
+    int stepX = ((destWidth << 16) + srcWidth - 1) / srcWidth;
+    int stepY = ((destHeight << 16) + srcHeight - 1) / srcHeight;
 
     for (int srcY = 0; srcY < srcHeight; srcY += 1) {
         int startDestY = (srcY * stepY) >> 16;

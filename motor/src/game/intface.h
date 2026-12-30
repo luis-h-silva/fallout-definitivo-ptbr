@@ -53,6 +53,9 @@ void intface_update_move_points(int actionPoints, int bonusMove);
 int intface_get_attack(int* hitMode, bool* aiming);
 int intface_update_items(bool animated);
 int intface_toggle_items(bool animated);
+// PT-BR: gives the character the weapon which is selected in the interface.
+// Returns `true` if there was another one, or nothing.
+bool intface_fix_hand();
 int intface_toggle_item_state();
 void intface_use_item();
 int intface_is_item_right_hand();

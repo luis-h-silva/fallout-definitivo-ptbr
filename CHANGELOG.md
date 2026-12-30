@@ -8,6 +8,9 @@
 ### Textos em HD
 - Números e letras que mudam na tela não se misturam mais com os antigos: idade, atributos, pontos de perícia e contadores.
 - Ao digitar, as letras ficam paradas no lugar, e apagar não deixa restos.
+- Falas em cima dos personagens não voltam para a letra antiga quando passam da borda da tela, ficam atrás de uma janela ou de outra fala, ou têm a mira por cima.
+- O aviso "NÍVEL" e as falas não perdem mais o HD em partidas longas.
+- A miniatura do jogo salvo não tem mais uma linha de pontos aleatórios na borda. O defeito era do jogo original.
 - Mensagens longas em caixas de aviso quebram a linha. A do sensor de movimento passava da borda.
 
 ### Em português

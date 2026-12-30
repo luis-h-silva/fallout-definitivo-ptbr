@@ -19,6 +19,9 @@
 #include "plib/gnw/debug.h"
 #include "plib/gnw/grbuf.h"
 #include "plib/gnw/memory.h"
+#ifdef FALLOUT_SELFTEST
+#include "selftest.h"
+#endif
 
 namespace fallout {
 
@@ -1056,6 +1059,9 @@ static int art_readSubFrameData(unsigned char* data, DB_FILE* stream, int count,
         if (db_freadInt16(stream, &(frame->x)) == -1) return -1;
         if (db_freadInt16(stream, &(frame->y)) == -1) return -1;
         if (db_fread(ptr + sizeof(ArtFrame), frame->size, 1, stream) != 1) return -1;
+#ifdef FALLOUT_SELFTEST
+        selftest_free_color(ptr + sizeof(ArtFrame), frame->size);
+#endif
 
         ptr += sizeof(ArtFrame) + frame->size;
         ptr += paddingForSize(frame->size);

@@ -4504,6 +4504,9 @@ void combat_attack_this(Object* a1)
         return;
     }
 
+    // PT-BR: see `intface_fix_hand`.
+    intface_fix_hand();
+
     int hitMode;
     bool aiming;
     if (intface_get_attack(&hitMode, &aiming) == -1) {
@@ -4579,7 +4582,10 @@ void combat_attack_this(Object* a1)
     }
 
     if (!aiming) {
-        combat_attack(obj_dude, a1, hitMode, HIT_LOCATION_UNCALLED);
+        if (combat_attack(obj_dude, a1, hitMode, HIT_LOCATION_UNCALLED) == -1) {
+            debug_printf("attack: not started, character %x busy %d, target %x busy %d, hit mode %d\n",
+                obj_dude->fid, anim_busy(obj_dude), a1->fid, anim_busy(a1), hitMode);
+        }
         return;
     }
 

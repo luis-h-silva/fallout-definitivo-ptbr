@@ -8,6 +8,7 @@
 #include "plib/gnw/input.h"
 #include "plib/gnw/memory.h"
 #include "plib/gnw/svga.h"
+#include "plib/gnw/textmap.h"
 #include "plib/gnw/touch.h"
 #include "plib/gnw/vcr.h"
 
@@ -391,11 +392,13 @@ void mouse_show()
         }
 
         mouse_buf = v2;
+        textMapPause(true);
         if (mouse_blit_trans && mouse_is_hidden) {
             mouse_blit_trans(mouse_shape, mouse_full, mouse_length, v7, v9, v8, v10, v7 + mouse_x, v9 + mouse_y, mouse_trans);
         } else {
             mouse_blit(mouse_buf, mouse_width, mouse_length, v7, v9, v8, v10, v7 + mouse_x, v9 + mouse_y);
         }
+        textMapPause(false);
 
         v2 = mouse_buf;
         mouse_is_hidden = false;

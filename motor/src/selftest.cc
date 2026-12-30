@@ -13,6 +13,7 @@
 #include <stdlib.h>
 #include <string.h>
 
+#include <algorithm>
 #include <atomic>
 #include <chrono>
 #include <map>
@@ -23,6 +24,7 @@
 #include <vector>
 
 #include "game/modcfg.h"
+#include "game/actions.h"
 #include "game/anim.h"
 #include "game/combat.h"
 #include "game/critter.h"
@@ -38,12 +40,15 @@
 #include "game/proto.h"
 #include "game/scripts.h"
 #include "game/stat.h"
+#include "game/textobj.h"
 #include "game/tile.h"
 #include "game/worldmap.h"
+#include "plib/color/color.h"
 #include "plib/gnw/input.h"
 #include "plib/gnw/kb.h"
 #include "plib/gnw/mouse.h"
 #include "plib/gnw/svga.h"
+#include "plib/gnw/textmap.h"
 
 #if defined(__SANITIZE_ADDRESS__) || defined(__clang__)
 extern "C" void __sanitizer_print_stack_trace();
@@ -100,7 +105,245 @@ bool selftest_shake_mouse()
     return enabled && old;
 }
 
-int selftest_input(int keyCode)
+static int recentKeys[24];
+static int recentKeysPosition = 0;
+
+// Index in the palette, see `SELFTEST_LETTERS`.
+#define LETTERS_COLOR 185
+
+bool selftest_letters()
+{
+    static const bool enabled = getenv("SELFTEST_LETTERS") != NULL;
+    return enabled;
+}
+
+void selftest_free_color(unsigned char* data, size_t size)
+{
+    if (selftest_letters()) {
+        std::replace(data, data + size, (unsigned char)LETTERS_COLOR, (unsigned char)(LETTERS_COLOR + 1));
+    }
+}
+
+void selftest_mark_letters(unsigned char* buf, int pitch, int width, int height, const unsigned char* before)
+{
+    for (int y = 0; y < height; y++) {
+        for (int x = 0; x < width; x++) {
+            if (buf[pitch * y + x] != before[width * y + x]) {
+                buf[pitch * y + x] = LETTERS_COLOR;
+            }
+        }
+    }
+}
+
+// Every place is reported and saved only once. Letters around the mouse cursor
+// do not count, they are too close to it to be drawn again.
+void selftest_check_letters(const unsigned char* screen, int pitch, const SDL_Rect& area, const SDL_Color* colors)
+{
+    static std::map<std::string, int> places;
+    static int pictures = 0;
+
+    int mouseX;
+    int mouseY;
+    mouse_get_position(&mouseX, &mouseY);
+
+    struct Place {
+        SDL_Rect box;
+        int pixels;
+    };
+    std::vector<Place> found;
+    for (int y = area.y; y < area.y + area.h; y++) {
+        const unsigned char* row = screen + pitch * y;
+        const unsigned char* end = row + area.x + area.w;
+        for (const unsigned char* pixel = row + area.x; (pixel = (const unsigned char*)memchr(pixel, LETTERS_COLOR, end - pixel)) != NULL; pixel++) {
+            SDL_Rect box = { (int)(pixel - row), y, 1, 1 };
+            if (abs(box.x - mouseX) < 32 && abs(box.y - mouseY) < 32) {
+                continue;
+            }
+            size_t index = 0;
+            while (index < found.size()) {
+                SDL_Rect wide = found[index].box;
+                wide.x -= 24;
+                wide.w += 48;
+                wide.y -= 6;
+                wide.h += 12;
+                if (SDL_HasIntersection(&wide, &box)) break;
+                index++;
+            }
+            if (index == found.size()) {
+                found.push_back({ box, 0 });
+            }
+            SDL_UnionRect(&(found[index].box), &box, &(found[index].box));
+            found[index].pixels++;
+        }
+    }
+
+    bool isSaved = false;
+    for (size_t index = 0; index < found.size(); index++) {
+        const SDL_Rect& box = found[index].box;
+        // The edge between two digits, it is almost black.
+        if (box.w == 1 && box.h <= 5) {
+            continue;
+        }
+        char key[80];
+        snprintf(key, sizeof(key), "%dx%d at %d,%d", box.w / 16, box.h / 8, box.x / 16, box.y / 8);
+        if (++places[key] != 1) {
+            continue;
+        }
+
+        fprintf(stderr, "LETTERS %d: %d pixels in %dx%d at %d,%d, screen %d, mouse %d,%d, %s\n", pictures, found[index].pixels, box.w, box.h, box.x, box.y, area.w, mouseX, mouseY, where);
+        if (found[index].pixels >= 9) {
+            textMapDump((const unsigned char*)gSdlSurface->pixels, gSdlSurface->pitch, gSdlSurface->w, gSdlSurface->h, box.x, box.y, box.x + box.w, box.y + box.h);
+        }
+        isSaved = true;
+    }
+
+    if (isSaved && pictures < 400) {
+        char path[64];
+        snprintf(path, sizeof(path), "letras-%03d.bmp", pictures++);
+        SDL_Surface* surface = SDL_CreateRGBSurfaceWithFormat(0, area.w, area.h, 24, SDL_PIXELFORMAT_BGR24);
+        for (int y = 0; y < area.h; y++) {
+            unsigned char* row = (unsigned char*)surface->pixels + surface->pitch * y;
+            for (int x = 0; x < area.w; x++) {
+                unsigned char color = screen[pitch * (area.y + y) + area.x + x];
+                row[x * 3] = color == LETTERS_COLOR ? 255 : colors[color].b;
+                row[x * 3 + 1] = color == LETTERS_COLOR ? 0 : colors[color].g;
+                row[x * 3 + 2] = color == LETTERS_COLOR ? 255 : colors[color].r;
+            }
+        }
+        SDL_SaveBMP(surface, path);
+        SDL_FreeSurface(surface);
+    }
+}
+
+static int shots = 0;
+static int shotsStuck = 0;
+
+// Shoots at the closest enemy as the player does, and measures how long the
+// game ignores it when there is no reason for that.
+static int selftest_shoot()
+{
+    static unsigned int since = 0;
+    static Object* previous = NULL;
+    static bool isReported = false;
+    static int turnInputs = 0;
+
+    if ((combat_state & COMBAT_STATE_0x02) == 0) {
+        since = 0;
+        turnInputs = 0;
+        return -1;
+    }
+    // The player can't do anything while somebody is shooting.
+    if (game_ui_is_disabled()) {
+        since = 0;
+        return -1;
+    }
+    if (++turnInputs > 3000) {
+        fprintf(stderr, "SHOOT turn does not end at %s, ap %d\n", where, obj_dude->data.critter.combat.ap);
+        turnInputs = 0;
+        return KEY_SPACE;
+    }
+
+    int hitMode;
+    bool aiming;
+    if (intface_get_attack(&hitMode, &aiming) == -1 || aiming) {
+        intface_toggle_item_state();
+        return -1;
+    }
+
+    Object* weapon = item_hit_with(obj_dude, hitMode);
+    if (weapon != NULL && item_w_max_ammo(weapon) > 0) {
+        item_w_set_curr_ammo(weapon, item_w_max_ammo(weapon));
+    }
+
+    Object* target = NULL;
+    for (Object* obj = obj_find_first_at(map_elevation); obj != NULL; obj = obj_find_next_at()) {
+        if (PID_TYPE(obj->pid) != OBJ_TYPE_CRITTER || obj == obj_dude || critter_is_dead(obj) || (obj->flags & OBJECT_HIDDEN) != 0) continue;
+        if (obj->data.critter.combat.team == obj_dude->data.critter.combat.team) continue;
+        if (combat_check_bad_shot(obj_dude, obj, hitMode, aiming) != COMBAT_BAD_SHOT_OK) continue;
+        if (target == NULL || obj_dist(obj_dude, obj) < obj_dist(obj_dude, target)) target = obj;
+    }
+    if (target == NULL) {
+        since = 0;
+        return KEY_SPACE;
+    }
+
+    if (target != previous) {
+        previous = target;
+        since = 0;
+    }
+    if (since == 0) {
+        since = get_time();
+        isReported = false;
+    }
+
+    int before = obj_dude->data.critter.combat.ap;
+    mouse_simulate_input(0, 0, 0);
+    combat_attack_this(target);
+    if (obj_dude->data.critter.combat.ap != before) {
+        shots++;
+        since = 0;
+        return -1;
+    }
+
+    if (elapsed_time(since) > 10000 && !isReported) {
+        isReported = true;
+        shotsStuck++;
+        fprintf(stderr, "SHOOT stuck at %s: %s tile %d fid %x frame %d, dude tile %d fid %x frame %d, ap %d, busy %d %d\n",
+            where, object_name(target), target->tile, target->fid, target->frame, obj_dude->tile, obj_dude->fid, obj_dude->frame, before, anim_busy(obj_dude), anim_busy(target));
+    }
+    return -1;
+}
+
+static int handErrors = 0;
+
+// The weapon from the interface bar has to be in the hand of the character too,
+// otherwise attacks are ignored without any message.
+static void selftest_check_hand()
+{
+    static unsigned int since = 0;
+    static bool isReported = false;
+
+    if (obj_dude == NULL || critter_is_dead(obj_dude)) return;
+
+    int expected = 0;
+    Object* item = intface_is_item_right_hand() ? inven_right_hand(obj_dude) : inven_left_hand(obj_dude);
+    if (item != NULL && item_get_type(item) == ITEM_TYPE_WEAPON) {
+        expected = item_w_anim_code(item);
+    }
+
+    int actual = (obj_dude->fid & 0xF000) >> 12;
+
+    // The last changes, to find the reason.
+    static std::string history[16];
+    static int historyPosition = 0;
+    static int last[4] = { -1, -1, -1, -1 };
+    int current[4] = { actual, expected, FID_ANIM_TYPE(obj_dude->fid), intface_is_item_right_hand() };
+    if (memcmp(last, current, sizeof(last)) != 0) {
+        memcpy(last, current, sizeof(last));
+        char line[160];
+        snprintf(line, sizeof(line), "t%u body %d panel %d anim %d hand %d busy %d combat %d key %d", get_time(), actual, expected, current[2], current[3], anim_busy(obj_dude), isInCombat(), recentKeys[(recentKeysPosition + 23) % 24]);
+        history[historyPosition] = line;
+        historyPosition = (historyPosition + 1) % 16;
+    }
+
+    if (actual == expected || anim_busy(obj_dude)) {
+        since = 0;
+        isReported = false;
+        return;
+    }
+
+    if (since == 0) since = get_time();
+    if (!isReported && elapsed_time(since) > 8000) {
+        isReported = true;
+        handErrors++;
+        fprintf(stderr, "HAND at %s: weapon %d, character has %d, fid %x, results %x, combat %d, keys", where, expected, actual, obj_dude->fid, obj_dude->data.critter.combat.results, isInCombat());
+        for (int index = 0; index < 24; index++) fprintf(stderr, " %d", recentKeys[(recentKeysPosition + index) % 24]);
+        fprintf(stderr, "\n");
+        for (int index = 0; index < 16; index++) fprintf(stderr, "HAND   %s\n", history[(historyPosition + index) % 16].c_str());
+    }
+}
+
+static int selftest_choose_input(int keyCode)
 {
     static const char* env = getenv("SELFTEST");
     if (env == NULL) {
@@ -151,6 +394,11 @@ int selftest_input(int keyCode)
         if (effectivePhase == PHASE_COMBAT) effectivePhase = PHASE_UI;
     }
 
+    static const bool isShooting = getenv("SELFTEST_SHOOT") != NULL;
+    if (isShooting && effectivePhase == PHASE_COMBAT && combatInputs < 2500) {
+        return selftest_shoot();
+    }
+
     switch (effectivePhase) {
     case PHASE_DIALOG: {
         // Long conversations are closed eventually.
@@ -191,6 +439,20 @@ int selftest_input(int keyCode)
     default:
         return keyCode;
     }
+}
+
+int selftest_input(int keyCode)
+{
+    static const bool isArmed = getenv("SELFTEST_ARMED") != NULL;
+    keyCode = selftest_choose_input(keyCode);
+    if (isArmed && phase != PHASE_IDLE) {
+        if (keyCode != -1) {
+            recentKeys[recentKeysPosition] = keyCode;
+            recentKeysPosition = (recentKeysPosition + 1) % 24;
+        }
+        selftest_check_hand();
+    }
+    return keyCode;
 }
 
 static void watchdog()
@@ -266,8 +528,36 @@ static void talk(const Npc& npc, int map)
     frames(3);
 }
 
+void text_object_test_move(int index, int x, int y);
+
+// Two people talk at once, the third one is behind the edge of the screen.
+static void speeches()
+{
+    static char texts[3][64] = { "N\xE3o gosto do seu tipo.", "V\xE1 embora daqui, agora!", "N\xE3o se esque\xE7""a do m\xE9""dico" };
+    static const int colors[3] = { 31744, 992, 32328 };
+    int middle = screenGetWidth() / 2;
+    int places[3][2] = { { middle - 80, 150 }, { middle - 60, 154 }, { screenGetWidth() - 60, 200 } };
+    int count = 0;
+    text_object_set_base_delay(60.0);
+    for (Object* obj = obj_find_first_at(map_elevation); obj != NULL && count < 3; obj = obj_find_next_at()) {
+        // They do not say anything on their own.
+        if (PID_TYPE(obj->pid) == OBJ_TYPE_SCENERY) {
+            Rect rect;
+            text_object_create(obj, texts[count], 101, colorTable[colors[count]], colorTable[0], &rect);
+            text_object_test_move(count, places[count][0], places[count][1]);
+            count++;
+        }
+    }
+    tile_refresh_display();
+}
+
 void selftest_scene(const char* name)
 {
+    if (strcmp(name, "@speech") == 0) {
+        speeches();
+        return;
+    }
+
     for (int stat = 0; stat < 7; stat++) {
         stat_set_base(obj_dude, stat, 9);
     }
@@ -405,6 +695,183 @@ static void selftest_sounds()
     fprintf(stderr, "SOUNDS %d files, %d different, %d failed, %d callbacks\n", files, bad, failed, callbacks);
 }
 
+// Something else happens while the character picks up an item with a weapon in
+// the hand.
+static void selftest_interrupt()
+{
+    int lost = 0;
+    int total = 0;
+    setPhase(PHASE_IDLE);
+    map_load_idx(getenv("SELFTEST_MAP") != NULL ? atoi(getenv("SELFTEST_MAP")) : MAP_VAULT13);
+    Object* pistol;
+    obj_pid_new(&pistol, 8);
+    obj_disconnect(pistol, NULL);
+    item_add_force(obj_dude, pistol, 1);
+    inven_wield(obj_dude, pistol, intface_is_item_right_hand() ? 1 : 0);
+    intface_update_items(true);
+    int fid = obj_dude->fid;
+    fprintf(stderr, "INTERRUPT start fid %x\n", fid);
+
+    Object* container = NULL;
+    for (Object* obj = obj_find_first_at(map_elevation); obj != NULL; obj = obj_find_next_at()) {
+        if (PID_TYPE(obj->pid) == OBJ_TYPE_ITEM && item_get_type(obj) == ITEM_TYPE_CONTAINER) {
+            container = obj;
+            fprintf(stderr, "INTERRUPT container %s pid %x tile %d\n", object_name(obj), obj->pid, obj->tile);
+        }
+    }
+    if (container == NULL) return;
+
+    for (int kind = 0; kind < 3; kind++) {
+        for (int wait = 0; wait < 120; wait++) {
+            obj_move_to_tile(obj_dude, tile_num_in_direction(container->tile, 2, 1), map_elevation, NULL);
+            if (kind == 2) action_use_an_object(obj_dude, container);
+            else action_get_an_object(obj_dude, container);
+            int seen = 0;
+            for (int index = 0; index < wait; index++) {
+                get_input();
+                SDL_Delay(1);
+                if (wait == 119 && obj_dude->fid != seen) {
+                    seen = obj_dude->fid;
+                    fprintf(stderr, "INTERRUPT step %d fid %x\n", index, seen);
+                }
+            }
+            if (kind == 1) register_clear(obj_dude);
+            else anim_stop();
+            for (int index = 0; index < 400 && anim_busy(obj_dude); index++) {
+                get_input();
+                SDL_Delay(1);
+            }
+            total++;
+            if (((obj_dude->fid ^ fid) & 0xF000) != 0) {
+                lost++;
+                if (lost < 5) fprintf(stderr, "INTERRUPT lost weapon: kind %d wait %d fid %x\n", kind, wait, obj_dude->fid);
+                obj_change_fid(obj_dude, fid, NULL);
+            }
+        }
+        fprintf(stderr, "INTERRUPT kind %d: lost %d of %d\n", kind, lost, total);
+    }
+}
+
+// Fights with a pistol on every map.
+static void selftest_fight(int first, int last, int fights)
+{
+    for (int map = first; map <= last; map++) {
+        char name[32] = "";
+        if (map_get_name_idx(name, map) == -1) continue;
+        int before = shots;
+        for (int fight = 0; fight < fights; fight++) {
+            setPhase(PHASE_IDLE);
+            if (map_load_idx(map) == -1) break;
+            boost(true);
+            stat_set_base(obj_dude, STAT_AGILITY, 4 + rnd(7));
+            for (int hand = 0; hand < 2; hand++) {
+                Object* pistol;
+                if (obj_pid_new(&pistol, 8) == 0) {
+                    obj_disconnect(pistol, NULL);
+                    item_add_force(obj_dude, pistol, 1);
+                    inven_wield(obj_dude, pistol, hand);
+                }
+            }
+            intface_update_items(true);
+
+            std::vector<Object*> list;
+            for (int elevation = 0; elevation < ELEVATION_COUNT; elevation++) {
+                for (Object* obj = obj_find_first_at(elevation); obj != NULL; obj = obj_find_next_at()) {
+                    if (PID_TYPE(obj->pid) == OBJ_TYPE_CRITTER && obj != obj_dude && !critter_is_dead(obj)) list.push_back(obj);
+                }
+            }
+            if (list.empty()) break;
+
+            Object* target = list[rnd((int)list.size())];
+            snprintf(where, sizeof(where), "map %d %s fight %d with %s at %d", map, name, fight, object_name(target), target->tile);
+            if (target->elevation != map_elevation) map_set_elevation(target->elevation);
+            obj_move_to_tile(obj_dude, tile_num_in_direction(target->tile, rnd(6), 1 + rnd(5)), target->elevation, NULL);
+            tile_set_center(obj_dude->tile, TILE_SET_CENTER_REFRESH_WINDOW);
+
+            STRUCT_664980 attack;
+            memset(&attack, 0, sizeof(attack));
+            attack.attacker = target;
+            attack.defender = obj_dude;
+            attack.maxDamage = 500;
+            setPhase(PHASE_COMBAT);
+            scripts_request_combat(&attack);
+            scripts_check_state();
+            frames(20);
+        }
+        fprintf(stderr, "SHOOT map %d %s shots %d stuck %d\n", map, name, shots - before, shotsStuck);
+    }
+    fprintf(stderr, "SHOOT DONE shots %d stuck %d\n", shots, shotsStuck);
+}
+
+// Stands next to every critter, moves the mouse over it and checks that it can
+// be chosen as a target.
+static void selftest_aim(int first, int last)
+{
+    int critters = 0;
+    int points = 0;
+    int bad = 0;
+    int blocked = 0;
+    int outside = 0;
+    for (int map = first; map <= last; map++) {
+        char name[32] = "";
+        if (map_get_name_idx(name, map) == -1 || map_load_idx(map) == -1) continue;
+        int mapCritters = 0;
+        int mapBad = 0;
+        for (int elevation = 0; elevation < ELEVATION_COUNT; elevation++) {
+            std::vector<Object*> list;
+            for (Object* obj = obj_find_first_at(elevation); obj != NULL; obj = obj_find_next_at()) {
+                if (PID_TYPE(obj->pid) == OBJ_TYPE_CRITTER && obj != obj_dude && !critter_is_dead(obj) && (obj->flags & OBJECT_HIDDEN) == 0) list.push_back(obj);
+            }
+            if (list.empty()) continue;
+            if (elevation != map_elevation) map_set_elevation(elevation);
+
+            for (Object* obj : list) {
+                for (int rotation = 0; rotation < 6; rotation += 1) {
+                    int tile = tile_num_in_direction(obj->tile, rotation, 1 + rotation % 3);
+                    if (obj_blocking_at(NULL, tile, elevation) != NULL) continue;
+                    obj_move_to_tile(obj_dude, tile, elevation, NULL);
+                    tile_set_center(tile, TILE_SET_CENTER_REFRESH_WINDOW);
+
+                    Rect rect;
+                    obj_bound(obj, &rect);
+                    int checked = 0;
+                    int missed = 0;
+                    int missedX = 0;
+                    int missedY = 0;
+                    for (int y = rect.uly; y <= rect.lry; y += 5) {
+                        for (int x = rect.ulx; x <= rect.lrx; x += 5) {
+                            if (x < 0 || y < 0 || x >= screenGetWidth() || y >= screenGetHeight() - INTERFACE_BAR_HEIGHT) continue;
+                            if ((obj_intersects_with(obj, x, y) & 0x01) == 0) continue;
+                            mouse_set_position(x, y);
+                            checked++;
+                            if (object_under_mouse(OBJ_TYPE_CRITTER, false, elevation) == NULL) {
+                                missed++;
+                                missedX = x;
+                                missedY = y;
+                            }
+                        }
+                    }
+                    points += checked;
+                    if (checked == 0) {
+                        outside++;
+                        if (outside < 20) fprintf(stderr, "AIM outside %s elev %d %s tile %d from %d rect %d,%d %d,%d\n", name, elevation, object_name(obj), obj->tile, tile, rect.ulx, rect.uly, rect.lrx, rect.lry);
+                    }
+                    if (missed != 0) {
+                        bad++;
+                        mapBad++;
+                        if (bad < 60) fprintf(stderr, "AIM missed %s elev %d %s tile %d from %d center %d: %d of %d, last at %d,%d\n", name, elevation, object_name(obj), obj->tile, tile, tile_center_tile, missed, checked, missedX, missedY);
+                    }
+                    if (combat_is_shot_blocked(obj_dude, obj_dude->tile, obj->tile, obj, NULL)) blocked++;
+                }
+                critters++;
+                mapCritters++;
+            }
+        }
+        fprintf(stderr, "AIM map %d %s critters %d bad %d\n", map, name, mapCritters, mapBad);
+    }
+    fprintf(stderr, "AIM DONE critters %d points %d bad %d outside %d blocked %d\n", critters, points, bad, outside, blocked);
+}
+
 int selftest_main()
 {
     if (getenv("SELFTEST_SOUNDS") != NULL) {
@@ -421,7 +888,26 @@ int selftest_main()
     if (getenv("SELFTEST_MAPS") != NULL) sscanf(getenv("SELFTEST_MAPS"), "%d-%d", &first, &last);
     int talks = getenv("SELFTEST_TALK") != NULL ? atoi(getenv("SELFTEST_TALK")) : 3;
 
+    if (getenv("SELFTEST_AIM") != NULL) {
+        gModSettings.autosave = false;
+        scr_enable();
+        selftest_aim(first, last);
+        _Exit(0);
+    }
+
     std::thread(watchdog).detach();
+    if (getenv("SELFTEST_INTERRUPT") != NULL) {
+        gModSettings.autosave = false;
+        scr_enable();
+        selftest_interrupt();
+        _Exit(0);
+    }
+    if (getenv("SELFTEST_SHOOT") != NULL) {
+        gModSettings.autosave = false;
+        scr_enable();
+        selftest_fight(first, last, atoi(getenv("SELFTEST_SHOOT")));
+        _Exit(0);
+    }
     atexit([]() {
         fprintf(stderr, "SELFTEST EXIT at %s\n", where);
         __sanitizer_print_stack_trace();
@@ -445,6 +931,19 @@ int selftest_main()
             continue;
         }
         boost(true);
+
+        if (getenv("SELFTEST_ARMED") != NULL) {
+            static const int pids[] = { 8, 4, 9, 7 };
+            for (int index = 0; index < 4; index++) {
+                Object* weapon;
+                if (obj_pid_new(&weapon, pids[index]) == 0) {
+                    obj_disconnect(weapon, NULL);
+                    item_add_force(obj_dude, weapon, 1);
+                    if (index < 2) inven_wield(obj_dude, weapon, index);
+                }
+            }
+            intface_update_items(true);
+        }
 
         snprintf(where, sizeof(where), "map %d %s interface", map, name);
         setPhase(PHASE_UI);
@@ -510,6 +1009,7 @@ int selftest_main()
     for (auto& it : linesMissing) {
         fprintf(stderr, "SELFTEST MISSING list %d num %d (%s)\n", it.first.first, it.first.second, it.second.c_str());
     }
+    fprintf(stderr, "HAND errors %d\n", handErrors);
     fprintf(stderr, "SELFTEST DONE seed %d conversations %d saves %d inputs %ld lines %d missing %d\n", seed, conversations, saves, inputs, (int)linesSeen.size(), (int)linesMissing.size());
     fflush(stderr);
     _Exit(0);

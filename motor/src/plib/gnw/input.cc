@@ -57,6 +57,10 @@ static void GNW95_process_key(KeyboardData* data);
 
 static void idleImpl();
 
+static bool gIsTextInput = false;
+static bool isEditingKey(int scanCode);
+static void processText(const char* text);
+
 // 0x539D6C
 static IdleFunc* idle_func = NULL;
 
@@ -1164,10 +1168,20 @@ void GNW95_process_message()
                 break;
             }
 
+            // Characters come from `SDL_TEXTINPUT`.
+            if (gIsTextInput && e.type == SDL_KEYDOWN && !isEditingKey(e.key.keysym.scancode)) {
+                break;
+            }
+
             if (!kb_is_disabled()) {
                 keyboardData.key = e.key.keysym.scancode;
                 keyboardData.down = (e.key.state & SDL_PRESSED) != 0;
                 GNW95_process_key(&keyboardData);
+            }
+            break;
+        case SDL_TEXTINPUT:
+            if (gIsTextInput && !kb_is_disabled()) {
+                processText(e.text.text);
             }
             break;
         case SDL_WINDOWEVENT:
@@ -1278,12 +1292,75 @@ static void idleImpl()
 
 void beginTextInput()
 {
+    // The key which has opened this window is not a part of the text.
+    SDL_FlushEvent(SDL_TEXTINPUT);
     SDL_StartTextInput();
+    gIsTextInput = true;
 }
 
 void endTextInput()
 {
+    gIsTextInput = false;
     SDL_StopTextInput();
+}
+
+bool isTextCharacter(int keyCode)
+{
+    if (keyCode >= KEY_FIRST_INPUT_CHARACTER && keyCode <= KEY_LAST_INPUT_CHARACTER) {
+        return true;
+    }
+
+    // Letters with accents, except signs of multiplication and division.
+    return keyCode >= 0xC0 && keyCode <= 0xFF && keyCode != 0xD7 && keyCode != 0xF7;
+}
+
+// Keys which are not a part of the text.
+static bool isEditingKey(int scanCode)
+{
+    switch (scanCode) {
+    case SDL_SCANCODE_RETURN:
+    case SDL_SCANCODE_KP_ENTER:
+    case SDL_SCANCODE_ESCAPE:
+    case SDL_SCANCODE_BACKSPACE:
+    case SDL_SCANCODE_DELETE:
+    case SDL_SCANCODE_INSERT:
+    case SDL_SCANCODE_HOME:
+    case SDL_SCANCODE_END:
+    case SDL_SCANCODE_PAGEUP:
+    case SDL_SCANCODE_PAGEDOWN:
+    case SDL_SCANCODE_UP:
+    case SDL_SCANCODE_DOWN:
+    case SDL_SCANCODE_LEFT:
+    case SDL_SCANCODE_RIGHT:
+        return true;
+    }
+    return (scanCode >= SDL_SCANCODE_F1 && scanCode <= SDL_SCANCODE_F12)
+        || (scanCode >= SDL_SCANCODE_LCTRL && scanCode <= SDL_SCANCODE_RGUI);
+}
+
+static void processText(const char* text)
+{
+    const unsigned char* pch = (const unsigned char*)text;
+    while (*pch != '\0') {
+        // Letters of windows-1252 have the same numbers as in Unicode.
+        int character = '?';
+        if (*pch < 0x80) {
+            character = *pch++;
+        } else if ((*pch & 0xE0) == 0xC0 && (pch[1] & 0xC0) == 0x80) {
+            character = ((*pch & 0x1F) << 6) | (pch[1] & 0x3F);
+            pch += 2;
+        } else {
+            pch++;
+            while ((*pch & 0xC0) == 0x80) {
+                pch++;
+            }
+            continue;
+        }
+
+        if (isTextCharacter(character)) {
+            GNW_add_input_buffer(character);
+        }
+    }
 }
 
 } // namespace fallout

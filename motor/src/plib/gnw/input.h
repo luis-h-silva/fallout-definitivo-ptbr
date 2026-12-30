@@ -50,8 +50,11 @@ void GNW95_input_exit();
 void GNW95_process_message();
 void GNW95_clear_time_stamps();
 
+// PT-BR: while a text is being typed `get_input` returns characters of any
+// keyboard in windows-1252, together with accents.
 void beginTextInput();
 void endTextInput();
+bool isTextCharacter(int keyCode);
 
 } // namespace fallout
 

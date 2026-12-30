@@ -53,8 +53,9 @@ O primeiro número é a semente: a mesma semente repete as mesmas escolhas. O se
 | `SELFTEST_EDGE=1` | Mouse parado na última linha do mapa boa parte do tempo. |
 | `SELFTEST_VALIDATE=1` | Confere a memória das imagens a cada operação. |
 | `SELFTEST_SOUNDS=1` | Em vez dos mapas, lê todos os sons, mapas, scripts e telas dos dois jeitos que o jogo usa e compara. |
+| `SELFTEST_LETTERS=1` | Acusa letra antiga na tela com o HD de textos ligado (`HD_FORCE=1` sem placa de vídeo). Pinta a letra original com uma cor reservada e procura sobras em cada quadro. Grava `letras-NNN.bmp`, que tem arte do jogo e não vai para o Git. |
 | `SELFTEST_AIM=1` | Em cada mapa, confere se o clique em cada pixel de cada personagem acerta esse personagem. |
 | `SELFTEST_SHOOT=3` | Três lutas por mapa, atirando como o jogador. Avisa quando um tiro possível não sai. |
 | `SELFTEST_ARMED=1` | Joga com arma na mão e confere se o personagem está com a arma do painel. |
 | `SELFTEST_INTERRUPT=1` | Troca de mão no meio de outros movimentos. |
-| `SCENE="MAPA.MAP Nome"` | Sem robô: abre o mapa já na conversa com o personagem. Com `@death`, abre a tela de morte. |
+| `SCENE="MAPA.MAP Nome"` | Sem robô: abre o mapa já na conversa com o personagem. Com `@death`, abre a tela de morte. Com `@speech`, mostra falas sobrepostas e na borda da tela. |

@@ -78,7 +78,11 @@ static HdWordFont gHdWordFonts[] = {
     { kHdTextFont, false, 1.0f, 0.62f },
     // Attributes in the character editor, 120.
     { kHdCondensedFont, false, 1.1f, 0.72f },
+    // Help screen, 121, see `HD_HELP_FONT`.
+    { kHdCondensedFont, false, 1.0f, 0.96f },
 };
+
+#define HD_HELP_FONT 21
 
 // Picture of a word.
 struct HdWord {
@@ -435,7 +439,10 @@ int hdTextGetWidth(int fontNumber, const std::string& text, int capHeight)
 }
 
 // Draws the word so that it has exactly the given width.
-static bool renderWord(SDL_Renderer* renderer, HdWordFont* font, const std::string& text, int width, int capHeight, bool outline, HdWord* word)
+//
+// `cells` are places of letters, see `TextMapWord`. Letters are not moved from
+// them, `scale` is the size of one unit.
+static bool renderWord(SDL_Renderer* renderer, HdWordFont* font, const std::string& text, int width, int capHeight, bool outline, const std::vector<std::pair<int, int>>& cells, float scale, int align, HdWord* word)
 {
     std::vector<int> letters = decodeWord(font, text);
     int start;
@@ -446,16 +453,19 @@ static bool renderWord(SDL_Renderer* renderer, HdWordFont* font, const std::stri
 
     float scaleY = (float)capHeight / font->capHeight;
     float stretch = width / (length * scaleY);
+    // Sides of a picture are stretched to fill a wide monitor. Lists of the help
+    // screen are there, their letters should not become too wide or too distant.
+    bool isList = font == &(gHdWordFonts[HD_HELP_FONT]) && align != TEXT_MAP_ALIGN_NONE;
     stretch = std::min(std::max(stretch, font->stretch * 0.7f), font->stretch * 1.2f);
     float scaleX = scaleY * stretch;
     float rest = width - length * scaleX;
     float spacing = 0.0f;
     float shift = 0.0f;
-    if (letters.size() > 1) {
+    if (letters.size() > 1 && !isList) {
         spacing = std::min(std::max(rest / (letters.size() - 1), -capHeight * 0.08f), capHeight * 0.25f);
         rest -= spacing * (letters.size() - 1);
     }
-    shift = rest / 2.0f;
+    shift = isList && align == TEXT_MAP_ALIGN_LEFT ? 0.0f : (isList && align == TEXT_MAP_ALIGN_RIGHT ? rest : rest / 2.0f);
 
     float solid = std::max(capHeight * 0.075f, 1.0f);
     float reach = outline ? solid * 2.4f : 0.0f;
@@ -470,10 +480,27 @@ static bool renderWord(SDL_Renderer* renderer, HdWordFont* font, const std::stri
 
     std::vector<unsigned char> light(word->width * word->height, 0);
     float x = word->left + shift - start * scaleX;
+    bool hasCells = cells.size() == letters.size();
     for (size_t index = 0; index < letters.size(); index++) {
         int advance;
         int bearing;
         stbtt_GetCodepointHMetrics(&(font->info), letters[index], &advance, &bearing);
+
+        if (hasCells) {
+            int left = 0;
+            int bottom = 0;
+            int right = advance;
+            int top = 0;
+            stbtt_GetCodepointBox(&(font->info), letters[index], &left, &bottom, &right, &top);
+
+            // There is one empty column between letters, a part of it can be used.
+            float cellWidth = cells[index].second * scale;
+            scaleX = scaleY * font->stretch;
+            if ((right - left) * scaleX > cellWidth + scale * 0.4f) {
+                scaleX = (cellWidth + scale * 0.4f) / (right - left);
+            }
+            x = word->left + (cells[index].first * scale) + (cellWidth - (right - left) * scaleX) / 2.0f - left * scaleX;
+        }
 
         int glyphWidth = 0;
         int glyphHeight = 0;
@@ -547,7 +574,7 @@ static bool renderWord(SDL_Renderer* renderer, HdWordFont* font, const std::stri
     return true;
 }
 
-void hdTextDrawWord(SDL_Renderer* renderer, int fontNumber, const std::string& text, int left, int right, int baseline, int capHeight, bool outline, const SDL_Color* color, int alpha)
+void hdTextDrawWord(SDL_Renderer* renderer, int fontNumber, const std::string& text, int left, int right, int baseline, int capHeight, bool outline, const SDL_Color* color, int alpha, const TextMapWord* source, int align)
 {
     HdWordFont* font = findWordFont(fontNumber);
     if (font == NULL || text.empty() || right <= left || capHeight <= 0) {
@@ -555,7 +582,8 @@ void hdTextDrawWord(SDL_Renderer* renderer, int fontNumber, const std::string& t
     }
 
     char prefix[64];
-    snprintf(prefix, sizeof(prefix), "%d %d %d %d ", fontNumber, right - left, capHeight, outline ? 1 : 0);
+    bool hasCells = source != NULL && !source->letters.empty() && source->width > 0;
+    snprintf(prefix, sizeof(prefix), "%d %d %d %d %d %d ", fontNumber, right - left, capHeight, outline ? 1 : 0, hasCells ? 1 : 0, align);
     std::string key = prefix + text;
     std::map<std::string, HdWord>::iterator it = gHdWords.find(key);
     if (it == gHdWords.end()) {
@@ -566,7 +594,8 @@ void hdTextDrawWord(SDL_Renderer* renderer, int fontNumber, const std::string& t
 
         HdWord word;
         word.texture = NULL;
-        renderWord(renderer, font, text, right - left, capHeight, outline, &word);
+        static const std::vector<std::pair<int, int>> noCells;
+        renderWord(renderer, font, text, right - left, capHeight, outline, hasCells ? source->letters : noCells, hasCells ? (float)(right - left) / source->width : 0.0f, align, &word);
         it = gHdWords.insert(std::make_pair(key, word)).first;
     }
 
