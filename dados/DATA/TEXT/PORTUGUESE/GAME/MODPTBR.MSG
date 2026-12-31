@@ -8,9 +8,9 @@
 {107}{}{Não deu para salvar os ajustes.}
 {108}{}{Verifique se a pasta do jogo permite gravação.}
 {109}{}{O jogo está sem som.}
-{110}{}{O Windows não abriu nenhuma saída de som.}
-{111}{}{O problema é do computador, não do jogo.}
-{112}{}{Use Reiniciar no Windows e tente de novo.}
+{110}{}{O som do Windows travou.}
+{111}{}{Norton e Avast podem causar isso.}
+{112}{}{Veja como resolver no LEIA-ME.}
 {120}{}{Tela}
 {121}{}{Jogo}
 {200}{}{Modo de tela}

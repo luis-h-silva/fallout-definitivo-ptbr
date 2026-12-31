@@ -26,6 +26,10 @@
 - Créditos e vídeos sem o HD, ou com placa de vídeo que não aguenta o HD: só o pedaço da imagem que mudou é recalculado. Os créditos ficaram 50% mais rápidos nos testes, com imagem idêntica.
 - O escurecer e clarear entre telas dura sempre o mesmo tempo. Em computador lento, demorava muito mais.
 
+### Som
+- Se a saída de som escolhida no Windows não abrir, o jogo tenta as outras antes de ficar mudo.
+- O aviso de jogo sem som diz a causa mais comum, e o LEIA-ME explica como resolver sem reiniciar o PC.
+
 ### Registro
 - Com `LOG=1`, o `registro-ptbr.txt` guarda todas as aberturas e fechamentos, com horário e o programa que abriu o jogo. Antes, cada abertura apagava a anterior.
 

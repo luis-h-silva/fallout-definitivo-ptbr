@@ -116,11 +116,21 @@ Launcher parado depois de clicar em Play: espere, sem clicar de novo. Ele só
   Geral, Opções de inicialização, e cole a linha abaixo, trocando o caminho
   pela pasta do seu jogo:
   "C:\Program Files (x86)\Steam\steamapps\common\Fallout\fallout-ptbr.exe" %command%
-Sem som: se o jogo avisar no menu que o Windows não abriu nenhuma saída de som,
-  use Reiniciar no Windows (Desligar e ligar pode não resolver). Se não avisar,
-  confira o dispositivo de saída e o volume em PREFERÊNCIAS.
+Sem som: se o jogo avisar no menu que o som do Windows travou, os vídeos da
+  internet também costumam parar. Para resolver sem reiniciar o PC, feche o
+  jogo, abra o PowerShell como administrador, cole a linha abaixo e dê Enter:
+  Restart-Service AudioEndpointBuilder -Force; Start-Service Audiosrv
+  Reiniciar o PC também resolve (Desligar e ligar pode não resolver).
+  Com Norton ou Avast, a proteção de microfone pode travar o som de novo. Ela
+  fica no SafeCam (Norton) ou na Proteção de webcam (Avast) e pode ser
+  desligada sozinha, sem desligar o antivírus.
+  Se o jogo não avisar nada, confira o dispositivo de saída do Windows e o
+  volume em PREFERÊNCIAS.
   Com LOG=1 no fallout-ptbr.ini, o jogo grava em registro-ptbr.txt qual
   dispositivo usou.
+O jogo fecha e abre de novo na primeira vez: alguns antivírus, como Norton e
+  Avast, testam todo programa novo antes de liberar. Só acontece uma vez por
+  versão instalada.
 Se algum ajuste de tela der errado, apague o fallout-ptbr.ini.
 Imagem estranha ou lenta: desligue Imagem em HD nos ajustes do mod.
 Jogos salvos do original 1.1/1.2 devem abrir, mas guarde uma cópia antes.

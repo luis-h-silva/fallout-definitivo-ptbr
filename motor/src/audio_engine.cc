@@ -111,12 +111,22 @@ static void audioEngineMixin(void* userData, Uint8* stream, int length)
     gAudioEngineCallbacks++;
 }
 
-// PT-BR: opens the default device. The mixer always works with 16-bit stereo,
+// PT-BR: opens a device, `NULL` is the default one. The mixer always works with 16-bit stereo,
 // SDL converts it to whatever the device needs. The original code accepted the
 // format of the device, and with 5.1 sound cards the size of a sample (24
 // bytes) does not divide mixer's buffer, so nothing was played at all.
-static SDL_AudioDeviceID openDevice()
+static SDL_AudioDeviceID openDevice(const char* name)
 {
+#ifdef FALLOUT_SELFTEST
+    // `AUDIOFAIL=default` - only the default device fails, `AUDIOFAIL=all` -
+    // all of them.
+    const char* fail = getenv("AUDIOFAIL");
+    if (fail != NULL && strcmp(SDL_GetCurrentAudioDriver(), "dummy") != 0 && (name == NULL || strcmp(fail, "all") == 0)) {
+        SDL_SetError("AUDIOFAIL");
+        return 0;
+    }
+#endif
+
     SDL_AudioSpec desiredSpec;
     memset(&desiredSpec, 0, sizeof(desiredSpec));
     desiredSpec.freq = 22050;
@@ -124,7 +134,7 @@ static SDL_AudioDeviceID openDevice()
     desiredSpec.channels = 2;
     desiredSpec.samples = 1024;
     desiredSpec.callback = audioEngineMixin;
-    return SDL_OpenAudioDevice(NULL, 0, &desiredSpec, &gAudioEngineSpec, SDL_AUDIO_ALLOW_FREQUENCY_CHANGE);
+    return SDL_OpenAudioDevice(name, 0, &desiredSpec, &gAudioEngineSpec, SDL_AUDIO_ALLOW_FREQUENCY_CHANGE);
 }
 
 // PT-BR: when audio system of Windows is stuck, DirectSound opens a device but
@@ -140,6 +150,48 @@ static bool deviceKeepsPace(SDL_AudioDeviceID deviceId)
     int expected = 300 * gAudioEngineSpec.freq / gAudioEngineSpec.samples / 1000;
     int count = gAudioEngineCallbacks.exchange(0);
     return count > 0 && count <= expected * 2 + 10;
+}
+
+// PT-BR: looks for a device which really plays, with every driver.
+static bool findDevice(bool useDefault)
+{
+    int driverCount = SDL_GetNumAudioDrivers();
+    for (int driverIndex = 0; driverIndex < driverCount; driverIndex++) {
+        const char* driver = SDL_GetAudioDriver(driverIndex);
+        if (strcmp(driver, "dummy") == 0 || strcmp(driver, "disk") == 0) {
+            continue;
+        }
+
+        SDL_AudioQuit();
+        if (SDL_AudioInit(driver) != 0) {
+            continue;
+        }
+
+        int count = useDefault ? 1 : SDL_GetNumAudioDevices(0);
+        for (int index = 0; index < count; index++) {
+            const char* name = useDefault ? NULL : SDL_GetAudioDeviceName(index, 0);
+            if (!useDefault && name == NULL) {
+                continue;
+            }
+
+            const char* label = useDefault ? "default device" : name;
+            gAudioEngineDeviceId = openDevice(name);
+            if (gAudioEngineDeviceId == 0) {
+                debug_printf("audio: %s, %s: %s\n", driver, label, SDL_GetError());
+                continue;
+            }
+
+            if (deviceKeepsPace(gAudioEngineDeviceId)) {
+                debug_printf("audio: %s, %s: works\n", driver, label);
+                return true;
+            }
+
+            debug_printf("audio: %s, %s: does not play\n", driver, label);
+            SDL_CloseAudioDevice(gAudioEngineDeviceId);
+            gAudioEngineDeviceId = 0;
+        }
+    }
+    return false;
 }
 
 bool audioEngineIsSilent()
@@ -180,44 +232,23 @@ bool audioEngineInit()
         debug_printf("audio: device %d: %s\n", index + 1, name != NULL ? name : "?");
     }
 
-    gAudioEngineDeviceId = openDevice();
-#ifdef FALLOUT_SELFTEST
-    if (getenv("AUDIOFAIL") != NULL) {
-        SDL_CloseAudioDevice(gAudioEngineDeviceId);
-        gAudioEngineDeviceId = 0;
-        deviceCount = 1;
-    }
-#endif
+    gAudioEngineDeviceId = openDevice(NULL);
     if (gAudioEngineDeviceId == 0) {
         // PT-BR: `SDL_OpenAudioDevice` returns 0 on failure. Without a sound
         // device movies and music never advance and the game stays on a black
         // screen, so use a silent device instead.
         debug_printf("audio: %s\n", SDL_GetError());
 
-        // Try every other driver before giving up on sound.
-        int driverCount = SDL_GetNumAudioDrivers();
-        for (int index = 0; index < driverCount && gAudioEngineDeviceId == 0; index++) {
-            const char* driver = SDL_GetAudioDriver(index);
-            if (strcmp(driver, "dummy") == 0 || strcmp(driver, "disk") == 0) {
-                continue;
-            }
-
-            SDL_AudioQuit();
-            if (SDL_AudioInit(driver) == 0) {
-                gAudioEngineDeviceId = openDevice();
-                if (gAudioEngineDeviceId != 0 && !deviceKeepsPace(gAudioEngineDeviceId)) {
-                    debug_printf("audio: %s does not play\n", driver);
-                    SDL_CloseAudioDevice(gAudioEngineDeviceId);
-                    gAudioEngineDeviceId = 0;
-                }
-            }
+        // The device chosen in Windows with every driver, then the other ones.
+        if (!findDevice(true)) {
+            findDevice(false);
         }
 
         if (gAudioEngineDeviceId == 0) {
             gAudioEngineIsSilent = deviceCount > 0;
             SDL_AudioQuit();
             if (SDL_AudioInit("dummy") == 0) {
-                gAudioEngineDeviceId = openDevice();
+                gAudioEngineDeviceId = openDevice(NULL);
             }
         }
 
