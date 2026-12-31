@@ -18,6 +18,7 @@
 - Inimigo sem munição e sem arma por perto luta com as mãos. Antes, perdia a vez.
 - Tiro que erra pode acertar quem está no caminho, como no original. Cuidado com os companheiros.
 - Quem morre no primeiro golpe da luta cai com a animação e dá experiência.
+- Encerrar a luta com ENTER logo depois de atacar espera o golpe terminar. Antes, a morte contava depois do fim da luta: a experiência se perdia, e quem caiu ficava no chão. O defeito era do original.
 - Quem está caído quando a luta acaba levanta, inclusive você. Antes, o personagem podia ficar no chão sem conseguir atacar.
 - O jogo podia congelar quando a linha de tiro passava por duas criaturas grandes juntas, como escorpiões e Brahmins. O defeito era do original.
 - Um personagem que pegava uma arma que não sabe usar travava as animações de todos, inclusive as suas.

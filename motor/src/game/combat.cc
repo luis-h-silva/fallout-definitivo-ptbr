@@ -1825,6 +1825,12 @@ static void combat_over()
 {
     int index;
 
+#ifdef FALLOUT_SELFTEST
+    if (combat_turn_running > 0 && !combat_over_loading && game_user_wants_to_quit == 0) {
+        fprintf(stderr, "SELFTEST FAIL: the fight ended before the last attack\n");
+    }
+#endif
+
     // PT-BR: nobody stays on the floor for the rest of the visit only because the
     // fight ended before its next turn. The ones who are knocked out wake up later.
     std::vector<Object*> fallen;
@@ -2248,6 +2254,9 @@ static int combat_input()
 
     if ((combat_state & COMBAT_STATE_0x08) != 0) {
         combat_state &= ~COMBAT_STATE_0x08;
+        // PT-BR: the last attack can still be on its way. Its damage came after
+        // the end of the fight: no experience, and whoever fell stayed there.
+        combat_turn_run();
         return -1;
     }
 

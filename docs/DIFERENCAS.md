@@ -57,6 +57,7 @@ Cada diferença foi lida nos dois lados antes de entrar aqui. O critério:
 | Alta | Tiro que passa por criaturas grandes (escorpiões, Brahmins, Destroçadores) | O jogo congelava. Com duas juntas, ou uma no mesmo lugar de outro personagem, a conta da linha de tiro ia de uma para a outra sem fim. Raro, mas bastava passar a mira. |
 | Alta | Armadilha com muitas animações ao mesmo tempo | O mouse não voltava mais. Agora o dano é aplicado sem a animação. |
 | Alta | Evento de alguém que não está mais no jogo salvo | Rodava sem dono e podia travar. |
+| Média | ENTER logo depois de atacar | A luta acabava com o golpe no ar. A experiência da morte se perdia, e quem caiu ficava no chão. Agora a luta espera o golpe. |
 | Média | Morte no primeiro ataque da luta | Sem animação, sem roteiro e sem experiência. |
 | Média | Morte instantânea com dano zero | O personagem morria sem dar experiência. |
 | Média | Quem está caído quando a luta acaba | Ficava no chão. Agora levanta. Quem está desmaiado acorda na hora certa. |

@@ -40,6 +40,7 @@
 #include "game/loadsave.h"
 #include "game/map.h"
 #include "game/object.h"
+#include "game/party.h"
 #include "game/proto.h"
 #include "game/queue.h"
 #include "game/scripts.h"
@@ -561,7 +562,7 @@ static int selftest_choose_input(int keyCode)
             // Everybody makes peace, otherwise fight never ends.
             for (Object* obj = rnd(8) == 0 ? obj_find_first_at(map_elevation) : NULL; obj != NULL; obj = obj_find_next_at()) {
                 if (PID_TYPE(obj->pid) == OBJ_TYPE_CRITTER) {
-                    if (obj != obj_dude && (obj->data.critter.combat.whoHitMe == obj_dude || (obj->data.critter.combat.maneuver & CRITTER_MANEUVER_ENGAGING) != 0)) {
+                    if (obj != obj_dude && !isPartyMember(obj) && (obj->data.critter.combat.whoHitMe == obj_dude || (obj->data.critter.combat.maneuver & CRITTER_MANEUVER_ENGAGING) != 0)) {
                         obj->data.critter.hp = 0;
                         obj->data.critter.combat.results |= DAM_DEAD;
                     }
@@ -1414,10 +1415,181 @@ static void selftest_aim(int first, int last)
     fprintf(stderr, "AIM DONE critters %d points %d bad %d outside %d blocked %d\n", critters, points, bad, outside, blocked);
 }
 
+static void party_input();
+
 void battle_input()
 {
+    party_input();
+
     if (isBattle && rnd(150) == 0 && !game_ui_is_disabled()) {
         battle_remove();
+    }
+}
+
+// Companions: the four of them go through every map, with fights, saving and
+// loading, also in the middle of a fight.
+static bool isParty = false;
+static int partySaves = 0;
+static std::vector<int> partyPids;
+
+static std::map<int, int> party_items(Object* critter)
+{
+    std::map<int, int> items;
+    Inventory* inventory = &(critter->data.inventory);
+    for (int index = 0; index < inventory->length; index++) {
+        items[inventory->items[index].item->pid] += inventory->items[index].quantity;
+    }
+    return items;
+}
+
+static void party_check(const char* when, bool isArrival)
+{
+    for (int pid : partyPids) {
+        Object* member = partyMemberFindObjFromPid(pid);
+        if (member == NULL) continue;
+
+        int count = 0;
+        for (Object* obj = obj_find_first(); obj != NULL; obj = obj_find_next()) {
+            count += obj->pid == pid ? 1 : 0;
+        }
+
+        std::string problem;
+        Script* script;
+        if (count != 1) problem = std::to_string(count) + " of them";
+        else if (scr_ptr(member->sid, &script) == -1) problem = "no script";
+        else if (critter_is_dead(member)) problem = "dead and in the party";
+        else if (member->tile == -1) problem = "nowhere";
+        else if (isArrival && member->elevation != obj_dude->elevation) problem = "on another floor";
+        else if (isArrival && tile_dist(member->tile, obj_dude->tile) > 12) problem = "far, " + std::to_string(tile_dist(member->tile, obj_dude->tile));
+        else if (isArrival && obj_blocking_at(member, member->tile, member->elevation) != NULL) problem = "inside of something";
+        if (!problem.empty()) {
+            fprintf(stderr, "SELFTEST FAIL: %s %s, %s, %s\n", proto_name(pid), problem.c_str(), when, where);
+        }
+    }
+}
+
+static void party_save_and_load(const char* when, bool isLoading)
+{
+    std::map<int, std::map<int, int>> items;
+    std::map<int, int> hits;
+    int count = getPartyMemberCount();
+    for (int pid : partyPids) {
+        Object* member = partyMemberFindObjFromPid(pid);
+        if (member != NULL) {
+            items[pid] = party_items(member);
+            hits[pid] = member->data.critter.hp;
+        }
+    }
+
+    if (AutoSaveGame() != 1) {
+        fprintf(stderr, "SELFTEST FAIL: save, %s, %s\n", when, where);
+        return;
+    }
+    if (!isLoading) return;
+
+    if (selftest_load_autosave() == -1) {
+        fprintf(stderr, "SELFTEST FAIL: load, %s, %s\n", when, where);
+        return;
+    }
+
+    partySaves++;
+    if (getPartyMemberCount() != count) {
+        fprintf(stderr, "SELFTEST FAIL: %d companions before loading and %d after, %s, %s\n", count, getPartyMemberCount(), when, where);
+    }
+    for (auto& it : items) {
+        Object* member = partyMemberFindObjFromPid(it.first);
+        if (member == NULL) continue;
+        if (party_items(member) != it.second) {
+            fprintf(stderr, "SELFTEST FAIL: %s has other items after loading, %s, %s\n", proto_name(it.first), when, where);
+        }
+        if (member->data.critter.hp != hits[it.first]) {
+            fprintf(stderr, "SELFTEST FAIL: %s has %d hit points after loading, had %d, %s, %s\n", proto_name(it.first), member->data.critter.hp, hits[it.first], when, where);
+        }
+    }
+    party_check(when, false);
+}
+
+static void party_input()
+{
+    if (isParty && isInCombat() && !game_ui_is_disabled() && rnd(80) == 0) {
+        party_save_and_load("in the fight", rnd(2) == 0);
+    }
+}
+
+static void party_recruit()
+{
+    static const char* names[] = { "Ian", "Tycho", "Katja", "Dogmeat" };
+    for (int map = 0; map < MAP_COUNT && getPartyMemberCount() < 5; map++) {
+        char name[32] = "";
+        if (map_get_name_idx(name, map) == -1 || map_load_idx(map) == -1) continue;
+        std::vector<Object*> found;
+        for (Object* obj = obj_find_first(); obj != NULL; obj = obj_find_next()) {
+            if (PID_TYPE(obj->pid) != OBJ_TYPE_CRITTER || critter_is_dead(obj) || isPartyMember(obj)) continue;
+            for (const char* wanted : names) {
+                if (strcmp(proto_name(obj->pid), wanted) == 0) found.push_back(obj);
+            }
+        }
+        for (Object* obj : found) {
+            int rc = partyMemberAdd(obj);
+            if (isPartyMember(obj)) {
+                partyPids.push_back(obj->pid);
+                obj_attempt_placement(obj, obj_dude->tile, obj_dude->elevation, 1);
+                fprintf(stderr, "PARTY %s (%x) from map %d, rc %d, now %d\n", proto_name(obj->pid), obj->pid, map, rc, getPartyMemberCount());
+            }
+        }
+    }
+}
+
+static void selftest_party(int first, int last)
+{
+    partyPids.clear();
+    party_recruit();
+    isParty = true;
+    for (int map = first; map <= last; map++) {
+        char name[32] = "";
+        if (map_get_name_idx(name, map) == -1) continue;
+        if (getPartyMemberCount() < 3) {
+            partyPids.clear();
+            party_recruit();
+        }
+
+        snprintf(where, sizeof(where), "map %d %s", map, name);
+        setPhase(PHASE_IDLE);
+        if (map_load_idx(map) == -1) continue;
+        boost(true);
+        for (int pid : partyPids) {
+            Object* member = partyMemberFindObjFromPid(pid);
+            if (member != NULL) critter_adjust_hits(member, 999);
+        }
+        party_check("arriving", true);
+        // Without keys a fight which starts by itself never ends.
+        setPhase(PHASE_COMBAT);
+        frames(20);
+        if (!isInCombat()) party_save_and_load("walking", true);
+
+        for (int fight = 0; fight < 3; fight++) {
+            std::vector<Object*> list;
+            for (Object* obj = obj_find_first_at(map_elevation); obj != NULL; obj = obj_find_next_at()) {
+                if (PID_TYPE(obj->pid) == OBJ_TYPE_CRITTER && obj != obj_dude && !isPartyMember(obj) && !critter_is_dead(obj)) list.push_back(obj);
+            }
+            if (list.empty()) break;
+            Object* enemy = list[rnd((int)list.size())];
+            obj_attempt_placement(obj_dude, enemy->tile, enemy->elevation, 3);
+            snprintf(where, sizeof(where), "map %d %s fight %d with %s", map, name, fight, object_name(enemy));
+            enemy->data.critter.combat.team = 3;
+            STRUCT_664980 attack;
+            memset(&attack, 0, sizeof(attack));
+            attack.attacker = enemy;
+            attack.defender = obj_dude;
+            attack.maxDamage = 30000;
+            setPhase(PHASE_COMBAT);
+            scripts_request_combat(&attack);
+            scripts_check_state();
+            frames(60);
+            party_check("after the fight", false);
+            if (map_get_index_number() != map) break;
+        }
+        fprintf(stderr, "PARTY ok map %d %s members %d saves %d\n", map, name, getPartyMemberCount() - 1, partySaves);
     }
 }
 
@@ -1557,6 +1729,11 @@ static void selftest_tour(const char* kind, int first, int last)
                 }
             }
         }
+        return;
+    }
+
+    if (strcmp(kind, "party") == 0) {
+        selftest_party(first, last);
         return;
     }
 
