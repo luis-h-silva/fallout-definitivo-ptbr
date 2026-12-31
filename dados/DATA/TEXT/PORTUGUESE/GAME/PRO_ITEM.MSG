@@ -316,7 +316,7 @@
 {15801}{}{Este painel guarda uma variedade de ferramentas acima da popular bancada.}
 {15900}{}{Coquetel Molotov}
 {15901}{}{Uma granada inflamável caseira. FOR mín.: 3.}
-{16000}{}{Bastão Elétrico para Gado}
+{16000}{}{Bastão Elétrico}
 {16001}{}{Um bastão elétrico para gado modelo Farmer's Best Friend, da Wattz Electronics. Usa células de energia pequenas. FOR mín.: 4.}
 {16100}{}{Red Ryder BB Gun}
 {16101}{}{Uma arma de pressão Red Ryder. A clássica. FOR mín.: 3.}

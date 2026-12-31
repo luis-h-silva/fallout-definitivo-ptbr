@@ -5,6 +5,7 @@
 #include <string.h>
 
 #include "plib/gnw/debug.h"
+#include "plib/gnw/textmap.h"
 #include "plib/gnw/gnw.h"
 
 namespace fallout {
@@ -87,6 +88,9 @@ static void* my_malloc(size_t size)
         if (block != NULL) {
             // NOTE: Uninline.
             ptr = mem_prep_block(block, size);
+
+            // PT-BR: this memory could be a picture with texts before.
+            textMapForget(block, size);
 
             num_blocks++;
             if (num_blocks > max_blocks) {

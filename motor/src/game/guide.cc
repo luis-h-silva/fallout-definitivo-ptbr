@@ -90,6 +90,9 @@ namespace fallout {
 #define GUIDE_MESSAGE_SUBJECT 610
 #define GUIDE_MESSAGE_TIP 640
 #define GUIDE_MESSAGE_TIP_TEXT 650
+// Tips after the first ten.
+#define GUIDE_MESSAGE_MORE_TIPS 680
+#define GUIDE_MESSAGE_MORE_TIPS_TEXT 690
 // Replace the text when the player does not have the item from it.
 #define GUIDE_MESSAGE_TIP_NO_STIMPAK 670
 #define GUIDE_MESSAGE_TIP_NO_ANTIDOTE 671
@@ -113,6 +116,10 @@ typedef enum GuideTip {
     GUIDE_TIP_ITEMS,
     GUIDE_TIP_NEW_PLAYER,
     GUIDE_TIP_WEAPON,
+    GUIDE_TIP_WORLD_MAP,
+    GUIDE_TIP_ARRIVAL,
+    GUIDE_TIP_TOWN_MAP,
+    GUIDE_TIP_QUESTIONS,
     GUIDE_TIP_COUNT,
 } GuideTip;
 
@@ -127,6 +134,12 @@ static MessageList guide_message_file;
 
 // When the last tip was closed.
 static unsigned int tip_time = 0;
+
+// Places on the screen which blink while the card is open.
+static std::vector<Rect> marks;
+
+// Window of the world map or of the dialogue while a tip is shown there, or -1.
+static int map_win = -1;
 
 static bool load_messages()
 {
@@ -244,7 +257,7 @@ static bool has_stimpak()
         || inven_pid_quantity_carried(obj_dude, PROTO_ID_SUPER_STIMPACK) > 0;
 }
 
-// Parts of the panel which blink while the card is open.
+// Parts of the panel this tip tells about.
 static int get_tip_marks(int tip)
 {
     switch (tip) {
@@ -278,7 +291,78 @@ static int get_tip_message(int tip)
         }
         break;
     }
-    return GUIDE_MESSAGE_TIP_TEXT + tip;
+    return tip < 10 ? GUIDE_MESSAGE_TIP_TEXT + tip : GUIDE_MESSAGE_MORE_TIPS_TEXT + tip - 10;
+}
+
+// Frames are thin windows, so nothing can cover them.
+static void draw_marks(bool on)
+{
+    static std::vector<int> windows;
+
+    for (size_t index = 0; index < windows.size(); index++) {
+        win_delete(windows[index]);
+    }
+    windows.clear();
+
+    if (!on) {
+        return;
+    }
+
+    for (size_t index = 0; index < marks.size(); index++) {
+        int x = marks[index].ulx - 2;
+        int y = marks[index].uly - 2;
+        int width = marks[index].lrx - marks[index].ulx + 5;
+        int height = marks[index].lry - marks[index].uly + 5;
+        int sides[4][4] = {
+            { x, y, width, 2 },
+            { x, y + height - 2, width, 2 },
+            { x, y + 2, 2, height - 4 },
+            { x + width - 2, y + 2, 2, height - 4 },
+        };
+        for (int side = 0; side < 4; side++) {
+            int win = win_add(sides[side][0], sides[side][1], sides[side][2], sides[side][3], colorTable[32747], WINDOW_MOVE_ON_TOP);
+            if (win != -1) {
+                windows.push_back(win);
+                win_draw(win);
+            }
+        }
+    }
+}
+
+// On the world map the card is above or below of things it tells about.
+static void find_card_place(int width, int height, int* x, int* y)
+{
+    *x = GUIDE_CARD_X;
+    *y = GUIDE_CARD_Y;
+
+    Rect map;
+    if (map_win == -1 || win_get_rect(map_win, &map) != 0) {
+        return;
+    }
+
+    *x = map.ulx + 32;
+    int places[2] = { map.uly + 30, map.uly + 455 - height };
+    int covered[2] = { 0, 0 };
+    for (int place = 0; place < 2; place++) {
+        for (size_t index = 0; index < marks.size(); index++) {
+            if (marks[index].lry + 4 >= places[place]
+                && marks[index].uly - 4 < places[place] + height
+                && marks[index].ulx - 4 < *x + width) {
+                covered[place]++;
+            }
+        }
+    }
+
+    int place = covered[1] < covered[0] ? 1 : 0;
+    *y = places[place];
+
+    for (size_t index = marks.size(); index-- > 0;) {
+        if (marks[index].lry + 4 >= *y
+            && marks[index].uly - 4 < *y + height
+            && marks[index].ulx - 4 < *x + width) {
+            marks.erase(marks.begin() + index);
+        }
+    }
 }
 
 // Draws text of a card, `|` separates paragraphs. Steps ("1. ...") have numbers
@@ -347,11 +431,15 @@ static int open_card(int tip)
         112, // scroungr.frm
         3, // charisma.frm
         86, // sharpsht.frm
+        113, // explorer.frm
+        115, // pathfndr.frm
+        117, // scout.frm
+        42, // speech.frm
     };
 
     char title[64];
     char text[512];
-    if (get_text(GUIDE_MESSAGE_TIP + tip, title, sizeof(title)) == NULL
+    if (get_text(tip < 10 ? GUIDE_MESSAGE_TIP + tip : GUIDE_MESSAGE_MORE_TIPS + tip - 10, title, sizeof(title)) == NULL
         || get_text(get_tip_message(tip), text, sizeof(text)) == NULL) {
         return -1;
     }
@@ -425,7 +513,10 @@ static int open_card(int tip)
 
         int width = (int)columns.size();
         int height = (int)rows.size();
-        win = win_add(GUIDE_CARD_X, GUIDE_CARD_Y, width, height, 256, WINDOW_MODAL | WINDOW_DONT_MOVE_TOP);
+        int card_x;
+        int card_y;
+        find_card_place(width, height, &card_x, &card_y);
+        win = win_add(card_x, card_y, width, height, 256, WINDOW_MODAL | WINDOW_DONT_MOVE_TOP);
         if (win != -1) {
             unsigned char* buf = win_get_buf(win);
             for (int row = 0; row < height; row++) {
@@ -504,17 +595,28 @@ static int show_card(int tip)
         }
     }
 
+    if (map_win == -1) {
+        Rect areas[INTERFACE_MARKS_COUNT];
+        int areas_count = intface_get_mark_areas(get_tip_marks(tip), areas);
+        marks.assign(areas, areas + areas_count);
+    }
+
     int rc = -1;
     int win = open_card(tip);
     if (win != -1) {
-        bool bk_was_enabled = map_disable_bk_processes();
-        cycle_disable();
-        bool mouse_3d_was_on = gmouse_3d_is_on();
-        if (mouse_3d_was_on) {
-            gmouse_3d_off();
+        bool bk_was_enabled = false;
+        bool mouse_3d_was_on = false;
+        // These screens stop everything themselves.
+        if (map_win == -1) {
+            bk_was_enabled = map_disable_bk_processes();
+            cycle_disable();
+            mouse_3d_was_on = gmouse_3d_is_on();
+            if (mouse_3d_was_on) {
+                gmouse_3d_off();
+            }
+            gmouse_set_cursor(MOUSE_CURSOR_ARROW);
+            ShadeScreen(false);
         }
-        gmouse_set_cursor(MOUSE_CURSOR_ARROW);
-        ShadeScreen(false);
 
         int width = win_width(win);
         int height = win_height(win);
@@ -549,7 +651,6 @@ static int show_card(int tip)
         kb_clear();
         flush_input_buffer();
         unsigned int start_time = 0;
-        int marks = get_tip_marks(tip);
         bool is_marked = false;
         for (int frame = 0; rc == -1; frame++) {
             sharedFpsLimiter.mark();
@@ -572,7 +673,7 @@ static int show_card(int tip)
             bool mark = rc == -1 && elapsed_time(start_time) % 1000 < 650;
             if (mark != is_marked) {
                 is_marked = mark;
-                intface_mark(marks, is_marked);
+                draw_marks(is_marked);
             }
 
             if (key_code == KEY_F12) {
@@ -591,15 +692,17 @@ static int show_card(int tip)
             sharedFpsLimiter.throttle();
         }
 
-        intface_mark(marks, false);
+        draw_marks(false);
         win_delete(win);
-        tile_refresh_display();
-        if (mouse_3d_was_on) {
-            gmouse_3d_on();
-        }
-        cycle_enable();
-        if (bk_was_enabled) {
-            map_enable_bk_processes();
+        if (map_win == -1) {
+            tile_refresh_display();
+            if (mouse_3d_was_on) {
+                gmouse_3d_on();
+            }
+            cycle_enable();
+            if (bk_was_enabled) {
+                map_enable_bk_processes();
+            }
         }
     }
 
@@ -641,6 +744,42 @@ void guide_tell_new_player()
     }
 }
 
+static bool show_map_tip(int tip, int win, const Rect* areas, int areas_count)
+{
+    if (!is_tip_new(tip) || game_user_wants_to_quit != 0) {
+        return false;
+    }
+
+    Rect map;
+    win_get_rect(win, &map);
+
+    marks.assign(areas, areas + areas_count);
+    for (size_t index = 0; index < marks.size(); index++) {
+        rectOffset(&(marks[index]), map.ulx, map.uly);
+    }
+
+    map_win = win;
+    show_tip(tip);
+    map_win = -1;
+    return true;
+}
+
+bool guide_tell_world_map(int win, const Rect* player, bool is_arrival)
+{
+    return show_map_tip(GUIDE_TIP_WORLD_MAP, win, player, 1)
+        || (is_arrival && show_map_tip(GUIDE_TIP_ARRIVAL, win, player, 1));
+}
+
+bool guide_tell_questions(int win, const Rect* reply)
+{
+    return show_map_tip(GUIDE_TIP_QUESTIONS, win, reply, 1);
+}
+
+bool guide_tell_town_map(int win, const Rect* entrances, int entrances_count)
+{
+    return show_map_tip(GUIDE_TIP_TOWN_MAP, win, entrances, entrances_count);
+}
+
 void guide_check_tips()
 {
     static unsigned int check_time = 0;
@@ -671,7 +810,7 @@ void guide_check_tips()
         return;
     }
 
-    for (int tip = 0; tip < GUIDE_TIP_COUNT; tip++) {
+    for (int tip = 0; tip < GUIDE_TIP_WORLD_MAP; tip++) {
         // Some of them count time, so always ask.
         bool is_needed = is_tip_needed(tip) || is_forced;
         if (is_needed && is_tip_new(tip)) {

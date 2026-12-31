@@ -4,6 +4,8 @@
 #include "game/object_types.h"
 #include "plib/db/db.h"
 
+#include "plib/gnw/rect.h"
+
 namespace fallout {
 
 #define INTERFACE_BAR_WIDTH 640
@@ -61,14 +63,15 @@ void intface_use_item();
 int intface_is_item_right_hand();
 int intface_get_current_item(Object** itemPtr);
 
-// Parts of the panel, see `intface_mark`.
+// Parts of the panel, see `intface_get_mark_areas`.
+#define INTERFACE_MARKS_COUNT 4
 #define INTERFACE_MARK_INVENTORY 0x01
 #define INTERFACE_MARK_POINTS 0x02
 #define INTERFACE_MARK_ITEM 0x04
 #define INTERFACE_MARK_CHARACTER 0x08
 
-// Draws bright frames around parts of the panel or removes them.
-void intface_mark(int parts, bool on);
+// Finds where these parts are on the screen, returns their number.
+int intface_get_mark_areas(int parts, Rect* areas);
 
 // The number of HD texts on the item button, there are three at most: the name
 // of the attack, `PA` and its cost.

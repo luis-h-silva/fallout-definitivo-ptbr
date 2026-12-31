@@ -1427,7 +1427,8 @@ static void op_obj_can_see_obj(Program* program)
     int result = 0;
 
     if (object1 != NULL && object2 != NULL) {
-        if (object2->tile != -1) {
+        // PT-BR: floors are compared too, critters attacked through the ceiling.
+        if (object2->tile != -1 && object1->elevation == object2->elevation) {
             // NOTE: Looks like dead code, I guess these checks were incorporated
             // into higher level functions, but this code left intact.
             if (object2 == obj_dude) {
@@ -1481,6 +1482,12 @@ static void op_attack(Program* program)
 
     Object* self = scr_find_obj_from_program(program);
     if (self == NULL) {
+        program->flags &= ~PROGRAM_FLAG_0x20;
+        return;
+    }
+
+    // PT-BR: some scripts attack without looking where the target is.
+    if (self->elevation != target->elevation) {
         program->flags &= ~PROGRAM_FLAG_0x20;
         return;
     }

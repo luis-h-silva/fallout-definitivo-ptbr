@@ -120,7 +120,7 @@
 {7500}{}{Invasor}
 {7600}{}{Ian}
 {7700}{}{Olho Flutuante}
-{7800}{}{Pig Rat}
+{7800}{}{Rato-Porco}
 {7801}{}{}
 {7900}{}{Killian Darkwater}
 {8000}{}{Lars}
@@ -266,7 +266,7 @@
 {17501}{}{}
 {17600}{}{Mantis Grande}
 {17601}{}{}
-{17700}{}{Pig Rat Malvado}
+{17700}{}{Rato-Porco Malvado}
 {17701}{}{}
 {17800}{}{Fazendeiro}
 {17801}{}{}

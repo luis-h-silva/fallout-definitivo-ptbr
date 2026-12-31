@@ -15,6 +15,7 @@
 #include "game/game.h"
 #include "game/gmouse.h"
 #include "game/gsound.h"
+#include "game/guide.h"
 #include "game/intface.h"
 #include "game/item.h"
 #include "game/lip_sync.h"
@@ -191,6 +192,7 @@ static void about_clear_display(unsigned char should_redraw);
 static void about_reset_string();
 static void about_process_string();
 static int about_lookup_phrase(const char* search, bool isWhole);
+static void about_reply(int message_list_id, int message_id);
 static int about_lookup_word(const char* search);
 static int about_lookup_name(const char* search);
 
@@ -498,6 +500,10 @@ static int about_input_index;
 
 // 0x58DAA0
 static int about_old_font;
+
+// PT-BR: the last question, it stays in the field until something else is typed.
+static std::string about_question;
+static bool about_is_answered = false;
 
 // 0x58DAA4
 static int reviewOldFont;
@@ -3834,6 +3840,15 @@ static void about_loop()
         return;
     }
 
+    about_is_answered = false;
+
+    Rect reply;
+    reply.ulx = GAME_DIALOG_REPLY_WINDOW_X;
+    reply.uly = GAME_DIALOG_REPLY_WINDOW_Y;
+    reply.lrx = reply.ulx + GAME_DIALOG_REPLY_WINDOW_WIDTH - 1;
+    reply.lry = reply.uly + GAME_DIALOG_REPLY_WINDOW_HEIGHT - 1;
+    guide_tell_questions(dialogueBackWindow, &reply);
+
     beginTextInput();
 
     while (1) {
@@ -3866,6 +3881,7 @@ static int about_process_input(int input)
 
     switch (input) {
     case KEY_BACKSPACE:
+        about_is_answered = false;
         if (about_input_index > 0) {
             about_input_index--;
             about_input_string[about_input_index] = about_input_cursor;
@@ -3886,6 +3902,12 @@ static int about_process_input(int input)
     default:
         // PT-BR: arrows and other keys without a character were added too.
         text_font(101);
+        if (isTextCharacter(input) && text_char_width(input) > 0 && about_is_answered) {
+            // A new question.
+            about_is_answered = false;
+            about_reset_string();
+        }
+
         if (isTextCharacter(input) && text_char_width(input) > 0 && about_input_index < 126) {
             about_input_string[about_input_index] = '_';
 
@@ -3982,9 +4004,11 @@ static void about_process_string()
     if (about_input_string[0] != '\0') {
         // PT-BR: "chip de agua" is one subject, so the whole text goes first.
         std::string text = about_input_string;
+        std::string words = text;
+        about_question = text;
         found = about_lookup_phrase(text.c_str(), true);
 
-        tok = found ? NULL : strtok(about_input_string, delimeters);
+        tok = found ? NULL : strtok(&(words[0]), delimeters);
         while (tok != NULL) {
             if (about_lookup_word(tok) || about_lookup_name(tok)) {
                 found = 1;
@@ -4015,10 +4039,7 @@ static void about_process_string()
                         if (str != NULL && compat_stricmp(str, "error") != 0) {
                             random_msg_num--;
                             if (random_msg_num == 0) {
-                                strncpy(dialogBlock.replyText, scr_get_msg_str_speech(scr->scr_script_idx + 1, message_id, 1), sizeof(dialogBlock.replyText) - 1);
-                                *(dialogBlock.replyText + sizeof(dialogBlock.replyText) - 1) = '\0';
-                                gdialog_unhide_reply();
-                                gDialogProcessReply();
+                                about_reply(scr->scr_script_idx + 1, message_id);
                             }
                         }
                     }
@@ -4037,10 +4058,7 @@ static void about_process_string()
                             if (str != NULL && compat_stricmp(str, "error") != 0) {
                                 random_msg_num--;
                                 if (random_msg_num == 0) {
-                                    strncpy(dialogBlock.replyText, scr_get_msg_str_speech(1, message_id, 1), sizeof(dialogBlock.replyText) - 1);
-                                    *(dialogBlock.replyText + sizeof(dialogBlock.replyText) - 1) = '\0';
-                                    gdialog_unhide_reply();
-                                    gDialogProcessReply();
+                                    about_reply(1, message_id);
                                 }
                             }
                         }
@@ -4050,7 +4068,10 @@ static void about_process_string()
         }
     }
 
-    about_reset_string();
+    // PT-BR: the field was cleaned here, it looked like the question was ignored.
+    about_is_answered = about_input_index > 0;
+    about_input_string[about_input_index] = about_input_cursor;
+    about_input_string[about_input_index + 1] = '\0';
     about_update_display(1);
 }
 
@@ -4079,6 +4100,24 @@ static std::string about_normalize(const char* text)
     if (result[result.size() - 1] != ' ') {
         result += ' ';
     }
+
+    // "Khan" is the same as "Khans".
+    for (size_t index = result.find("s "); index != std::string::npos; index = result.find("s ", index + 1)) {
+        size_t begin = result.rfind(' ', index);
+        if (index - begin > 3) {
+            result.erase(index, 1);
+        }
+    }
+
+    // "Hub" is the same as "O Hub".
+    static const char* const articles[] = { " o ", " a ", " os ", " as ", " the " };
+    for (size_t index = 0; index < sizeof(articles) / sizeof(*articles); index++) {
+        size_t length = strlen(articles[index]);
+        if (result.size() > length && result.compare(0, length, articles[index]) == 0) {
+            result.erase(0, length - 1);
+            break;
+        }
+    }
     return result;
 }
 
@@ -4096,10 +4135,23 @@ static bool about_is_same(const char* first, const char* second)
     return about_normalize(first) == about_normalize(second);
 }
 
+// The answer begins with the question ("Junktown? ..."). Many answers are the same
+// and nothing on the screen told that this one is new.
 static void about_reply(int message_list_id, int message_id)
 {
-    strncpy(dialogBlock.replyText, scr_get_msg_str_speech(message_list_id, message_id, 1), sizeof(dialogBlock.replyText) - 1);
-    *(dialogBlock.replyText + sizeof(dialogBlock.replyText) - 1) = '\0';
+    std::string question = about_question;
+    while (!question.empty() && (question.back() == ' ' || question.back() == '?' || question.back() == '.' || question.back() == '!')) {
+        question.pop_back();
+    }
+    if (!question.empty()) {
+        unsigned char first = (unsigned char)question[0];
+        if ((first >= 'a' && first <= 'z') || (first >= 0xE0 && first != 0xF7 && first != 0xFF)) {
+            question[0] = (char)(first - 0x20);
+        }
+        question += "? ";
+    }
+
+    snprintf(dialogBlock.replyText, sizeof(dialogBlock.replyText), "%s%s", question.c_str(), scr_get_msg_str_speech(message_list_id, message_id, 1));
     gdialog_unhide_reply();
     gDialogProcessReply();
 }
@@ -4181,10 +4233,7 @@ static int about_lookup_word(const char* search)
         return 0;
     }
 
-    strncpy(dialogBlock.replyText, scr_get_msg_str_speech(message_list_id, found, 1), sizeof(dialogBlock.replyText) - 1);
-    *(dialogBlock.replyText + sizeof(dialogBlock.replyText) - 1) = '\0';
-    gdialog_unhide_reply();
-    gDialogProcessReply();
+    about_reply(message_list_id, found);
     return 1;
 }
 
@@ -4232,10 +4281,7 @@ static int about_lookup_name(const char* search)
             if (str != NULL && compat_stricmp(str, "error") != 0) {
                 random_msg_num--;
                 if (random_msg_num == 0) {
-                    strncpy(dialogBlock.replyText, scr_get_msg_str_speech(scr->scr_script_idx + 1, message_id, 1), sizeof(dialogBlock.replyText) - 1);
-                    *(dialogBlock.replyText + sizeof(dialogBlock.replyText) - 1) = '\0';
-                    gdialog_unhide_reply();
-                    gDialogProcessReply();
+                    about_reply(scr->scr_script_idx + 1, message_id);
                     return 1;
                 }
             }
@@ -4255,10 +4301,7 @@ static int about_lookup_name(const char* search)
                 if (str != NULL && compat_stricmp(str, "error") != 0) {
                     random_msg_num--;
                     if (random_msg_num == 0) {
-                        strncpy(dialogBlock.replyText, scr_get_msg_str_speech(1, message_id, 1), sizeof(dialogBlock.replyText) - 1);
-                        *(dialogBlock.replyText + sizeof(dialogBlock.replyText) - 1) = '\0';
-                        gdialog_unhide_reply();
-                        gDialogProcessReply();
+                        about_reply(1, message_id);
                         return 1;
                     }
                 }

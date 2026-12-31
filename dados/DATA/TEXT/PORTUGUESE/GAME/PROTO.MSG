@@ -88,7 +88,7 @@
 {453}{}{Supermutantes}
 {454}{}{Necróticos}
 {455}{}{Brahmin}
-{456}{}{Escorpiões Radioativos}
+{456}{}{Escorpiões}
 {457}{}{Ratos}
 {458}{}{Flutuadores}
 {459}{}{Centauros}

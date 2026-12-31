@@ -18,7 +18,7 @@
 {14}{}{Sem item}
 {15}{}{Dano:}
 {16}{}{Alc.:}
-{17}{}{Munição:}
+{17}{}{Mun.:}
 {18}{}{(Não vestido)}
 {19}{}{Você não tem pontos de ação suficientes para usar o inventário.}
 {20}{}{Peso Total:}
@@ -31,3 +31,12 @@
 {27}{}{Certo, é uma boa troca.}
 {28}{}{Não, a sua oferta não é boa o bastante.}
 {29}{}{Você ganha %d pontos de experiência por usar com sucesso a sua perícia Roubar.}
+
+# Nomes curtos de munição, para quando o nome inteiro não cabe no quadro (1000 + número do item).
+{1014}{}{Explosivo}
+{1031}{}{.44 JHP}
+{1032}{}{Combustível}
+{1038}{}{Cél. Pequena}
+{1039}{}{Microfusão}
+{1095}{}{Calibre 12}
+{1111}{}{.44 FMJ}

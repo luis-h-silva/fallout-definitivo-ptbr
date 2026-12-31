@@ -1238,7 +1238,7 @@ static void PipStatus(int a1)
         const char* text1 = getmsg(&pipboy_message_file, &pipmesg, 210);
         const char* text2 = getmsg(&pipboy_message_file, &pipmesg, 700 + 10 * location);
         char formattedText[1024];
-        snprintf(formattedText, sizeof(formattedText), "%s %s", text2, text1);
+        snprintf(formattedText, sizeof(formattedText), "%s: %s", text1, text2);
         pip_print(formattedText, PIPBOY_TEXT_STYLE_UNDERLINE, colorTable[992]);
 
         if (bottom_line >= 3) {
@@ -2501,5 +2501,62 @@ static void pip_note()
         pip_days_left(game_global_vars[GVAR_VAULT_WATER]);
     }
 }
+
+#ifdef FALLOUT_SELFTEST
+void pipboy_selftest(void (*show)(const char* name))
+{
+    char name[80];
+
+    for (int location = 0; location < QUEST_LOCATION_COUNT; location++) {
+        for (int quest = 0; quest < QUEST_PER_LOCATION_COUNT; quest++) {
+            if (sthreads[location][quest] != 0) {
+                game_global_vars[sthreads[location][quest]] = 1;
+            }
+        }
+    }
+
+    if (StartPipboy(PIPBOY_OPEN_INTENT_UNSPECIFIED) == -1) {
+        return;
+    }
+
+    for (int location = 0; location < QUEST_LOCATION_COUNT; location++) {
+        PipStatus(1024);
+        mouse_x = 300;
+        PipStatus(location + 1);
+        snprintf(name, sizeof(name), "pipboy-missoes-%d", location);
+        show(name);
+    }
+
+    // Titles are in one column, there is place only for some of them.
+    for (int disk = 0; disk < HOLODISK_COUNT; disk++) {
+        for (int index = 0; index < HOLODISK_COUNT; index++) {
+            game_global_vars[holodisks[index]] = index >= disk && index < disk + 6 ? 1 : 0;
+        }
+        PipStatus(1024);
+        snprintf(name, sizeof(name), "pipboy-status-%d", disk);
+        show(name);
+        mouse_x = 500;
+        PipStatus(1);
+        for (int page = 0; page < 30; page++) {
+            snprintf(name, sizeof(name), "pipboy-disco-%d-%d", disk, page);
+            show(name);
+            if (view_page >= holopages) {
+                break;
+            }
+            PipStatus(1026);
+        }
+    }
+
+    PipAutomaps(1024);
+    show("pipboy-mapas");
+    PipArchives(1024);
+    show("pipboy-arquivos");
+    if (critter_can_obj_dude_rest()) {
+        PipAlarm(1024);
+        show("pipboy-descanso");
+    }
+    EndPipboy();
+}
+#endif
 
 } // namespace fallout

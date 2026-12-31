@@ -6,11 +6,26 @@
 - Guia do jogo com seis páginas: primeiros passos, botões e teclas, luta, personagem, viagem e o que o mod acrescenta. Fica no menu do ESC, nas opções do mod e no convite que aparece em jogo novo.
 - Dicas durante a partida, no papel com o desenho do Vault Boy do próprio jogo. Cada uma aparece uma vez, na primeira hora em que serve: item no chão, luta, nível novo, vida baixa e outras.
 - As dicas dizem o que fazer passo a passo, com a tecla certa, e a parte do painel de que elas falam pisca: o inventário, a arma, os pontos de ação ou a ficha.
+- No mapa do mundo, uma dica explica como viajar, outra aparece quando você chega a um lugar e outra no desenho da cidade. O triângulo verde pisca, porque é nele que se clica para entrar, e o jogo original não conta isso.
 - A dica muda conforme o que você tem. Sem Stimpak, ela ensina a fugir e descansar. A de recarregar só aparece quando há munição na mochila.
 - A dica pausa o jogo, fica no canto de cima, à esquerda, e fecha no botão ou com ENTER, ESC ou ESPAÇO. Dá para desligar na própria dica ou nas opções do mod.
 
 ### Luta
+- O personagem levava um tiro ao entrar num lugar, sem inimigo por perto. Um bicho de outro andar pedia a luta, não entrava nela, e o ataque dele era feito pelo próprio personagem, em si mesmo. Acontecia no Refúgio 15. O defeito era do original.
+- Personagens e bichos de andares diferentes não se veem, não se ouvem e não se atacam mais através do teto. O defeito era do original.
 - O personagem podia ficar sem a arma na mão depois de trocar de mão (B) no meio de um tiro, desvio ou queda. O clique para atirar não fazia nada, e só golpe corpo a corpo funcionava. Agora o jogo confere a mão antes de cada ataque e corrige sozinho.
+
+### Textos legíveis
+- Holodiscos: 302 linhas passavam da borda da tela do Pip-Boy, e algumas saíam da janela. Agora todas cabem.
+- Ficha, aba Mortes: o número ficava por cima dos nomes compridos, como "Escorpiões Radioativos".
+- Inventário: nomes compridos ocupam duas linhas, e a munição e o peso total aparecem inteiros. Antes, "Célula de Energia Pequena" e outros eram cortados.
+- "Rato-Porco" estava em inglês ("Pig Rat").
+- Títulos que seguiam a ordem do inglês: "Mortes: Ratos" e "Status: Shady Sands", e não mais "Ratos Mortes" e "Shady Sands Status".
+
+### Me fale sobre
+- A resposta começa com a pergunta ("Junktown? Fica a sudoeste..."), e a pergunta continua no campo até você digitar outra. Antes, o campo se apagava e parecia que nada tinha acontecido.
+- "Hub" acha "O Hub", e "khan" acha "Khans".
+- Uma dica explica a janela na primeira vez.
 
 ### Textos em HD
 - Ao trocar de mão (B) ou de ataque (N), o nome do ataque anterior ficava por baixo do novo, e "DESARMADO" aparecia embaralhado. O mesmo podia acontecer em outras telas que trocam de imagem.

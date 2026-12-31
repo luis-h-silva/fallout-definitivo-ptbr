@@ -2911,4 +2911,36 @@ static int EraseSave()
     return 0;
 }
 
+#ifdef FALLOUT_SELFTEST
+void loadsave_selftest(void (*show)(const char* name))
+{
+    if (LSGameStart(LOAD_SAVE_WINDOW_TYPE_LOAD_GAME) == -1) {
+        return;
+    }
+
+    char name[80];
+    slot_cursor = 0;
+    for (int map = 0; map < MAP_COUNT; map++) {
+        for (int elevation = 0; elevation < ELEVATION_COUNT; elevation++) {
+            LSstatus[0] = SLOT_STATE_OCCUPIED;
+            LoadSaveSlotData* ptr = &(LSData[0]);
+            strcpy(ptr->characterName, "WWWWWWWWWWW");
+            memset(ptr->description, 0, sizeof(ptr->description));
+            memset(ptr->description, 'W', sizeof(ptr->description) - 1);
+            ptr->gameMonth = map % 12 + 1;
+            ptr->gameDay = 28;
+            ptr->gameYear = 2162;
+            ptr->gameTime = 600 * 60 * 22;
+            ptr->map = map;
+            ptr->elevation = elevation;
+            ShowSlotList(0);
+            DrawInfoBox(0);
+            snprintf(name, sizeof(name), "carregar-%d-%d", map, elevation);
+            show(name);
+        }
+    }
+    LSGameEnd(LOAD_SAVE_WINDOW_TYPE_LOAD_GAME);
+}
+#endif
+
 } // namespace fallout

@@ -90,7 +90,7 @@
 #
 # Abbreviated Derived/Non Derived stat names
 #
-{300}{}{Pts. de Vida}
+{300}{}{Pts. Vida}
 {301}{}{Pts. de Ação }
 {302}{}{Cl. Armadura}
 {303}{}{Dano Desarmado}

@@ -77,6 +77,16 @@
 # Sem o item da dica.
 {670}{}{Você está sem Stimpak. Afaste-se do inimigo ou fuja até a borda do mapa.|Depois da luta, aperte Z para descansar.}
 {671}{}{Você perde vida aos poucos até o veneno passar.|Procure um médico ou compre um Antídoto.}
+# No mapa do mundo.
+{680}{}{Mapa do mundo}
+{690}{}{O triângulo verde é você.|1. Clique no mapa ou no nome de um lugar, na lista, para viajar.|2. Ao chegar, clique no triângulo verde para entrar.|Viajar gasta dias.}
+{681}{}{Você chegou}
+{691}{}{Clique no triângulo verde para entrar neste lugar.|Clicar fora dele faz você andar mais um pouco.}
+{682}{}{Entrar ou viajar}
+{692}{}{1. Cada triângulo verde é uma entrada. Clique em um deles para entrar.|2. Para viajar a outro lugar, clique em CIDADE/MUNDO, embaixo da lista.}
+# Na conversa.
+{683}{}{Me fale sobre}
+{693}{}{1. Digite o nome de uma pessoa, de um lugar ou de uma coisa.|2. Aperte Enter. A resposta aparece no quadro que está piscando.|Nem todo mundo sabe de tudo. Esc fecha.}
 # Botões.
 {660}{}{VER O GUIA}
 {661}{}{FECHAR}
@@ -134,7 +144,7 @@
 {784}{}{*Sair do lugar}
 {785}{}{Ande até a grade desenhada no chão, na borda do mapa.}
 {786}{}{*Mapa do mundo}
-{787}{}{Clique no destino para viajar. A viagem gasta dias e pode ter encontros no caminho.}
+{787}{}{Clique no destino para viajar. Ao chegar, clique no triângulo verde para entrar. A viagem gasta dias e pode ter encontros no caminho.}
 {788}{}{*Conversar}
 {789}{}{Escolha a resposta com o mouse ou pelo número. Falar com todo mundo rende tarefas e pistas.}
 

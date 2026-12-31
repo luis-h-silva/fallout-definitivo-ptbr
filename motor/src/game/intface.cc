@@ -1549,53 +1549,29 @@ int intface_get_texts_count()
     return std::max(textMapGetCount(itemButtonUp, sizeof(itemButtonUp)), textMapGetCount(itemButtonDown, sizeof(itemButtonDown)));
 }
 
-void intface_mark(int parts, bool on)
+int intface_get_mark_areas(int parts, Rect* areas)
 {
-    static const int areas[4][4] = {
+    static const int parts_areas[INTERFACE_MARKS_COUNT][4] = {
         { 211, 41, 32, 21 }, // inventory button
         { 314, 12, 94, 9 }, // action points
         { 267, 26, 188, 67 }, // item
         { 526, 59, 41, 19 }, // character button
     };
-    // Four thin windows around a part, buttons can not cover them.
-    static int windows[4][4];
-    static bool shown[4];
 
-    if (interfaceWindow == -1) {
-        return;
-    }
-
+    int count = 0;
     Rect bar;
-    win_get_rect(interfaceWindow, &bar);
-
-    for (int index = 0; index < 4; index++) {
-        if ((parts & (1 << index)) == 0 || on == shown[index]) {
-            continue;
-        }
-
-        shown[index] = on;
-        if (!on) {
-            for (int side = 0; side < 4; side++) {
-                win_delete(windows[index][side]);
+    if (win_get_rect(interfaceWindow, &bar) == 0) {
+        for (int index = 0; index < INTERFACE_MARKS_COUNT; index++) {
+            if ((parts & (1 << index)) != 0) {
+                Rect* area = &(areas[count++]);
+                area->ulx = bar.ulx + gInterfaceBarContentOffset + parts_areas[index][0];
+                area->uly = bar.uly + parts_areas[index][1];
+                area->lrx = area->ulx + parts_areas[index][2] - 1;
+                area->lry = area->uly + parts_areas[index][3] - 1;
             }
-            continue;
-        }
-
-        int x = bar.ulx + areas[index][0] + gInterfaceBarContentOffset - 2;
-        int y = bar.uly + areas[index][1] - 2;
-        int width = areas[index][2] + 4;
-        int height = areas[index][3] + 4;
-        int sides[4][4] = {
-            { x, y, width, 2 },
-            { x, y + height - 2, width, 2 },
-            { x, y + 2, 2, height - 4 },
-            { x + width - 2, y + 2, 2, height - 4 },
-        };
-        for (int side = 0; side < 4; side++) {
-            windows[index][side] = win_add(sides[side][0], sides[side][1], sides[side][2], sides[side][3], colorTable[32747], WINDOW_MOVE_ON_TOP);
-            win_draw(windows[index][side]);
         }
     }
+    return count;
 }
 
 // 0x454F1C

@@ -200,16 +200,19 @@ static int skilldex_start()
         cycle = !cycle;
 
         unsigned char* data;
-        int size;
+        int width;
+        int height;
         if (cycle) {
-            size = ginfo[SKILLDEX_FRM_BUTTON_OFF].width * ginfo[SKILLDEX_FRM_BUTTON_OFF].height;
+            width = ginfo[SKILLDEX_FRM_BUTTON_OFF].width;
+            height = ginfo[SKILLDEX_FRM_BUTTON_OFF].height;
             data = skldxbmp[SKILLDEX_FRM_BUTTON_OFF];
         } else {
-            size = ginfo[SKILLDEX_FRM_BUTTON_ON].width * ginfo[SKILLDEX_FRM_BUTTON_ON].height;
+            width = ginfo[SKILLDEX_FRM_BUTTON_ON].width;
+            height = ginfo[SKILLDEX_FRM_BUTTON_ON].height;
             data = skldxbmp[SKILLDEX_FRM_BUTTON_ON];
         }
 
-        memcpy(skldxbtn[buttonDataIndex], data, size);
+        buf_to_buf(data, width, height, width, skldxbtn[buttonDataIndex], width);
     }
 
     if (buttonDataIndex < SKILLDEX_SKILL_BUTTON_BUFFER_COUNT) {
@@ -254,9 +257,12 @@ static int skilldex_start()
     gmouse_set_cursor(MOUSE_CURSOR_ARROW);
 
     winbuf = win_get_buf(skldxwin);
-    memcpy(winbuf,
-        skldxbmp[SKILLDEX_FRM_BACKGROUND],
-        ginfo[SKILLDEX_FRM_BACKGROUND].width * ginfo[SKILLDEX_FRM_BACKGROUND].height);
+    buf_to_buf(skldxbmp[SKILLDEX_FRM_BACKGROUND],
+        ginfo[SKILLDEX_FRM_BACKGROUND].width,
+        ginfo[SKILLDEX_FRM_BACKGROUND].height,
+        ginfo[SKILLDEX_FRM_BACKGROUND].width,
+        winbuf,
+        ginfo[SKILLDEX_FRM_BACKGROUND].width);
 
     text_font(103);
 

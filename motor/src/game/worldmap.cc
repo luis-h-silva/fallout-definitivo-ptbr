@@ -19,6 +19,7 @@
 #include "game/gmovie.h"
 #include "game/graphlib.h"
 #include "game/gsound.h"
+#include "game/guide.h"
 #include "game/intface.h"
 #include "game/item.h"
 #include "game/map_defs.h"
@@ -976,6 +977,7 @@ int world_map(WorldMapContext ctx)
     int temp_town;
     int entering_city;
     int is_moving_to_town;
+    bool has_traveled = false;
     int move_counter;
     unsigned int next_event_time;
     unsigned int new_game_time;
@@ -1818,6 +1820,22 @@ int world_map(WorldMapContext ctx)
                 win_draw(world_win);
             }
 
+            // PT-BR: the player does not know that the triangle is a button.
+            if (is_moving) {
+                has_traveled = true;
+            } else if (dropbtn && !done && !is_entering_city && !is_entering_random_encounter && !is_entering_random_terrain) {
+                Rect player;
+                player.ulx = world_xpos - viewport_x + 10;
+                player.uly = world_ypos - viewport_y + 15;
+                player.lrx = player.ulx + HOTSPOT_WIDTH - 1;
+                player.lry = player.uly + HOTSPOT_HEIGHT - 1;
+                if (player.ulx > 22 && player.lrx < 472 && player.uly > 21 && player.lry < 463) {
+                    if (guide_tell_world_map(world_win, &player, has_traveled && InCity(world_xpos, world_ypos) != -1)) {
+                        should_redraw = 1;
+                    }
+                }
+            }
+
             renderPresent();
             sharedFpsLimiter.throttle();
         }
@@ -2552,7 +2570,7 @@ static int LoadTownMap(const char* filename, int map_idx)
         debug_printf("WORLD MAP: Loading map, filename: %s, map index#: %d.\n", filename, map_idx);
     }
 
-    memset(world_buf, colorTable[0], WM_WINDOW_WIDTH * WM_WINDOW_HEIGHT);
+    buf_fill(world_buf, WM_WINDOW_WIDTH, WM_WINDOW_HEIGHT, WM_WINDOW_WIDTH, colorTable[0]);
 
     win_draw(world_win);
     renderPresent();
@@ -3390,6 +3408,18 @@ WorldMapContext town_map(WorldMapContext ctx)
     cycle_disable();
     gmouse_set_cursor(MOUSE_CURSOR_ARROW);
 
+    // PT-BR: triangles are entrances.
+    if (tmap_sels_count > 0) {
+        Rect entrances[7];
+        for (index = 0; index < tmap_sels_count; index++) {
+            entrances[index].ulx = brnpos[index].x + 69;
+            entrances[index].uly = brnpos[index].y + 12;
+            entrances[index].lrx = entrances[index].ulx + HOTSPOT_WIDTH - 1;
+            entrances[index].lry = entrances[index].uly + HOTSPOT_HEIGHT - 1;
+        }
+        guide_tell_town_map(world_win, entrances, tmap_sels_count);
+    }
+
     while (new_ctx.state == -1) {
         sharedFpsLimiter.mark();
 
@@ -3566,7 +3596,8 @@ static int RegTMAPsels(int win, int city)
         }
 
         if (TwnSelKnwFlag[city][index]) {
-            memset(hvrbtn[count], 0, 164 * 25);
+            // PT-BR: was `memset`, names of another town stayed in HD texts.
+            buf_fill(hvrbtn[count], 164, 25, 164, 0);
             buf_to_buf(tmapbmp[TOWNMAP_FRM_HOTSPOT_NORMAL],
                 HOTSPOT_WIDTH,
                 HOTSPOT_HEIGHT,
@@ -3774,7 +3805,19 @@ static void BlackOut()
 
     win_disable_button(WrldToggle);
 
-    memset(world_buf, colorTable[0], WM_WINDOW_WIDTH * WM_WINDOW_HEIGHT);
+    buf_fill(world_buf, WM_WINDOW_WIDTH, WM_WINDOW_HEIGHT, WM_WINDOW_WIDTH, colorTable[0]);
 }
+
+#ifdef FALLOUT_SELFTEST
+void worldmap_selftest_fill()
+{
+    first_visit_flag = 0xFFF;
+    for (int town = 0; town < 15; town++) {
+        for (int section = 0; section < 7; section++) {
+            TwnSelKnwFlag[town][section] = 1;
+        }
+    }
+}
+#endif
 
 } // namespace fallout

@@ -2424,6 +2424,15 @@ Object* obj_sight_blocking_at(Object* a1, int tile, int elevation)
 // 0x47D468
 int obj_dist(Object* object1, Object* object2)
 {
+    // PT-BR: critters on different floors are never near. Without this they saw,
+    // heard and attacked each other through the ceiling. Items are not checked,
+    // inside of an inventory they do not have a floor.
+    if (object1->elevation != object2->elevation
+        && PID_TYPE(object1->pid) == OBJ_TYPE_CRITTER
+        && PID_TYPE(object2->pid) == OBJ_TYPE_CRITTER) {
+        return 9999;
+    }
+
     int distance = tile_dist(object1->tile, object2->tile);
 
     if ((object1->flags & OBJECT_MULTIHEX) != 0) {

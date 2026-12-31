@@ -50,10 +50,12 @@
 #include "game/gmovie.h"
 #include "game/endgame.h"
 #include "plib/color/color.h"
+#include "plib/gnw/gnw.h"
 #include "plib/gnw/input.h"
 #include "plib/gnw/kb.h"
 #include "plib/gnw/mouse.h"
 #include "plib/gnw/svga.h"
+#include "plib/gnw/text.h"
 #include "plib/gnw/textmap.h"
 
 #if defined(__SANITIZE_ADDRESS__) || defined(__clang__)
@@ -372,6 +374,77 @@ static void selftest_check_hand()
     }
 }
 
+static int badAttacks = 0;
+
+void selftest_attack(Object* attacker, Object* defender)
+{
+    if (defender == NULL || (attacker != defender && attacker->elevation == defender->elevation)) {
+        return;
+    }
+    badAttacks++;
+    fprintf(stderr, "SELFTEST FAIL attack of %s (floor %d) on %s (floor %d), %s\n", object_name(attacker), attacker->elevation, object_name(defender), defender->elevation, where);
+}
+
+static int badTexts = 0;
+
+// Places of the current screen: a text which starts inside of one of them should
+// not go out. Left, top, right, bottom.
+struct TextPanel {
+    int area[4];
+};
+static std::vector<TextPanel> textPanels;
+static std::string pictureName;
+
+void selftest_text(const unsigned char* buf, int pitch, const char* string, int length, int width, int height, const TextMapLayout& layout)
+{
+    static std::set<std::string> reported;
+    if (layout.words.empty() && width <= length) {
+        return;
+    }
+
+    std::string problem;
+    // The last letter has an empty column.
+    if (width - 1 > length) {
+        problem = "CUT to " + std::to_string(length) + " of " + std::to_string(width);
+    }
+
+    for (int win = 1; win < 50 && problem.empty(); win++) {
+        const unsigned char* start = win_get_buf(win);
+        if (start != NULL && buf >= start && buf < start + win_width(win) * win_height(win)) {
+            int column = (int)((buf - start) % win_width(win));
+            int row = (int)((buf - start) / win_width(win));
+            if (pitch == win_width(win) && column + std::min(width - 1, length) > win_width(win)) {
+                problem = "OUT, column " + std::to_string(column) + " width " + std::to_string(width) + " window " + std::to_string(win_width(win));
+            } else if (row + layout.bottom > win_height(win)) {
+                problem = "OUT, row " + std::to_string(row) + " window " + std::to_string(win_height(win));
+            }
+            if (!layout.words.empty()) {
+                int left = column + layout.words.front().left;
+                int right = column + layout.words.back().left + layout.words.back().width;
+                int top = row + layout.top;
+                int bottom = row + layout.bottom;
+                for (size_t index = 0; index < textPanels.size() && problem.empty(); index++) {
+                    const int* area = textPanels[index].area;
+                    if (left >= area[0] && left < area[2] && top >= area[1] && top < area[3] && (right > area[2] || bottom > area[3])) {
+                        problem = "PANEL, right " + std::to_string(right) + " of " + std::to_string(area[2]) + ", bottom " + std::to_string(bottom) + " of " + std::to_string(area[3]);
+                    }
+                }
+            }
+            break;
+        }
+    }
+
+    if (problem.empty()) {
+        std::string old = textMapFindOverlap(buf, pitch, layout);
+        if (!old.empty()) problem = "OVER \"" + old + "\"";
+    }
+
+    if (!problem.empty() && reported.insert(problem + string).second) {
+        badTexts++;
+        fprintf(stderr, "SELFTEST TEXT \"%s\" %s font %d, %s\n", string, problem.c_str(), layout.font, where);
+    }
+}
+
 static int selftest_choose_input(int keyCode)
 {
     static const char* env = getenv("SELFTEST");
@@ -603,6 +676,18 @@ static const ScreenStep* screenSteps(size_t* countPtr)
 void selftest_frame(SDL_Renderer* renderer)
 {
     static std::map<std::string, SDL_Surface*> pictures;
+
+    if (!pictureName.empty()) {
+        int width;
+        int height;
+        SDL_GetRendererOutputSize(renderer, &width, &height);
+        SDL_Surface* picture = SDL_CreateRGBSurfaceWithFormat(0, width, height, 24, SDL_PIXELFORMAT_BGR24);
+        SDL_RenderReadPixels(renderer, NULL, SDL_PIXELFORMAT_BGR24, picture->pixels, picture->pitch);
+        SDL_SaveBMP(picture, (pictureName + ".bmp").c_str());
+        SDL_FreeSurface(picture);
+        pictureName.clear();
+        return;
+    }
 
     // The first moments are used for loading and fading.
     if (screenStart != 0 && nowMs() - screenStart > 800) {
@@ -1169,8 +1254,135 @@ static void tourObject(int map, const Npc& place, int type)
     }
 }
 
+// Something is drawn, `SELFTEST_PICTURES` has beginnings of names to save.
+static void showTexts(const char* name)
+{
+    win_refresh_all(&scr_size);
+    heartbeat = nowMs();
+
+    static const char* wanted = getenv("SELFTEST_PICTURES");
+    std::string list = wanted != NULL ? std::string(",") + wanted : "";
+    for (size_t start = 0; (start = list.find(',', start)) != std::string::npos; start++) {
+        std::string prefix = list.substr(start + 1, list.find(',', start + 1) - start - 1);
+        if (!prefix.empty() && strncmp(name, prefix.c_str(), prefix.size()) == 0) {
+            pictureName = name;
+            for (int frame = 0; frame < 20 && !pictureName.empty(); frame++) {
+                renderPresent();
+                SDL_Delay(15);
+            }
+            return;
+        }
+    }
+}
+
+static void showTextsFrom(const char* name)
+{
+    // The next texts are from the next screen.
+    showTexts(name);
+    snprintf(where, sizeof(where), "after %s", name);
+}
+
+static void selftest_texts()
+{
+    extern void editor_selftest(void (*show)(const char* name));
+    extern void pipboy_selftest(void (*show)(const char* name));
+    extern void inventory_selftest(void (*show)(const char* name));
+    extern void loadsave_selftest(void (*show)(const char* name));
+
+    setPhase(PHASE_IDLE);
+    map_load_idx(MAP_V13ENT);
+    for (int stat = 0; stat < 7; stat++) {
+        stat_set_base(obj_dude, stat, 10);
+    }
+    stat_pc_add_experience(200000);
+    critter_adjust_hits(obj_dude, 999);
+
+    snprintf(where, sizeof(where), "ficha");
+    textPanels = { { { 98, 38, 160, 256 } }, { { 188, 36, 316, 154 } }, { { 188, 172, 316, 314 } }, { { 372, 22, 612, 226 } }, { { 25, 276, 156, 314 } }, { { 26, 358, 315, 471 } }, { { 343, 268, 629, 441 } } };
+    editor_selftest(showTextsFrom);
+
+    snprintf(where, sizeof(where), "pipboy");
+    textPanels = { { { 246, 40, 612, 462 } } };
+    pipboy_selftest(showTextsFrom);
+
+    snprintf(where, sizeof(where), "inventario");
+    textPanels = { { { 290, 40, 447, 242 } } };
+    inventory_selftest(showTextsFrom);
+
+    snprintf(where, sizeof(where), "carregar");
+    textPanels = { { { 47, 45, 294, 448 } }, { { 390, 246, 574, 312 } } };
+    loadsave_selftest(showTextsFrom);
+    textPanels.clear();
+}
+
 static void selftest_tour(const char* kind, int first, int last)
 {
+    // Widths of letters, for tools which work with texts.
+    if (strcmp(kind, "widths") == 0) {
+        for (int font = 101; font <= 104; font++) {
+            text_font(font);
+            for (int ch = 32; ch < 256; ch++) {
+                char text[2] = { (char)ch, '\0' };
+                fprintf(stderr, "WIDTH %d %d %d\n", font, ch, text_width(text));
+            }
+        }
+        return;
+    }
+
+    // SELFTEST_FIND - number of the item, shows where it is.
+    if (strcmp(kind, "find") == 0) {
+        int pid = atoi(getenv("SELFTEST_FIND"));
+        for (int map = first; map <= last; map++) {
+            map_load_idx(map);
+            for (int elevation = 0; elevation < ELEVATION_COUNT; elevation++) {
+                for (Object* obj = obj_find_first_at(elevation); obj != NULL; obj = obj_find_next_at()) {
+                    int count = obj == obj_dude ? 0 : inven_pid_quantity_carried(obj, pid);
+                    if (obj->pid == pid || count > 0) {
+                        fprintf(stderr, "SELFTEST FOUND map %d %s elev %d tile %d in \"%s\" x%d\n", map, map_get_short_name(map), elevation, obj->tile, object_name(obj), count);
+                    }
+                }
+            }
+        }
+        return;
+    }
+
+    // Stands on every floor and waits for scripts.
+    if (strcmp(kind, "floors") == 0) {
+        for (int map = first; map <= last; map++) {
+            setPhase(PHASE_IDLE);
+            map_load_idx(map);
+            for (int elevation = 0; elevation < ELEVATION_COUNT; elevation++) {
+                std::vector<int> tiles;
+                for (Object* obj = obj_find_first_at(elevation); obj != NULL; obj = obj_find_next_at()) {
+                    if (obj != obj_dude && obj->tile != -1 && (PID_TYPE(obj->pid) == OBJ_TYPE_CRITTER || PID_TYPE(obj->pid) == OBJ_TYPE_ITEM || PID_TYPE(obj->pid) == OBJ_TYPE_SCENERY)) {
+                        tiles.push_back(obj->tile);
+                    }
+                }
+                int fights = 0;
+                for (int place = 0; place < 8 && !tiles.empty(); place++) {
+                    snprintf(where, sizeof(where), "map %d floor %d place %d", map, elevation, place);
+                    if (map_get_index_number() != map) {
+                        setPhase(PHASE_IDLE);
+                        map_load_idx(map);
+                    }
+                    if (map_elevation != elevation) map_set_elevation(elevation);
+                    obj_move_to_tile(obj_dude, tile_num_in_direction(tiles[rnd((int)tiles.size())], rnd(6), 1), elevation, NULL);
+                    boost(true);
+                    setPhase(PHASE_UI);
+                    frames(250);
+                    fights += isInCombat() ? 1 : 0;
+                }
+                if (!tiles.empty()) fprintf(stderr, "SELFTEST ok map %d floor %d objects %d\n", map, elevation, (int)tiles.size());
+            }
+        }
+        return;
+    }
+
+    if (strcmp(kind, "texts") == 0) {
+        selftest_texts();
+        return;
+    }
+
     if (strcmp(kind, "maps") == 0) {
         for (int map = first; map <= last; map++) {
             char name[32] = "";
@@ -1242,7 +1454,9 @@ static void selftest_tour(const char* kind, int first, int last)
         fprintf(stderr, "SELFTEST ok items %d\n", count);
     } else if (strcmp(kind, "world") == 0) {
         int trips = 0;
+        extern void worldmap_selftest_fill();
         for (int index = 0; index < 150; index++) {
+            if (index % 2 == 0) worldmap_selftest_fill();
             setPhase(PHASE_IDLE);
             map_load_idx(rnd(MAP_COUNT));
             snprintf(where, sizeof(where), "world map trip %d", index);
@@ -1321,7 +1535,7 @@ int selftest_main()
         }
         fprintf(stderr, "SELFTEST DONE tour %s seed %d inputs %ld lines %d missing %d\n", getenv("SELFTEST_TOUR"), seed, inputs, (int)linesSeen.size(), (int)linesMissing.size());
         fflush(stderr);
-        _Exit(worstPile <= 50 && worstPanelTexts <= maxPanelTexts ? 0 : 1);
+        _Exit(badAttacks == 0 && worstPile <= 50 && worstPanelTexts <= maxPanelTexts ? 0 : 1);
     }
     if (getenv("SELFTEST_INTERRUPT") != NULL) {
         gModSettings.autosave = false;

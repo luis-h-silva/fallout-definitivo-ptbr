@@ -121,6 +121,10 @@ void textMapRecolor(const unsigned char* src, int pitch, int width, int height, 
 // `textMapErase` before the buffer is cleaned.
 int textMapGetPile();
 
+// Finds an old text which is still visible where words of a new one are going to
+// be drawn, for tests.
+std::string textMapFindOverlap(const unsigned char* buf, int pitch, const TextMapLayout& layout);
+
 // The number of texts in `size` bytes.
 int textMapGetCount(const unsigned char* buf, size_t size);
 

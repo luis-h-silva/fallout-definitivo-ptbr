@@ -23,7 +23,7 @@ preparar() {
     ln -s "$(readlink -f "$(achar master.dat)")" "$T/master.dat"
     ln -s "$(readlink -f "$(achar critter.dat)")" "$T/critter.dat"
     sed 's/^language=.*/language=portuguese/' "$(achar fallout.cfg)" > "$T/fallout.cfg"
-    printf '[MAIN]\nHD=%s\n[OTHER_SETTINGS]\nSKIP_INTRO=1\n' "$2" > "$T/fallout-ptbr.ini"
+    printf '[MAIN]\nHD=%s\n[OTHER_SETTINGS]\nSKIP_INTRO=1\nTIPS=0\n' "$2" > "$T/fallout-ptbr.ini"
     (cd "$RAIZ/dados/DATA" && find . -type f) | while read -r a; do
         for p in "$a" "./art/${a#./ART/}"; do
             mkdir -p "$T/data/$(dirname "$p")"; cp "$RAIZ/dados/DATA/$a" "$T/data/$p"

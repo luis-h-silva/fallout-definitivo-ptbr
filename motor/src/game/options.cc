@@ -518,7 +518,12 @@ static int OptnStart()
 
         cycle = cycle ^ 1;
 
-        memcpy(opbtns[index], opbmp[cycle + 1], ginfo[OPTIONS_WINDOW_FRM_BUTTON_ON].width * ginfo[OPTIONS_WINDOW_FRM_BUTTON_ON].height);
+        buf_to_buf(opbmp[cycle + 1],
+            ginfo[OPTIONS_WINDOW_FRM_BUTTON_ON].width,
+            ginfo[OPTIONS_WINDOW_FRM_BUTTON_ON].height,
+            ginfo[OPTIONS_WINDOW_FRM_BUTTON_ON].width,
+            opbtns[index],
+            ginfo[OPTIONS_WINDOW_FRM_BUTTON_ON].width);
     }
 
     // PT-BR: more buttons, background is extended with its own middle part.

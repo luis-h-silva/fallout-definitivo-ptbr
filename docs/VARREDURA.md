@@ -29,6 +29,10 @@ O robô roda com verificação de memória. Resultado: nenhum crash, nenhum trav
 | Média | Luta com o Gizmo | As seis falas dele ao fugir apareciam em inglês. No arquivo original elas têm `#` na frente e parecem desligadas, mas o jogo lê assim mesmo. |
 | Média | Conversas de quem joga sem nome | "Eu sou None", como no original em inglês. Agora é "Eu sou Viajante", e a revisão da conversa mostra "Você". |
 | Média | Painel sem o HD | "AP", em inglês, em vez de "PA". |
+| Alta | Lugares com mais de um andar, como o Refúgio 15 | Um bicho de outro andar pedia a luta e o personagem atirava em si mesmo. Podia matar. Achado jogando. O defeito era do original. O robô agora fica em todos os andares de todos os mapas e acusa qualquer ataque em si mesmo ou entre andares. |
+| Alta | Holodiscos | 302 linhas mais largas que a tela do Pip-Boy. O robô agora mede todo texto que o jogo desenha: cortado, fora do quadro ou por cima de outro. |
+| Média | Ficha (mortes) e inventário (munição e nomes) | Número por cima do nome, e nomes cortados. O primeiro foi achado jogando, os outros pela conferência nova. |
+| Média | Me fale sobre | O campo se apagava e a resposta não dizia do que falava. "Hub" não achava "O Hub". Achado jogando. |
 | Média | Painel, ao trocar de mão (B) ou de ataque (N) | O nome do ataque anterior ficava por baixo do novo, e "DESARMADO" aparecia embaralhado. O robô não via isso, foi achado jogando. Agora ele conta as letras do painel a cada passo. |
 | Baixa | Letras em HD de imagens descarregadas | A marca da letra continuava na memória e passava para a imagem que ocupasse o lugar. Achado pela conferência nova do painel. |
 | Baixa | Paredes perto da luz | Cada pedaço de parede tinha uma luz só, e um trecho iluminado virava um quadrado claro. Achado jogando. O defeito era do original. |

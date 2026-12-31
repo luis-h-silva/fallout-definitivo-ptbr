@@ -43,6 +43,10 @@
 #include "plib/gnw/svga.h"
 #include "plib/gnw/text.h"
 
+#ifdef FALLOUT_SELFTEST
+#include "selftest.h"
+#endif
+
 namespace fallout {
 
 // Milliseconds.
@@ -2399,9 +2403,12 @@ static bool combat_should_end()
 // 0x420B20
 void combat(STRUCT_664980* attack)
 {
+    // PT-BR: one of them on this floor was enough. An attacker from another floor
+    // is not in the list of the combat, so its turn was used by the defender:
+    // the player attacked himself.
     if (attack == NULL
-        || (attack->attacker == NULL || attack->attacker->elevation == map_elevation)
-        || (attack->defender == NULL || attack->defender->elevation == map_elevation)) {
+        || ((attack->attacker == NULL || attack->attacker->elevation == map_elevation)
+            && (attack->defender == NULL || attack->defender->elevation == map_elevation))) {
         int v3 = combat_state & 0x01;
 
         combat_begin(NULL);
@@ -2428,7 +2435,9 @@ void combat(STRUCT_664980* attack)
                 combat_sequence_init(NULL, NULL);
             }
 
-            gcsd = attack;
+            // PT-BR: this attack is only for the one who began it. When he is not in
+            // the list somebody else has the first turn.
+            gcsd = attack != NULL && list_com > 0 && combat_list[0] == attack->attacker ? attack : NULL;
             v6 = 0;
         }
 
@@ -2509,6 +2518,10 @@ int combat_attack(Object* attacker, Object* defender, int hitMode, int hitLocati
             hitMode = HIT_MODE_KICK;
         }
     }
+
+#ifdef FALLOUT_SELFTEST
+    selftest_attack(attacker, defender);
+#endif
 
     combat_ctd_init(&main_ctd, attacker, defender, hitMode, hitLocation);
     debug_printf("computing attack...\n");

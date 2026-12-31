@@ -655,6 +655,73 @@ void textMapRecolor(const unsigned char* src, int pitch, int width, int height, 
     }
 }
 
+static std::string joinWords(const TextMapLayout& layout)
+{
+    std::string text;
+    for (size_t index = 0; index < layout.words.size(); index++) {
+        text += (index != 0 ? " " : "") + layout.words[index].text;
+    }
+    return text;
+}
+
+std::string textMapFindOverlap(const unsigned char* buf, int pitch, const TextMapLayout& layout)
+{
+    std::string text = joinWords(layout);
+    uintptr_t area = (uintptr_t)buf;
+    uintptr_t end = area + (uintptr_t)pitch * layout.bottom;
+    for (TextMap::iterator it = firstEntry(area); it != gTextMap.end() && it->first < end; ++it) {
+        const TextMapEntry& entry = it->second;
+        if (entry.pitch != pitch) {
+            continue;
+        }
+
+        long distance = (long)(it->first - area);
+        long y = distance >= 0 ? (distance + pitch / 2) / pitch : -((-distance + pitch / 2) / pitch);
+        long x = distance - y * pitch;
+
+        // Colors of the text are changed.
+        if (labs(x) <= 1 && labs(y) <= 1 && joinWords(*entry.layout) == text) {
+            continue;
+        }
+
+        int top = std::max((int)y + entry.originY + entry.layout->top, layout.top);
+        int bottom = std::min((int)y + entry.originY + entry.layout->bottom, layout.bottom);
+        for (size_t old = 0; old < entry.layout->words.size() && bottom - top >= 2; old++) {
+            int oldLeft = (int)x + entry.originX + entry.layout->words[old].left;
+            int oldRight = oldLeft + entry.layout->words[old].width;
+            for (size_t index = 0; index < layout.words.size(); index++) {
+                int left = std::max(oldLeft, layout.words[index].left);
+                int right = std::min(oldRight, layout.words[index].left + layout.words[index].width);
+                if (right - left < 2) {
+                    continue;
+                }
+
+                // What is left of the old text there.
+                int ink = 0;
+                for (int row = top; row < bottom; row++) {
+                    for (int column = left; column < right; column++) {
+                        int entryRow = row - (int)y;
+                        int entryColumn = column - (int)x;
+                        if (entryRow < 0 || entryRow >= entry.height || entryColumn < 0 || entryColumn >= entry.width) {
+                            continue;
+                        }
+                        int offset = entry.width * entryRow + entryColumn;
+                        if ((*entry.after)[offset] != (*entry.before)[offset]
+                            && !isLost(entry, offset)
+                            && buf[pitch * row + column] == (*entry.after)[offset]) {
+                            ink++;
+                        }
+                    }
+                }
+                if (ink >= 3) {
+                    return joinWords(*entry.layout);
+                }
+            }
+        }
+    }
+    return std::string();
+}
+
 int textMapGetCount(const unsigned char* buf, size_t size)
 {
     uintptr_t area = (uintptr_t)buf;
@@ -704,6 +771,12 @@ void textMapErase(const unsigned char* buf, int width, int height, int pitch)
 
 void textMapForget(const void* data, size_t size)
 {
+    // Sounds use memory in their own thread, there are no texts in it.
+    static const SDL_threadID mainThread = SDL_ThreadID();
+    if (SDL_ThreadID() != mainThread || gTextMap.empty()) {
+        return;
+    }
+
     uintptr_t area = (uintptr_t)data;
     gTextMap.erase(gTextMap.lower_bound(area), gTextMap.lower_bound(area + size));
 }

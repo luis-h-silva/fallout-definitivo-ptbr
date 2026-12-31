@@ -34,6 +34,7 @@
 #include "game/skill.h"
 #include "game/stat.h"
 #include "game/tile.h"
+#include "game/wordwrap.h"
 #include "int/dialog.h"
 #include "platform_compat.h"
 #include "plib/color/color.h"
@@ -136,6 +137,7 @@ namespace fallout {
 #define INVENTORY_SUMMARY_X 297
 #define INVENTORY_SUMMARY_Y 44
 #define INVENTORY_SUMMARY_MAX_X 440
+#define INVENTORY_SUMMARY_TEXT_WIDTH 148
 
 #define INVENTORY_WINDOW_WIDTH 499
 #define INVENTORY_USE_ON_WINDOW_WIDTH 292
@@ -2517,6 +2519,32 @@ int inven_pid_quantity_carried(Object* object, int pid)
 // and weapon's damage/range.
 //
 // 0x465264
+// PT-BR: draws a name in the summary, long ones take the next line too.
+//
+// Returns the number of lines.
+static int display_summary_name(unsigned char* dest, const char* name, int max_lines)
+{
+    char text[128];
+    snprintf(text, sizeof(text), "%s", name);
+
+    short beginnings[WORD_WRAP_MAX_COUNT];
+    short count;
+    if (text_width(text) <= INVENTORY_SUMMARY_TEXT_WIDTH || max_lines == 1 || word_wrap(text, INVENTORY_SUMMARY_TEXT_WIDTH, beginnings, &count) != 0) {
+        text_to_buf(dest, text, INVENTORY_SUMMARY_TEXT_WIDTH, INVENTORY_WINDOW_WIDTH, colorTable[992]);
+        return 1;
+    }
+
+    int lines = std::min(count - 1, max_lines);
+    for (int line = 0; line < lines; line++) {
+        char* end = text + beginnings[line + 1];
+        char ch = *end;
+        *end = '\0';
+        text_to_buf(dest + INVENTORY_WINDOW_WIDTH * text_height() * line, text + beginnings[line], INVENTORY_SUMMARY_TEXT_WIDTH, INVENTORY_WINDOW_WIDTH, colorTable[992]);
+        *end = ch;
+    }
+    return lines;
+}
+
 void display_stats()
 {
     // 0x4623A0
@@ -2661,11 +2689,14 @@ void display_stats()
         }
 
         const char* itemName = item_name(item);
-        text_to_buf(windowBuffer + offset, itemName, 140, INVENTORY_WINDOW_WIDTH, colorTable[992]);
-
-        offset += INVENTORY_WINDOW_WIDTH * text_height();
-
         int itemType = item_get_type(item);
+        bool hasAmmo = itemType == ITEM_TYPE_WEAPON && item_w_max_ammo(item) > 0;
+        int nameLines = display_summary_name(windowBuffer + offset, itemName, hasAmmo ? 1 : 2);
+        offset += INVENTORY_WINDOW_WIDTH * text_height() * nameLines;
+
+        // The rest of the place is smaller then.
+        int extraOffset = INVENTORY_WINDOW_WIDTH * text_height() * (nameLines - 1);
+
         if (itemType != ITEM_TYPE_WEAPON) {
             if (itemType == ITEM_TYPE_ARMOR) {
                 // (Not worn)
@@ -2675,7 +2706,7 @@ void display_stats()
                 }
             }
 
-            offset += 3 * INVENTORY_WINDOW_WIDTH * text_height();
+            offset += 3 * INVENTORY_WINDOW_WIDTH * text_height() - extraOffset;
             continue;
         }
 
@@ -2708,7 +2739,7 @@ void display_stats()
                 snprintf(formattedText, sizeof(formattedText), "%s %d-%d", messageListItem.text, damageMin, damageMax + meleeDamage);
             }
 
-            text_to_buf(windowBuffer + offset, formattedText, 140, INVENTORY_WINDOW_WIDTH, colorTable[992]);
+            text_to_buf(windowBuffer + offset, formattedText, INVENTORY_SUMMARY_TEXT_WIDTH, INVENTORY_WINDOW_WIDTH, colorTable[992]);
         }
 
         offset += INVENTORY_WINDOW_WIDTH * text_height();
@@ -2725,6 +2756,13 @@ void display_stats()
                     int capacity = item_w_max_ammo(item);
                     int quantity = item_w_curr_ammo(item);
                     snprintf(formattedText, sizeof(formattedText), "%s %d/%d %s", messageListItem.text, quantity, capacity, ammoName);
+
+                    // PT-BR: names which do not fit have a short form.
+                    MessageListItem shortName;
+                    shortName.num = 1000 + ammoTypePid;
+                    if (text_width(formattedText) > INVENTORY_SUMMARY_TEXT_WIDTH && message_search(&inventry_message_file, &shortName)) {
+                        snprintf(formattedText, sizeof(formattedText), "%s %d/%d %s", messageListItem.text, quantity, capacity, shortName.text);
+                    }
                 } else {
                     int capacity = item_w_max_ammo(item);
                     int quantity = item_w_curr_ammo(item);
@@ -2732,10 +2770,10 @@ void display_stats()
                 }
             }
 
-            text_to_buf(windowBuffer + offset, formattedText, 140, INVENTORY_WINDOW_WIDTH, colorTable[992]);
+            text_to_buf(windowBuffer + offset, formattedText, INVENTORY_SUMMARY_TEXT_WIDTH, INVENTORY_WINDOW_WIDTH, colorTable[992]);
         }
 
-        offset += 2 * INVENTORY_WINDOW_WIDTH * text_height();
+        offset += 2 * INVENTORY_WINDOW_WIDTH * text_height() - extraOffset;
     }
 
     // Total wt:
@@ -2746,12 +2784,12 @@ void display_stats()
             int inventoryWeight = item_total_weight(stack[0]);
             snprintf(formattedText, sizeof(formattedText), "%s %d/%d", messageListItem.text, inventoryWeight, carryWeight);
 
-            text_to_buf(windowBuffer + offset + 15, formattedText, 120, INVENTORY_WINDOW_WIDTH, colorTable[992]);
+            text_to_buf(windowBuffer + offset + 15, formattedText, INVENTORY_SUMMARY_TEXT_WIDTH - 15, INVENTORY_WINDOW_WIDTH, colorTable[992]);
         } else {
             int inventoryWeight = item_total_weight(stack[0]);
             snprintf(formattedText, sizeof(formattedText), "%s %d", messageListItem.text, inventoryWeight);
 
-            text_to_buf(windowBuffer + offset + 30, formattedText, 80, INVENTORY_WINDOW_WIDTH, colorTable[992]);
+            text_to_buf(windowBuffer + offset + 30, formattedText, INVENTORY_SUMMARY_TEXT_WIDTH - 30, INVENTORY_WINDOW_WIDTH, colorTable[992]);
         }
     }
 
@@ -5423,5 +5461,54 @@ int inven_set_timer(Object* a1)
 
     return seconds;
 }
+
+#ifdef FALLOUT_SELFTEST
+void inventory_selftest(void (*show)(const char* name))
+{
+    if (inven_init() == -1) {
+        return;
+    }
+
+    bool iso_was_enabled = setup_inventory(INVENTORY_WINDOW_TYPE_NORMAL);
+    Object* left = i_lhand;
+    Object* right = i_rhand;
+    char name[80];
+    int count = proto_max_id(OBJ_TYPE_ITEM);
+    for (int pid = 1; pid < count; pid++) {
+        Object* item;
+        if (obj_pid_new(&item, pid) != 0) {
+            continue;
+        }
+        obj_disconnect(item, NULL);
+        i_lhand = item;
+        i_rhand = item;
+        bool is_weapon = item_get_type(item) == ITEM_TYPE_WEAPON && item_w_max_ammo(item) > 0;
+        for (int ammo_pid = is_weapon ? 1 : count - 1; ammo_pid < count; ammo_pid++) {
+            Object* ammo = NULL;
+            if (is_weapon) {
+                if (obj_pid_new(&ammo, ammo_pid) != 0) {
+                    continue;
+                }
+                obj_disconnect(ammo, NULL);
+                if (item_get_type(ammo) != ITEM_TYPE_AMMO || !item_w_can_reload(item, ammo)) {
+                    obj_erase_object(ammo, NULL);
+                    continue;
+                }
+                item->data.item.weapon.ammoTypePid = ammo_pid;
+                item->data.item.weapon.ammoQuantity = item_w_max_ammo(item);
+                obj_erase_object(ammo, NULL);
+            }
+            display_stats();
+            snprintf(name, sizeof(name), "inventario-%d-%d", pid, is_weapon ? ammo_pid : 0);
+            show(name);
+        }
+        i_lhand = left;
+        i_rhand = right;
+        obj_erase_object(item, NULL);
+    }
+    exit_inventory(iso_was_enabled);
+    inven_exit();
+}
+#endif
 
 } // namespace fallout

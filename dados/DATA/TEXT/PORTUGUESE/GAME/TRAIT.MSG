@@ -38,5 +38,5 @@
 {212}{}{Os Narcos afetam você só pela metade do tempo normal, mas a sua chance de desejá-los também é só 50% do normal.}
 {213}{}{Como Notívago, você fica mais alerta quando o sol se põe.  Sua Inteligência e sua Percepção melhoram à noite, mas ficam embotadas durante o dia.}
 {214}{}{Como você passou mais tempo aprimorando suas perícias do que uma pessoa normal, começa com níveis de perícia melhores.  Em troca, você ganha menos habilidades extras.  Você ganha uma vantagem a cada quatro níveis.}
-{215}{}{Você tem mais habilidades inatas que a maioria, então não passou tanto tempo aprimorando suas perícias.  Cada um dos seus atributos principais ganha +1, mas você começa com -10% em todas as perícias e recebe 5 pontos de perícia a menos por nível.}
+{215}{}{Você tem mais habilidades inatas que a maioria, mas treinou menos as suas perícias.  Cada atributo principal ganha +1, porém você começa com -10% em todas as perícias e recebe 5 pontos de perícia a menos por nível.}
 

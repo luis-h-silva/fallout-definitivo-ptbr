@@ -20,7 +20,7 @@ Leia este arquivo antes de responder sobre o projeto ou mudar qualquer coisa nel
 | `dados/DATA/` | Textos (`TEXT/PORTUGUESE`), telas com texto traduzido (`ART/INTRFACE` e `ART/SPLASH`) e biografias (`PREMADE`). |
 | `pacote/` | O que vai no ZIP: `INSTALAR.bat`, `DESINSTALAR.bat`, `ferramentas/instalador.ps1`, leia-me, créditos e licenças. |
 | `instalador/` | Script do Inno Setup. Segue as mesmas regras do `instalador.ps1`. |
-| `ferramentas/` | `montar.sh` (compila e empacota), `validar.py` (confere os textos), `robo.sh` (teste automático do jogo), `telas.sh` (abre cada tela e confere imagem e velocidade), `testar_instalador.sh` (instala e remove em pastas falsas), `arte_ajuda.py`, `arte_bilhete.py` e `arte_abertura.py` (telas com texto desenhado), `hd/` (treino da rede de imagem e tabela de rótulos). |
+| `ferramentas/` | `montar.sh` (compila e empacota), `validar.py` (confere os textos), `robo.sh` (teste automático do jogo), `telas.sh` (abre cada tela e confere imagem e velocidade), `testar_instalador.sh` (instala e remove em pastas falsas), `holodiscos.py` (quebra as linhas dos holodiscos na largura da tela), `arte_ajuda.py`, `arte_bilhete.py` e `arte_abertura.py` (telas com texto desenhado), `hd/` (treino da rede de imagem e tabela de rótulos). |
 | `docs/` | Como compilar e imagens. |
 | `saida/` | Gerado. Fica fora do Git. |
 

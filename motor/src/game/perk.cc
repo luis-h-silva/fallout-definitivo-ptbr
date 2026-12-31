@@ -403,4 +403,11 @@ int perk_adjust_skill(int skill)
     return modifier;
 }
 
+#ifdef FALLOUT_SELFTEST
+void perk_selftest_set(int perk, int level)
+{
+    perk_lev[perk] = level;
+}
+#endif
+
 } // namespace fallout

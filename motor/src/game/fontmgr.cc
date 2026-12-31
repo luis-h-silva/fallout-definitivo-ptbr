@@ -552,6 +552,9 @@ void FMtext_to_buf(unsigned char* buf, const char* string, int length, int pitch
 
     // Old shadow is outside of the text.
     int shadow = !gClearText && (color & FONT_SHADOW) != 0 ? 1 : 0;
+#ifdef FALLOUT_SELFTEST
+    if ((color & FONT_MONO) == 0) selftest_text(buf, pitch, string, length, FMtext_width(string), gCurrentFont->maxHeight, layout);
+#endif
     textMapBegin(buf, pitch, width + shadow, gCurrentFont->maxHeight + shadow);
 #ifdef FALLOUT_SELFTEST
     int height = gCurrentFont->maxHeight + shadow;

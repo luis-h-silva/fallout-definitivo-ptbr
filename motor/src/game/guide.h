@@ -1,6 +1,8 @@
 #ifndef FALLOUT_GAME_GUIDE_H_
 #define FALLOUT_GAME_GUIDE_H_
 
+#include "plib/gnw/rect.h"
+
 namespace fallout {
 
 // PT-BR: short guide for new players, texts are in `modptbr.msg`.
@@ -16,6 +18,17 @@ void guide_tell_new_player();
 // Shows a card with a tip when player gets in some situation for the first time.
 // The game waits until it's closed.
 void guide_check_tips();
+
+// The same for the world map. `win` is its window, `player` is the triangle in
+// it. A click on this triangle enters the place, nothing in the game tells it.
+// Returns true when something was shown.
+bool guide_tell_world_map(int win, const Rect* player, bool is_arrival);
+
+// The same for the picture of a town with its entrances.
+bool guide_tell_town_map(int win, const Rect* entrances, int entrances_count);
+
+// The same for the window with questions, `reply` is the place of answers.
+bool guide_tell_questions(int win, const Rect* reply);
 
 } // namespace fallout
 

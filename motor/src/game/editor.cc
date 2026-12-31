@@ -1773,6 +1773,15 @@ static int ListKills()
         qsort(name_sort_list, count, sizeof(*name_sort_list), name_sort_comp);
     }
 
+    // PT-BR: names are longer than in English, so numbers move to the right when
+    // there is only one column.
+    int value_x = 136;
+    if (count <= 10) {
+        for (index = 0; index < count; index++) {
+            value_x = std::max(value_x, 34 + text_width(name_sort_list[index].name) + 10);
+        }
+    }
+
     y = 362;
     for (index = 0; index < count && index < 10; index++) {
         if (index == selected_kill_line) {
@@ -1787,7 +1796,7 @@ static int ListKills()
             640,
             color);
 
-        text_to_buf(win_buf + 640 * y + 136,
+        text_to_buf(win_buf + 640 * y + value_x,
             compat_itoa(critter_kill_count(name_sort_list[index].value), temp, 10),
             640,
             640,
@@ -1811,8 +1820,9 @@ static int ListKills()
                 640,
                 color);
 
-            text_to_buf(win_buf + 640 * y + 293,
-                compat_itoa(critter_kill_count(name_sort_list[index + 10].value), temp, 10),
+            compat_itoa(critter_kill_count(name_sort_list[index + 10].value), temp, 10);
+            text_to_buf(win_buf + 640 * y + std::min(293, 314 - text_width(temp)),
+                temp,
                 640,
                 640,
                 color);
@@ -2188,12 +2198,18 @@ static void PrintBigname()
     width = GInfo[EDITOR_GRAPHIC_NAME_ON].width;
     x = (width / 2) + 3 - (text_width(text) / 2);
 
-    memcpy(grphcpy[EDITOR_GRAPHIC_NAME_ON],
-        grphbmp[EDITOR_GRAPHIC_NAME_ON],
-        GInfo[EDITOR_GRAPHIC_NAME_ON].width * GInfo[EDITOR_GRAPHIC_NAME_ON].height);
-    memcpy(grphcpy[EDITOR_GRAPHIC_NAME_OFF],
-        grphbmp[EDITOR_GRAPHIC_NAME_OFF],
-        GInfo[EDITOR_GRAPHIC_NAME_OFF].width * GInfo[EDITOR_GRAPHIC_NAME_OFF].height);
+    buf_to_buf(grphbmp[EDITOR_GRAPHIC_NAME_ON],
+        GInfo[EDITOR_GRAPHIC_NAME_ON].width,
+        GInfo[EDITOR_GRAPHIC_NAME_ON].height,
+        GInfo[EDITOR_GRAPHIC_NAME_ON].width,
+        grphcpy[EDITOR_GRAPHIC_NAME_ON],
+        GInfo[EDITOR_GRAPHIC_NAME_ON].width);
+    buf_to_buf(grphbmp[EDITOR_GRAPHIC_NAME_OFF],
+        GInfo[EDITOR_GRAPHIC_NAME_OFF].width,
+        GInfo[EDITOR_GRAPHIC_NAME_OFF].height,
+        GInfo[EDITOR_GRAPHIC_NAME_OFF].width,
+        grphcpy[EDITOR_GRAPHIC_NAME_OFF],
+        GInfo[EDITOR_GRAPHIC_NAME_OFF].width);
 
     x += 6 * width;
     text_to_buf(grphcpy[EDITOR_GRAPHIC_NAME_ON] + x, text, width, width, colorTable[14723]);
@@ -2725,9 +2741,10 @@ static void DrawInfoWin()
         case EDITOR_FOLDER_KILLS:
             if (info_line - 10 < kills_count) {
                 DrawFolder();
-                snprintf(buffer, sizeof(buffer), "%s %s",
-                    name_sort_list[info_line - 10].name,
-                    getmsg(&editor_message_file, &mesg, 126));
+                // PT-BR: "Kills: Rats", the old order ("Rats Kills") is only for English.
+                char kills[64];
+                snprintf(kills, sizeof(kills), "%s", getmsg(&editor_message_file, &mesg, 126));
+                snprintf(buffer, sizeof(buffer), "%s: %s", kills, name_sort_list[info_line - 10].name);
 
                 graphicId = 46;
                 title = buffer;
@@ -5381,7 +5398,7 @@ static int perks_dialog()
     }
 
     pwin_buf = win_get_buf(pwin);
-    memcpy(pwin_buf, pbckgnd, PERK_WINDOW_WIDTH * PERK_WINDOW_HEIGHT);
+    buf_to_buf(pbckgnd, PERK_WINDOW_WIDTH, PERK_WINDOW_HEIGHT, PERK_WINDOW_WIDTH, pwin_buf, PERK_WINDOW_WIDTH);
 
     int btn;
 
@@ -6260,5 +6277,74 @@ static int is_supper_bonus()
 
     return 0;
 }
+
+#ifdef FALLOUT_SELFTEST
+// Everything what can be in these lists, see `selftest_text`.
+void editor_selftest(void (*show)(const char* name))
+{
+    extern void perk_selftest_set(int perk, int level);
+
+    SavePlayer();
+    if (CharEditStart() == -1) {
+        return;
+    }
+    show("ficha");
+
+    char name[80];
+    folder = EDITOR_FOLDER_PERKS;
+    for (int first = 0; first < PERK_COUNT; first += 7) {
+        for (int perk = 0; perk < PERK_COUNT; perk++) {
+            perk_selftest_set(perk, perk >= first && perk < first + 7 ? 2 : 0);
+        }
+        temp_trait[0] = first / 7 * 2 % TRAIT_COUNT;
+        temp_trait[1] = temp_trait[0] + 1;
+        trait_count = 0;
+        for (info_line = 10; info_line < 20; info_line++) {
+            DrawFolder();
+            DrawInfoWin();
+            snprintf(name, sizeof(name), "ficha-vantagens-%02d-%d", first, info_line);
+            show(name);
+        }
+    }
+
+    folder = EDITOR_FOLDER_KARMA;
+    game_global_vars[GVAR_PLAYER_REPUATION] = -1000;
+    for (int index = 0; index < 9; index++) {
+        game_global_vars[karma_var_table[index]] = 1;
+    }
+    for (info_line = 10; info_line < 20; info_line++) {
+        DrawFolder();
+        DrawInfoWin();
+        snprintf(name, sizeof(name), "ficha-karma-%d", info_line);
+        show(name);
+    }
+
+    folder = EDITOR_FOLDER_KILLS;
+    for (int type = 0; type < KILL_TYPE_COUNT; type++) {
+        // Few of them are in one column, all of them are in two.
+        for (int count = 0; count < 1234; count++) {
+            critter_kill_count_inc(type);
+        }
+        if (type == 7 || type == KILL_TYPE_COUNT - 1) {
+            for (info_line = 10; info_line < 11 + type; info_line++) {
+                DrawFolder();
+                DrawInfoWin();
+                snprintf(name, sizeof(name), "ficha-mortes-%d-%d", type, info_line);
+                show(name);
+            }
+        }
+    }
+
+    for (info_line = 0; info_line < 98; info_line++) {
+        if (info_line < 10 || info_line >= 43) {
+            DrawInfoWin();
+            snprintf(name, sizeof(name), "ficha-linha-%d", info_line);
+            show(name);
+        }
+    }
+
+    CharEditEnd();
+}
+#endif
 
 } // namespace fallout

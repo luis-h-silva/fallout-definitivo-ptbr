@@ -72,7 +72,7 @@
 {408}{}{Fita da Irmandade}
 {409}{}{Fita da Sophia}
 {410}{}{Registro Maxson}
-{411}{}{Diário em Áudio de Richard Grey}
+{411}{}{Diário de Richard Grey}
 {412}{}{Diário do Capitão Maxson}
 {413}{}{Pesquisa do FEV}
 {414}{}{Espec. Armadura Potente}
@@ -185,107 +185,102 @@
 
 # *** FEV Experiment Disk ***
 {1000}{}{• Registro de 21 de março de 2075:}
-{1001}{}{O Major Barnett ordenou experimentos com o lote 10-011}
-{1002}{}{do vírion de panimunidade, que foi rebatizado de FEV,}
-{1003}{}{de Vírus de Evolução Forçada. A principal preocupação}
-{1004}{}{dele são os efeitos colaterais da estrutura de hélice}
-{1005}{}{quádrupla, mais do que seu efeito principal, a estabilidade}
-{1006}{}{replicativa. Ele acredita que a nova estrutura é o}
-{1007}{}{próximo passo lógico para os núcleos dos mamíferos. Os}
-{1008}{}{experimentos com organismos unicelulares foram um grande}
-{1009}{}{sucesso. Embora o metabolismo basal pareça inalterado, a}
-{1010}{}{imunidade deles a infecções e à radiação está superando}
-{1011}{}{todas as expectativas anteriores. Adendo: os cloroplastos}
-{1012}{}{parecem não ser afetados pelo vírion. Novos experimentos}
-{1013}{}{com células vegetais foram cancelados por ordem do Major}
-{1014}{}{Barnett.}
-{1015}{}{**END-PAR**}
-# -
-{1016}{}{• Registro de 9 de maio de 2075}
-{1017}{}{Infectamos várias espécies de platelmintos com FEV.}
-{1018}{}{Em poucas horas os vermes aumentaram de tamanho em}
-{1019}{}{28%, e a população resistiu a 39 contágios virais}
-{1020}{}{distintos. Cada amostra foi mantida por várias}
-{1021}{}{gerações, e a nova estrutura de DNA foi transmitida}
-{1022}{}{com sucesso à prole dos vermes, embora só tenha}
-{1023}{}{sido observada reprodução assexuada nas amostras.}
-{1024}{}{Os experimentos com insetos tiveram menos sucesso.}
-{1025}{}{O Major Barnett adiou esses experimentos até segunda}
-{1026}{}{ordem.}
-{1027}{}{**END-PAR**}
-# -
-{1028}{}{• Registro de 30 de junho de 2075}
-{1029}{}{Várias linhagens de laboratório de camundongos brancos}
-{1030}{}{foram infectadas com FEV com sucesso. Novamente, o}
-{1031}{}{aumento de tamanho foi notado em poucas horas e, depois}
-{1032}{}{de 9 dias, todos os camundongos haviam se estabilizado}
-{1033}{}{em 31% acima do grupo de controle. A dissecação revelou}
-{1034}{}{o maior aumento no tecido muscular estriado e em certos}
-{1035}{}{órgãos internos, como fígado, coração e rins. Num achado}
-{1036}{}{surpreendente, os camundongos infectados percorreram}
-{1037}{}{labirintos em menos da metade do tempo do grupo de controle.}
-{1038}{}{Mais testes serão necessários para confirmar que isso é}
-{1039}{}{significativo.}
-{1040}{}{**END-PAR**}
-# -
-{1041}{}{• Registro de 9 de novembro de 2075}
-{1042}{}{Infectamos 218 coelhos com FEV. Metade dos indivíduos}
-{1043}{}{recebeu eletrodos implantados para monitorar a}
-{1044}{}{atividade de EEG antes e depois da infecção. Notou-se}
-{1045}{}{aumento da atividade elétrica no cérebro, em média}
-{1046}{}{3,2 segundos após a injeção. Mais uma vez, o aumento}
-{1047}{}{de tamanho típico foi observado. Porém, também}
-{1048}{}{se notou maior agressividade e postura de ameaça}
-{1049}{}{(especialmente entre os machos). O sacrifício e a}
-{1050}{}{perfusão revelaram tecido cerebral com maior conexão}
-{1051}{}{dendrítica, especialmente no sistema límbico e no córtex}
-{1052}{}{frontal.}
-{1053}{}{**END-PAR**}
-# -
-{1054}{}{• Registro de 12 de janeiro de 2076}
-{1055}{}{Com o lote 11-011, melhoramos em 43% a eficiência}
-{1056}{}{do ciclo mitótico. Infectamos 53 guaxinins com}
-{1057}{}{a nova cepa. Além do aumento de tamanho agora}
-{1058}{}{esperado, testes comportamentais confirmaram um}
-{1059}{}{aumento de inteligência e destreza manual de 19}
-{1060}{}{pontos no índice Schuler-Kapp. Infelizmente, vários}
-{1061}{}{indivíduos escaparam do confinamento e tiveram de}
-{1062}{}{ser caçados e abatidos. O Major Barnett ordenou}
-{1063}{}{o sacrifício dos demais. Dois casais não foram}
-{1064}{}{localizados.}
-{1065}{}{**END-PAR**}
-# -
-{1066}{}{• Registro de 13 de maio de 2076}
-{1067}{}{Inserimos no FEV várias novas sequências genéticas,}
-{1068}{}{fornecidas pela equipe de consultores do Major Barnett.}
-{1069}{}{Com o lote 11-101a, infectamos 23 cachorros, de raça pura}
-{1070}{}{e mista, e todos tiveram crescimento quase imediato. O}
-{1071}{}{tamanho maior veio acompanhado de maior agressividade, sem}
-{1072}{}{aumento significativo de inteligência. Pretendemos tentar}
-{1073}{}{o cruzamento de 92 pares de alelos com o lote 11-011.}
-{1074}{}{Todos os indivíduos foram sacrificados após 14 semanas de}
-{1075}{}{estudo.}
-{1076}{}{**END-PAR**}
-# -
-{1077}{}{• Registro de 4 de outubro de 2076}
-{1078}{}{O cruzamento foi concluído e 15 chimpanzés foram infectados}
-{1079}{}{com o lote 11-111. Os níveis de crescimento e imunidade}
-{1080}{}{são sem precedentes. As tentativas de induzir câncer}
-{1081}{}{nos indivíduos com agentes radiológicos e químicos}
-{1082}{}{não tiveram sucesso. A maior agressividade levou ao}
-{1083}{}{isolamento dos indivíduos. Dois sofreram convulsões}
-{1084}{}{epilépticas violentas e morreram. Todos os demais foram}
-{1085}{}{sacrificados.}
-{1086}{}{**END-PAR**}
-# -
-{1087}{}{• Registro de 7 de janeiro de 2077}
-{1088}{}{O Major Barnett ordenou a transferência de toda a pesquisa do}
-{1089}{}{FEV para a Base Militar de Mariposa. Ele pretende continuar}
-{1090}{}{os experimentos do projeto com voluntários humanos. Sou contra}
-{1091}{}{isso e gostaria de deixar registrado aqui que pesquisas com}
-{1092}{}{seres humanos não são recomendadas por mim nem por minha}
-{1093}{}{equipe.}
-{1094}{}{**END-DISK**}
+{1001}{}{O Major Barnett ordenou experimentos com o lote}
+{1002}{}{10-011 do vírion de panimunidade, que foi rebatizado de}
+{1003}{}{FEV, de Vírus de Evolução Forçada. A principal}
+{1004}{}{preocupação dele são os efeitos colaterais da}
+{1005}{}{estrutura de hélice quádrupla, mais do que seu efeito}
+{1006}{}{principal, a estabilidade replicativa. Ele acredita que a}
+{1007}{}{nova estrutura é o próximo passo lógico para os núcleos}
+{1008}{}{dos mamíferos. Os experimentos com organismos}
+{1009}{}{unicelulares foram um grande sucesso. Embora o}
+{1010}{}{metabolismo basal pareça inalterado, a imunidade deles a}
+{1011}{}{infecções e à radiação está superando todas as}
+{1012}{}{expectativas anteriores. Adendo: os cloroplastos}
+{1013}{}{parecem não ser afetados pelo vírion. Novos}
+{1014}{}{experimentos com células vegetais foram cancelados por}
+{1015}{}{ordem do Major Barnett.}
+{1016}{}{**END-PAR**}
+{1017}{}{• Registro de 9 de maio de 2075}
+{1018}{}{Infectamos várias espécies de platelmintos com FEV.}
+{1019}{}{Em poucas horas os vermes aumentaram de tamanho em}
+{1020}{}{28%, e a população resistiu a 39 contágios virais}
+{1021}{}{distintos. Cada amostra foi mantida por várias}
+{1022}{}{gerações, e a nova estrutura de DNA foi transmitida}
+{1023}{}{com sucesso à prole dos vermes, embora só tenha}
+{1024}{}{sido observada reprodução assexuada nas amostras.}
+{1025}{}{Os experimentos com insetos tiveram menos sucesso.}
+{1026}{}{O Major Barnett adiou esses experimentos até segunda}
+{1027}{}{ordem.}
+{1028}{}{**END-PAR**}
+{1029}{}{• Registro de 30 de junho de 2075}
+{1030}{}{Várias linhagens de laboratório de camundongos brancos}
+{1031}{}{foram infectadas com FEV com sucesso. Novamente, o}
+{1032}{}{aumento de tamanho foi notado em poucas horas e,}
+{1033}{}{depois de 9 dias, todos os camundongos haviam se}
+{1034}{}{estabilizado em 31% acima do grupo de controle. A}
+{1035}{}{dissecação revelou o maior aumento no tecido muscular}
+{1036}{}{estriado e em certos órgãos internos, como fígado,}
+{1037}{}{coração e rins. Num achado surpreendente, os}
+{1038}{}{camundongos infectados percorreram labirintos em}
+{1039}{}{menos da metade do tempo do grupo de controle. Mais}
+{1040}{}{testes serão necessários para confirmar que isso é}
+{1041}{}{significativo.}
+{1042}{}{**END-PAR**}
+{1043}{}{• Registro de 9 de novembro de 2075}
+{1044}{}{Infectamos 218 coelhos com FEV. Metade dos indivíduos}
+{1045}{}{recebeu eletrodos implantados para monitorar a}
+{1046}{}{atividade de EEG antes e depois da infecção. Notou-se}
+{1047}{}{aumento da atividade elétrica no cérebro, em média}
+{1048}{}{3,2 segundos após a injeção. Mais uma vez, o aumento}
+{1049}{}{de tamanho típico foi observado. Porém, também}
+{1050}{}{se notou maior agressividade e postura de ameaça}
+{1051}{}{(especialmente entre os machos). O sacrifício e a}
+{1052}{}{perfusão revelaram tecido cerebral com maior conexão}
+{1053}{}{dendrítica, especialmente no sistema límbico e no córtex}
+{1054}{}{frontal.}
+{1055}{}{**END-PAR**}
+{1056}{}{• Registro de 12 de janeiro de 2076}
+{1057}{}{Com o lote 11-011, melhoramos em 43% a eficiência}
+{1058}{}{do ciclo mitótico. Infectamos 53 guaxinins com}
+{1059}{}{a nova cepa. Além do aumento de tamanho agora}
+{1060}{}{esperado, testes comportamentais confirmaram um}
+{1061}{}{aumento de inteligência e destreza manual de 19}
+{1062}{}{pontos no índice Schuler-Kapp. Infelizmente, vários}
+{1063}{}{indivíduos escaparam do confinamento e tiveram de}
+{1064}{}{ser caçados e abatidos. O Major Barnett ordenou}
+{1065}{}{o sacrifício dos demais. Dois casais não foram}
+{1066}{}{localizados.}
+{1067}{}{**END-PAR**}
+{1068}{}{• Registro de 13 de maio de 2076}
+{1069}{}{Inserimos no FEV várias novas sequências genéticas,}
+{1070}{}{fornecidas pela equipe de consultores do Major Barnett.}
+{1071}{}{Com o lote 11-101a, infectamos 23 cachorros, de raça}
+{1072}{}{pura e mista, e todos tiveram crescimento quase}
+{1073}{}{imediato. O tamanho maior veio acompanhado de maior}
+{1074}{}{agressividade, sem aumento significativo de inteligência.}
+{1075}{}{Pretendemos tentar o cruzamento de 92 pares de alelos}
+{1076}{}{com o lote 11-011. Todos os indivíduos foram sacrificados}
+{1077}{}{após 14 semanas de estudo.}
+{1078}{}{**END-PAR**}
+{1079}{}{• Registro de 4 de outubro de 2076}
+{1080}{}{O cruzamento foi concluído e 15 chimpanzés foram}
+{1081}{}{infectados com o lote 11-111. Os níveis de crescimento e}
+{1082}{}{imunidade são sem precedentes. As tentativas de}
+{1083}{}{induzir câncer nos indivíduos com agentes radiológicos e}
+{1084}{}{químicos não tiveram sucesso. A maior agressividade}
+{1085}{}{levou ao isolamento dos indivíduos. Dois sofreram}
+{1086}{}{convulsões epilépticas violentas e morreram. Todos os}
+{1087}{}{demais foram sacrificados.}
+{1088}{}{**END-PAR**}
+{1089}{}{• Registro de 7 de janeiro de 2077}
+{1090}{}{O Major Barnett ordenou a transferência de toda a}
+{1091}{}{pesquisa do FEV para a Base Militar de Mariposa. Ele}
+{1092}{}{pretende continuar os experimentos do projeto com}
+{1093}{}{voluntários humanos. Sou contra isso e gostaria de}
+{1094}{}{deixar registrado aqui que pesquisas com seres humanos}
+{1095}{}{não são recomendadas por mim nem por minha equipe.}
+{1096}{}{**END-DISK**}
 
 # *** Security Disk ***
 {2000}{}{Anulação de segurança Gamma Omicron Delta.}
@@ -297,65 +292,58 @@
 {3002}{}{alguém, algum dia, descubra o que aconteceu}
 {3003}{}{conosco.}
 {3004}{}{**END-PAR**}
-# -
-{3005}{}{Chegamos ao Complexo de Pesquisas da West Tek depois de 20}
-{3006}{}{dias de inferno. Mas essa foi a parte fácil. Os níveis de}
-{3007}{}{radiação começaram a disparar assim que avistamos a cratera}
-{3008}{}{gigante. Conferimos os suprimentos e concluímos que, com as}
-{3009}{}{armaduras e o estoque de antirradiação, ficaríamos bem por}
-{3010}{}{pelo menos um dia de exploração. Achamos que era um risco}
-{3011}{}{calculado, mas a tecnologia que poderíamos recuperar valia a}
-{3012}{}{pena.}
+{3005}{}{Chegamos ao Complexo de Pesquisas da West Tek depois}
+{3006}{}{de 20 dias de inferno. Mas essa foi a parte fácil. Os}
+{3007}{}{níveis de radiação começaram a disparar assim que}
+{3008}{}{avistamos a cratera gigante. Conferimos os suprimentos}
+{3009}{}{e concluímos que, com as armaduras e o estoque de}
+{3010}{}{antirradiação, ficaríamos bem por pelo menos um dia de}
+{3011}{}{exploração. Achamos que era um risco calculado, mas a}
+{3012}{}{tecnologia que poderíamos recuperar valia a pena.}
 {3013}{}{**END-PAR**}
-# -
 {3014}{}{Descemos a cratera até o primeiro nível e tudo parecia}
-{3015}{}{correr conforme o plano. A energia estava desligada, então}
-{3016}{}{não precisamos driblar a segurança. Ou assim pensávamos.}
-{3017}{}{Não havia nada de valor neste nível, então seguimos em}
-{3018}{}{frente.}
+{3015}{}{correr conforme o plano. A energia estava desligada,}
+{3016}{}{então não precisamos driblar a segurança. Ou assim}
+{3017}{}{pensávamos. Não havia nada de valor neste nível, então}
+{3018}{}{seguimos em frente.}
 {3019}{}{**END-PAR**}
-# -
 {3020}{}{O segundo nível foi mais do mesmo.}
 {3021}{}{**END-PAR**}
-# -
 {3022}{}{Quando Jensen desceu ao terceiro nível, o inferno se}
 {3023}{}{abriu. Os sensores de segurança tinham sido queimados}
 {3024}{}{nos dois primeiros níveis, mas não no terceiro. Jensen}
 {3025}{}{foi retalhado antes de entender o que aconteceu. Nunca}
-{3026}{}{tínhamos visto armas atravessarem uma armadura potente}
-{3027}{}{daquele jeito. Os homens começaram a cair de todos os lados}
-{3028}{}{e os que sobreviveram perderam a cabeça. Tentei reagrupar}
-{3029}{}{todos, mas só Soto e Camarillo voltaram comigo ao primeiro}
-{3030}{}{nível.}
+{3026}{}{tínhamos visto armas atravessarem uma armadura}
+{3027}{}{potente daquele jeito. Os homens começaram a cair de}
+{3028}{}{todos os lados e os que sobreviveram perderam a}
+{3029}{}{cabeça. Tentei reagrupar todos, mas só Soto e Camarillo}
+{3030}{}{voltaram comigo ao primeiro nível.}
 {3031}{}{**END-PAR**}
-# -
-{3032}{}{O fato de eu sentir o cheiro da carne queimada de Soto, onde o}
-{3033}{}{braço foi arrancado, significa que a minha armadura potente não}
-{3034}{}{é mais estanque, então estou absorvendo muito mais rads do que}
-{3035}{}{planejei. Estou vazando fluido hidráulico em ritmo alarmante.}
-{3036}{}{Precisamos nos afastar o bastante daqui antes que a minha}
-{3037}{}{armadura pare.}
-{3038}{}{**END-PAR**}
-# -
-{3039}{}{Camarillo parecia bem fisicamente, mas saiu andando sem rumo}
-{3040}{}{há cerca de uma hora, resmungando algo sobre Geena. Aquele}
-{3041}{}{desgraçado ficou com todo o antirradiação.}
-{3042}{}{**END-PAR**}
-# -
-{3043}{}{Sobramos Soto e eu. Sem o antirradiação}
-{3044}{}{não vamos longe, então preciso tentar}
-{3045}{}{encontrar Camarillo antes que seja tarde}
-{3046}{}{demais.}
-{3047}{}{**END-PAR**}
-# -
-{3048}{}{Sgt. D. Allen, Forças Armadas dos Estados Unidos.}
-{3049}{}{**END-DISK**}
+{3032}{}{O fato de eu sentir o cheiro da carne queimada de Soto,}
+{3033}{}{onde o braço foi arrancado, significa que a minha}
+{3034}{}{armadura potente não é mais estanque, então estou}
+{3035}{}{absorvendo muito mais rads do que planejei. Estou}
+{3036}{}{vazando fluido hidráulico em ritmo alarmante. Precisamos}
+{3037}{}{nos afastar o bastante daqui antes que a minha}
+{3038}{}{armadura pare.}
+{3039}{}{**END-PAR**}
+{3040}{}{Camarillo parecia bem fisicamente, mas saiu andando sem}
+{3041}{}{rumo há cerca de uma hora, resmungando algo sobre}
+{3042}{}{Geena. Aquele desgraçado ficou com todo o}
+{3043}{}{antirradiação.}
+{3044}{}{**END-PAR**}
+{3045}{}{Sobramos Soto e eu. Sem o antirradiação}
+{3046}{}{não vamos longe, então preciso tentar}
+{3047}{}{encontrar Camarillo antes que seja tarde}
+{3048}{}{demais.}
+{3049}{}{**END-PAR**}
+{3050}{}{Sgt. D. Allen, Forças Armadas dos Estados Unidos.}
+{3051}{}{**END-DISK**}
 
 
 #  *** Alpha Experiment Disk ***
 {4000}{}{Projeto Protótipo de Vírion de Panimunidade}
 {4001}{}{**END-PAR**}
-# -
 {4002}{}{Na esperança de contrapor os agentes bacteriológicos}
 {4003}{}{e virais empregados atualmente pelo governo chinês,}
 {4004}{}{fabricamos um fragmento de vírus composto por}
@@ -368,7 +356,6 @@
 {4011}{}{resultante fica com uma estrutura de DNA de hélice}
 {4012}{}{quádrupla.}
 {4013}{}{**END-PAR**}
-# -
 {4014}{}{Os primeiros testes são promissores. O vírion}
 {4015}{}{penetra com facilidade a membrana celular e se liga}
 {4016}{}{diretamente ao DNA do hospedeiro, no núcleo. A mitose}
@@ -379,67 +366,64 @@
 {4021}{}{da nova estrutura possa levar dias ou semanas para}
 {4022}{}{aparecer.}
 {4023}{}{**END-PAR**}
-# -
-{4024}{}{Além de uma imunidade eficaz a agentes bacterianos e virais,}
-{4025}{}{a estrutura de hélice quádrupla é quase totalmente imune a}
-{4026}{}{erros no pareamento de bases durante a replicação, devido}
-{4027}{}{à multiplicidade da sequência de bases. O tecido exposto}
-{4028}{}{à radiação não mostrou mutação na sequência de bases, e os}
-{4029}{}{mecanismos de síntese de proteínas nos ribossomos permaneceram}
-{4030}{}{intactos.}
-{4031}{}{**END-PAR**}
-# -
-{4032}{}{Mais de 80% das amostras de tecido continham DNA de hélice}
-{4033}{}{quádrupla. Os mais afetados foram os tecidos muscular e}
-{4034}{}{ósseo, além das células secretoras, pois essas células parecem}
-{4035}{}{as mais receptivas ao vírion. As células sensoriais são as}
-{4036}{}{menos afetadas. Surpreendentemente, até células nervosas,}
-{4037}{}{que normalmente não se replicam, e células não somáticas}
-{4038}{}{foram induzidas a iniciar a mitose. Serão necessários mais}
-{4039}{}{experimentos para determinar os resultados nessas células.}
-{4040}{}{**END-DISK**}
+{4024}{}{Além de uma imunidade eficaz a agentes bacterianos e}
+{4025}{}{virais, a estrutura de hélice quádrupla é quase}
+{4026}{}{totalmente imune a erros no pareamento de bases}
+{4027}{}{durante a replicação, devido à multiplicidade da}
+{4028}{}{sequência de bases. O tecido exposto à radiação não}
+{4029}{}{mostrou mutação na sequência de bases, e os}
+{4030}{}{mecanismos de síntese de proteínas nos ribossomos}
+{4031}{}{permaneceram intactos.}
+{4032}{}{**END-PAR**}
+{4033}{}{Mais de 80% das amostras de tecido continham DNA de}
+{4034}{}{hélice quádrupla. Os mais afetados foram os tecidos}
+{4035}{}{muscular e ósseo, além das células secretoras, pois}
+{4036}{}{essas células parecem as mais receptivas ao vírion. As}
+{4037}{}{células sensoriais são as menos afetadas.}
+{4038}{}{Surpreendentemente, até células nervosas, que}
+{4039}{}{normalmente não se replicam, e células não somáticas}
+{4040}{}{foram induzidas a iniciar a mitose. Serão necessários}
+{4041}{}{mais experimentos para determinar os resultados}
+{4042}{}{nessas células.}
+{4043}{}{**END-DISK**}
 
 
 # *** Delta Experiment Disk ***
-{5000}{}{As Forças Armadas julgaram necessário que pesquisemos}
-{5001}{}{mais a fundo os efeitos da tecnologia de ondas sobre}
-{5002}{}{organismos vivos. Tomamos a luz e o som como base}
-{5003}{}{dos nossos estudos. Manipulando a amplitude das ondas}
-{5004}{}{de luz e ampliando a frequência, conseguimos lasers}
-{5005}{}{capazes de cortar alguns metros de aço. Infelizmente,}
-{5006}{}{a energia para tal tarefa ainda não foi totalmente}
-{5007}{}{desenvolvida. Outros cientistas estão cuidando}
-{5008}{}{disso.}
+{5000}{}{As Forças Armadas julgaram necessário que}
+{5001}{}{pesquisemos mais a fundo os efeitos da tecnologia de}
+{5002}{}{ondas sobre organismos vivos. Tomamos a luz e o som}
+{5003}{}{como base dos nossos estudos. Manipulando a amplitude}
+{5004}{}{das ondas de luz e ampliando a frequência, conseguimos}
+{5005}{}{lasers capazes de cortar alguns metros de aço.}
+{5006}{}{Infelizmente, a energia para tal tarefa ainda não foi}
+{5007}{}{totalmente desenvolvida. Outros cientistas estão}
+{5008}{}{cuidando disso.}
 {5009}{}{**END-DISK**}
 
 
 # *** Vree's Experiment Disk ***
 {6000}{}{• Observações Iniciais}
 {6001}{}{**END-PAR**}
-# -
-{6002}{}{Isto é realmente incrível. Alguns Cavaleiros em expedição de}
-{6003}{}{patrulha toparam com uma criatura incomum. Ela parece humanoide}
-{6004}{}{e, muito possivelmente, já foi humana. Porém, há muitas}
-{6005}{}{diferenças na estrutura desta criatura em relação à dos humanos}
-{6006}{}{normais.}
+{6002}{}{Isto é realmente incrível. Alguns Cavaleiros em expedição}
+{6003}{}{de patrulha toparam com uma criatura incomum. Ela}
+{6004}{}{parece humanoide e, muito possivelmente, já foi humana.}
+{6005}{}{Porém, há muitas diferenças na estrutura desta}
+{6006}{}{criatura em relação à dos humanos normais.}
 {6007}{}{**END-PAR**}
-# -
-{6008}{}{Na investigação inicial, constatou-se que a criatura tem uma}
-{6009}{}{estrutura celular semelhante à dos humanos. Antes que qualquer}
-{6010}{}{decomposição possa ocorrer, estou registrando as estatísticas}
-{6011}{}{deste indivíduo.}
+{6008}{}{Na investigação inicial, constatou-se que a criatura tem}
+{6009}{}{uma estrutura celular semelhante à dos humanos. Antes}
+{6010}{}{que qualquer decomposição possa ocorrer, estou}
+{6011}{}{registrando as estatísticas deste indivíduo.}
 {6012}{}{**END-PAR**}
-# -
 {6013}{}{• Estatísticas do Indivíduo A:}
 {6014}{}{**END-PAR**}
-# -
 {6015}{}{Altura: 3,2 metros}
 {6016}{}{Massa:    363,21 kg}
 {6017}{}{Sexo: Indeterminado}
-{6018}{}{Cor da pele: Predominantemente cinza com tons de verde sob}
-{6019}{}{o atual sistema de iluminação. Não se sabe se é devido a}
-{6020}{}{decomposição ou exposição nos Ermos. Nota: A pele é extremamente}
-{6021}{}{resistente a bisturis.}
+{6018}{}{Cor da pele: Predominantemente cinza com tons de verde}
+{6019}{}{sob o atual sistema de iluminação. Não se sabe se é}
+{6020}{}{devido a decomposição ou exposição nos Ermos. Nota: A}
+{6021}{}{pele é extremamente resistente a bisturis.}
 {6022}{}{**END-PAR**}
 {6023}{}{Composição da Massa:}
 {6024}{}{    Massa Muscular: 77,41% }
@@ -453,390 +437,352 @@
 {6032}{}{    normais.}
 {6033}{}{    A estrutura celular parece muito semelhante à dos}
 {6034}{}{    humanos.}
-{6035}{}{    A estrutura genética mostra forte correlação entre o}
-{6036}{}{    indivíduo e o Homo Sapiens. Possível mutação causada}
-{6037}{}{    pelos agentes nucleares e bioquímicos remanescentes da}
-{6038}{}{    guerra.}
-{6039}{}{    As fitas de DNA parecem muito completas. Todos os genes}
-{6040}{}{    recessivos de doenças parecem ter sido erradicados do}
-{6041}{}{    sistema.}
-{6042}{}{    As fitas de RNA também parecem ter sido manipuladas para}
-{6043}{}{    permitir maior transmissão de sinais.}
-{6044}{}{**END-PAR**}
-# -
-{6045}{}{• Hipótese Inicial}
-{6046}{}{**END-PAR**}
-# -
-{6047}{}{Com base no tamanho aumentado dos transmissores neurais}
-{6048}{}{e receptores sinápticos, eu levantaria a hipótese de que o indivíduo}
-{6049}{}{tinha reflexos agudos e sentidos aguçados. Pelos relatos}
-{6050}{}{dos Cavaleiros sobre a área onde o indivíduo foi encontrado,}
-{6051}{}{árida, de alta radiação e com concentrações altíssimas de}
-{6052}{}{agentes químicos, é um milagre que tenha sobrevivido tanto}
-{6053}{}{tempo. Realizando testes para determinar a possível causa da}
-{6054}{}{morte.}
-{6055}{}{**END-PAR**}
-# -
-{6056}{}{• Resultados dos testes realizados no Indivíduo A:}
+{6035}{}{    A estrutura genética mostra forte correlação entre}
+{6036}{}{o     indivíduo e o Homo Sapiens. Possível mutação}
+{6037}{}{causada     pelos agentes nucleares e bioquímicos}
+{6038}{}{remanescentes da     guerra.}
+{6039}{}{    As fitas de DNA parecem muito completas. Todos os}
+{6040}{}{genes     recessivos de doenças parecem ter sido}
+{6041}{}{erradicados do     sistema.}
+{6042}{}{    As fitas de RNA também parecem ter sido}
+{6043}{}{manipuladas para     permitir maior transmissão de}
+{6044}{}{sinais.}
+{6045}{}{**END-PAR**}
+{6046}{}{• Hipótese Inicial}
+{6047}{}{**END-PAR**}
+{6048}{}{Com base no tamanho aumentado dos transmissores}
+{6049}{}{neurais e receptores sinápticos, eu levantaria a}
+{6050}{}{hipótese de que o indivíduo tinha reflexos agudos e}
+{6051}{}{sentidos aguçados. Pelos relatos dos Cavaleiros sobre a}
+{6052}{}{área onde o indivíduo foi encontrado, árida, de alta}
+{6053}{}{radiação e com concentrações altíssimas de agentes}
+{6054}{}{químicos, é um milagre que tenha sobrevivido tanto}
+{6055}{}{tempo. Realizando testes para determinar a possível}
+{6056}{}{causa da morte.}
 {6057}{}{**END-PAR**}
-# -
-{6058}{}{Inspeção Visual:}
-{6059}{}{    Queimaduras de pólvora na região sugerem possível}
-{6060}{}{    projétil.}
-{6061}{}{    Lacerações de 1,2 cm na panturrilha direita parecem ter}
-{6062}{}{    sido feitas por dentes. Será feito teste para possível}
-{6063}{}{    raiva.}
-{6064}{}{    Pele ressecada e descamando. Possível exposição.}
-{6065}{}{**END-PAR**}
-# -
-{6066}{}{Resultados:}
-{6067}{}{    Contagem de Radiação:  12 rads.}
-{6068}{}{    Teste de raiva:        Negativo.}
-{6069}{}{    Gás Clorídrico:        Negativo}
-{6070}{}{    Nível de Cloro:        0,07%}
-{6071}{}{    Teor de Enxofre:       0,02%}
-{6072}{}{    Vírus de Mudança de Fase:    Negativo}
-{6073}{}{    Vírus Gama Ciclotrônico:     Negativo}
-{6074}{}{    Vírus de Evolução Forçada II: Overdose grave}
-{6075}{}{**END-PAR**}
-# -
-{6076}{}{• Hipótese}
+{6058}{}{• Resultados dos testes realizados no Indivíduo A:}
+{6059}{}{**END-PAR**}
+{6060}{}{Inspeção Visual:}
+{6061}{}{    Queimaduras de pólvora na região sugerem possível}
+{6062}{}{    projétil.}
+{6063}{}{    Lacerações de 1,2 cm na panturrilha direita parecem}
+{6064}{}{ter     sido feitas por dentes. Será feito teste para}
+{6065}{}{possível     raiva.}
+{6066}{}{    Pele ressecada e descamando. Possível exposição.}
+{6067}{}{**END-PAR**}
+{6068}{}{Resultados:}
+{6069}{}{    Contagem de Radiação:  12 rads.}
+{6070}{}{    Teste de raiva:        Negativo.}
+{6071}{}{    Gás Clorídrico:        Negativo}
+{6072}{}{    Nível de Cloro:        0,07%}
+{6073}{}{    Teor de Enxofre:       0,02%}
+{6074}{}{    Vírus de Mudança de Fase:    Negativo}
+{6075}{}{    Vírus Gama Ciclotrônico:     Negativo}
+{6076}{}{    Vírus de Evolução Forçada II: Overdose grave}
 {6077}{}{**END-PAR**}
-# -
-{6078}{}{Com base nas minhas observações, eu levantaria a hipótese de que o}
-{6079}{}{indivíduo de teste foi morto numa luta violenta contra}
-{6080}{}{pelo menos duas pessoas e três animais do tamanho}
-{6081}{}{de cachorros. O que é realmente espantoso é a extensão da}
-{6082}{}{infecção viral no indivíduo. Li uma vez que alguns}
-{6083}{}{cientistas do pré-guerra faziam experimentos com um}
-{6084}{}{vírus assim, mas todas as notas de pesquisa foram}
-{6085}{}{destruídas.}
-{6086}{}{**END-PAR**}
-# -
-{6087}{}{A pesquisa sobre este vírus levou a muitas descobertas}
-{6088}{}{interessantes. O indivíduo de teste adquiriu muitas de}
-{6089}{}{suas mutações pela overdose do vírus. Isso explicaria}
-{6090}{}{a estrutura muscular e óssea aprimorada. Além disso,}
-{6091}{}{os genes recessivos comumente encontrados em humanos}
-{6092}{}{foram manipulados de modo a gerar a melhor combinação}
-{6093}{}{possível. Embora o processo seja incerto, ele tem}
-{6094}{}{alguns efeitos colaterais graves. O principal deles}
-{6095}{}{é a esterilidade. O indivíduo de teste seria incapaz}
-{6096}{}{de se reproduzir com qualquer criatura, limpa ou}
-{6097}{}{mutante.}
-{6098}{}{Outros efeitos colaterais incluem uma alteração do pigmento da}
-{6099}{}{epiderme. A expectativa de vida aumenta em 10%. O intelecto é}
-{6100}{}{reduzido em 30% por esta cepa.}
-{6101}{}{**END-PAR**}
-# -
-{6102}{}{• Conclusões}
+{6078}{}{• Hipótese}
+{6079}{}{**END-PAR**}
+{6080}{}{Com base nas minhas observações, eu levantaria a}
+{6081}{}{hipótese de que o indivíduo de teste foi morto numa}
+{6082}{}{luta violenta contra pelo menos duas pessoas e três}
+{6083}{}{animais do tamanho de cachorros. O que é realmente}
+{6084}{}{espantoso é a extensão da infecção viral no indivíduo. Li}
+{6085}{}{uma vez que alguns cientistas do pré-guerra faziam}
+{6086}{}{experimentos com um vírus assim, mas todas as notas}
+{6087}{}{de pesquisa foram destruídas.}
+{6088}{}{**END-PAR**}
+{6089}{}{A pesquisa sobre este vírus levou a muitas descobertas}
+{6090}{}{interessantes. O indivíduo de teste adquiriu muitas de}
+{6091}{}{suas mutações pela overdose do vírus. Isso explicaria}
+{6092}{}{a estrutura muscular e óssea aprimorada. Além disso,}
+{6093}{}{os genes recessivos comumente encontrados em}
+{6094}{}{humanos foram manipulados de modo a gerar a melhor}
+{6095}{}{combinação possível. Embora o processo seja incerto, ele}
+{6096}{}{tem alguns efeitos colaterais graves. O principal deles}
+{6097}{}{é a esterilidade. O indivíduo de teste seria incapaz}
+{6098}{}{de se reproduzir com qualquer criatura, limpa ou}
+{6099}{}{mutante.}
+{6100}{}{Outros efeitos colaterais incluem uma alteração do}
+{6101}{}{pigmento da epiderme. A expectativa de vida aumenta em}
+{6102}{}{10%. O intelecto é reduzido em 30% por esta cepa.}
 {6103}{}{**END-PAR**}
-# -
-{6104}{}{Com base nessas informações, eu extrapolaria que poderíamos}
-{6105}{}{simplesmente sobreviver a esses mutantes. Porém, dado que}
-{6106}{}{eles têm uma concentração altíssima do vírus, é razoável}
-{6107}{}{supor que exista algum lugar que os esteja criando.}
-{6108}{}{Quanto a onde esse lugar pode ser, não me arrisco a um}
-{6109}{}{palpite.}
-{6110}{}{**END-DISK**}
+{6104}{}{• Conclusões}
+{6105}{}{**END-PAR**}
+{6106}{}{Com base nessas informações, eu extrapolaria que}
+{6107}{}{poderíamos simplesmente sobreviver a esses mutantes.}
+{6108}{}{Porém, dado que eles têm uma concentração altíssima do}
+{6109}{}{vírus, é razoável supor que exista algum lugar que os}
+{6110}{}{esteja criando. Quanto a onde esse lugar pode ser, não}
+{6111}{}{me arrisco a um palpite.}
+{6112}{}{**END-DISK**}
 
 
 # *** Brotherhood of Steel Honor Code ***
 # *** Maxson's History ***
 {7000}{}{Meu pai era segurança numa base militar secreta no}
 {7001}{}{deserto do sul da Califórnia. Um PM típico, lembro dele}
-{7002}{}{sobretudo pela força. Quando chegou a hora da revolução,}
-{7003}{}{respeitei as convicções dele. Ele ficou para trás, para}
-{7004}{}{ajudar os incapacitados e feridos, até os cientistas.}
-{7005}{}{Ele pôs o bem-estar de mim e da minha mãe nas mãos de}
-{7006}{}{seu melhor amigo e nos mandou ao deserto com os outros}
-{7007}{}{rebeldes.}
+{7002}{}{sobretudo pela força. Quando chegou a hora da}
+{7003}{}{revolução, respeitei as convicções dele. Ele ficou para}
+{7004}{}{trás, para ajudar os incapacitados e feridos, até os}
+{7005}{}{cientistas. Ele pôs o bem-estar de mim e da minha mãe}
+{7006}{}{nas mãos de seu melhor amigo e nos mandou ao deserto}
+{7007}{}{com os outros rebeldes.}
 {7008}{}{**END-PAR**}
-# -
-{7009}{}{Nós, bem poucos, marchamos para os Ermos. O único pensamento}
-{7010}{}{na minha cabeça era que eu nunca mais veria meu pai. Ele}
-{7011}{}{sabia que ficar para trás era a morte. E mesmo assim ficou.}
-{7012}{}{Respeitava a bandeira, o Comandante em Chefe e o distintivo que}
-{7013}{}{usava.}
+{7009}{}{Nós, bem poucos, marchamos para os Ermos. O único}
+{7010}{}{pensamento na minha cabeça era que eu nunca mais}
+{7011}{}{veria meu pai. Ele sabia que ficar para trás era a morte.}
+{7012}{}{E mesmo assim ficou. Respeitava a bandeira, o}
+{7013}{}{Comandante em Chefe e o distintivo que usava.}
 {7014}{}{**END-PAR**}
-# -
 {7015}{}{Que idiota.}
 {7016}{}{**END-PAR**}
-# -
-{7017}{}{Ele morreu pelos pecados dos outros. Isso nunca mais vai}
-{7018}{}{acontecer conosco. Vamos nos tornar autossuficientes. Vamos nos}
-{7019}{}{tornar guardiões do conhecimento e da tradição. Vamos sobreviver}
-{7020}{}{ao fim da civilização. Vamos assumir a responsabilidade}
-{7021}{}{por nossos atos e cobrar a responsabilidade pelos atos dos}
-{7022}{}{outros.}
+{7017}{}{Ele morreu pelos pecados dos outros. Isso nunca mais}
+{7018}{}{vai acontecer conosco. Vamos nos tornar}
+{7019}{}{autossuficientes. Vamos nos tornar guardiões do}
+{7020}{}{conhecimento e da tradição. Vamos sobreviver ao fim da}
+{7021}{}{civilização. Vamos assumir a responsabilidade por nossos}
+{7022}{}{atos e cobrar a responsabilidade pelos atos dos outros.}
 {7023}{}{**END-PAR**}
-# -
-{7024}{}{Isto eu prometo a você, Maxson, meu filho. A Irmandade do Aço}
-{7025}{}{tem um nome justo. Somos uma Irmandade. Ao contrário do meu}
-{7026}{}{pai, ficaremos lado a lado com aqueles que partilham nossas}
-{7027}{}{convicções e crenças. Somos Aço. Somos duros. Fomos afiados até}
-{7028}{}{ter fio.}
+{7024}{}{Isto eu prometo a você, Maxson, meu filho. A Irmandade}
+{7025}{}{do Aço tem um nome justo. Somos uma Irmandade. Ao}
+{7026}{}{contrário do meu pai, ficaremos lado a lado com aqueles}
+{7027}{}{que partilham nossas convicções e crenças. Somos Aço.}
+{7028}{}{Somos duros. Fomos afiados até ter fio.}
 {7029}{}{**END-PAR**}
-# -
 {7030}{}{Lembre-se sempre das chamas em que fomos forjados.}
 {7031}{}{Nunca esqueça. }
 {7032}{}{O lema de um tempo passado, e o nosso lema agora.}
 {7033}{}{**END-DISK**}
 
 # *** Mutant disk ***
-{8000}{}{Mensagem enviada: Base, aqui é a Equipe de Saqueadores dois.}
-{8001}{}{Câmbio.}
+{8000}{}{Mensagem enviada: Base, aqui é a Equipe de Saqueadores}
+{8001}{}{dois. Câmbio.}
 {8002}{}{**END-PAR**}
-# -
-{8003}{}{Mensagem recebida: Estamos ouvindo alto e claro, pode falar.}
-{8004}{}{Câmbio.}
+{8003}{}{Mensagem recebida: Estamos ouvindo alto e claro, pode}
+{8004}{}{falar. Câmbio.}
 {8005}{}{**END-PAR**}
-# -
-{8006}{}{Mensagem enviada: Recolhemos da caravana quatro homens,}
-{8007}{}{duas mulheres e os suprimentos. Estão pouco contaminados.}
-{8008}{}{Avisem o Tenente que vamos mandá-los na frente, talvez}
-{8009}{}{sobrevivam ao processo. Vamos esperar aqui mais uns dias}
-{8010}{}{para tentar interceptar outra caravana. Câmbio.}
-{8011}{}{**END-PAR**}
-# -
-{8012}{}{Mensagem recebida: Entendido. Houve alguma baixa durante a}
-{8013}{}{aquisição? Câmbio.}
-{8014}{}{**END-PAR**}
-# -
-{8015}{}{Mensagem enviada: Negativo. Mais uma limpeza total. Base,}
-{8016}{}{avisem também a Equipe de Saqueadores um que encontramos o mesmo}
-{8017}{}{problema que eles tiveram. Um dos nossos batedores não voltou}
-{8018}{}{da patrulha de perímetro. Alguns outros batedores relataram}
-{8019}{}{que algo grande e rápido foi visto perto do nosso acampamento}
-{8020}{}{ontem à noite. Vou verificar pessoalmente às 0600 de amanhã.}
-{8021}{}{Câmbio.}
-{8022}{}{**END-PAR**}
-# -
-{8023}{}{Mensagem recebida: Entendido. Aguardaremos seu relatório.}
-{8024}{}{Se possível, tente capturar a coisa. O Mestre ficaria muito}
-{8025}{}{satisfeito. Câmbio.}
-{8026}{}{**END-DISK**}
+{8006}{}{Mensagem enviada: Recolhemos da caravana quatro}
+{8007}{}{homens, duas mulheres e os suprimentos. Estão pouco}
+{8008}{}{contaminados. Avisem o Tenente que vamos mandá-los na}
+{8009}{}{frente, talvez sobrevivam ao processo. Vamos esperar}
+{8010}{}{aqui mais uns dias para tentar interceptar outra}
+{8011}{}{caravana. Câmbio.}
+{8012}{}{**END-PAR**}
+{8013}{}{Mensagem recebida: Entendido. Houve alguma baixa}
+{8014}{}{durante a aquisição? Câmbio.}
+{8015}{}{**END-PAR**}
+{8016}{}{Mensagem enviada: Negativo. Mais uma limpeza total.}
+{8017}{}{Base, avisem também a Equipe de Saqueadores um que}
+{8018}{}{encontramos o mesmo problema que eles tiveram. Um dos}
+{8019}{}{nossos batedores não voltou da patrulha de perímetro.}
+{8020}{}{Alguns outros batedores relataram que algo grande e}
+{8021}{}{rápido foi visto perto do nosso acampamento ontem à}
+{8022}{}{noite. Vou verificar pessoalmente às 0600 de amanhã.}
+{8023}{}{Câmbio.}
+{8024}{}{**END-PAR**}
+{8025}{}{Mensagem recebida: Entendido. Aguardaremos seu}
+{8026}{}{relatório. Se possível, tente capturar a coisa. O Mestre}
+{8027}{}{ficaria muito satisfeito. Câmbio.}
+{8028}{}{**END-DISK**}
 
 
 # *** Military Base Disk***
 {9000}{}{• 10 out. 2077}
-{9001}{}{Eu, Roger Maxson, Capitão, número de série 072389, comecei}
-{9002}{}{este registro porque a situação não está boa para nenhum de}
-{9003}{}{nós, e quero que as pessoas saibam o que realmente aconteceu}
-{9004}{}{aqui.}
+{9001}{}{Eu, Roger Maxson, Capitão, número de série 072389,}
+{9002}{}{comecei este registro porque a situação não está boa}
+{9003}{}{para nenhum de nós, e quero que as pessoas saibam o}
+{9004}{}{que realmente aconteceu aqui.}
 {9005}{}{**END-PAR**}
-# -
-{9006}{}{O inferno se abriu quando finalmente descobrimos o que aqueles}
-{9007}{}{cientistas desgraçados andavam fazendo. O Coronel se trancou}
-{9008}{}{no escritório e parece estar tendo algum tipo de colapso.}
-{9009}{}{Os homens gritam por sangue. Eles olham para mim em busca de}
-{9010}{}{respostas e eu não sei o que fazer. Mas alguém tem de fazer}
-{9011}{}{alguma coisa antes que este lugar afunde num banho de sangue}
-{9012}{}{anárquico.}
-{9013}{}{**END-PAR**}
-# -
-{9014}{}{• 12 out. 2077}
-{9015}{}{Cada vez que recebemos um relatório de cima, as coisas pioram}
-{9016}{}{aqui. A guerra vai muito mal e este lugar está prestes a}
-{9017}{}{entrar em motim total, com todo o caos que isso traz. Hoje}
-{9018}{}{impedi um dos homens de executar um cientista e exigi que}
-{9019}{}{interrogássemos todos para descobrir quais eram as ordens}
-{9020}{}{deles.}
-{9021}{}{**END-PAR**}
-# -
-{9022}{}{• 13 out. 2077 }
-{9023}{}{Hoje matei um homem. Eu interrogava o Cientista-Chefe}
-{9024}{}{Anderson e ele me dava todos os detalhes dos experimentos}
-{9025}{}{desumanos deles. Disse que as ordens vinham do}
-{9026}{}{governo, mas não acreditei. Ele começou a gritar que}
-{9027}{}{seguia ordens, que era um militar, e eu simplesmente}
-{9028}{}{atirei. Digo a mim mesmo que foi para evitar um}
-{9029}{}{motim total entre os homens, mas não tenho tanta}
-{9030}{}{certeza.}
-{9031}{}{**END-PAR**}
-# -
-{9032}{}{• 15 out. 2077}
-{9033}{}{Tentei de novo falar com o coronel pela porta, mas ele parece}
-{9034}{}{ter perdido totalmente o contato com a realidade. Arrombei a}
-{9035}{}{porta com vários homens, bem a tempo de vê-lo estourar a própria}
-{9036}{}{cabeça. Pouco antes de apertar o gatilho, ele disse que sentia}
-{9037}{}{muito.}
-{9038}{}{**END-PAR**}
-# -
-{9039}{}{• 18 out. 2077}
-{9040}{}{Ao matar o cabeça de ovo, parece que confirmei minha}
-{9041}{}{posição como líder dos homens. Agora eles me seguem sem}
-{9042}{}{questionar. Os interrogatórios sempre acabam em execuções.}
-{9043}{}{Shellman resistiu mais tempo, mas o resultado foi o mesmo.}
-{9044}{}{Os argumentos dela sobre ordens eram específicos demais}
-{9045}{}{para serem inventados. Estou com uma péssima sensação no}
-{9046}{}{estômago sobre como tudo isto vai acabar. Já nem minto}
-{9047}{}{mais para mim mesmo sobre meus motivos para executar os}
-{9048}{}{cientistas.}
-{9049}{}{**END-PAR**}
-# -
-{9050}{}{• 20 out. 2077}
-{9051}{}{Finalmente respondi ao mundo exterior pelo nosso}
-{9052}{}{rádio. Não sei por que nunca mandaram ninguém ver o que}
-{9053}{}{acontecia quando paramos de responder às transmissões.}
-{9054}{}{Não faz sentido. Bem, agora vão vir. Declarei que}
-{9055}{}{nos separamos da União. Jefferson Davis que morra}
-{9056}{}{de inveja.}
-{9057}{}{**END-PAR**}
-# -
-{9058}{}{• 22 out. 2077}
-{9059}{}{Que diabos está acontecendo? Declaramos deserção total}
-{9060}{}{do exército e que não estamos mais sob o comando do}
-{9061}{}{Governo, e o que acontece? Nada. Algo ruim está para}
-{9062}{}{vir.}
-{9063}{}{**END-PAR**}
-# -
-{9064}{}{• 23 out. 2077}
-{9065}{}{Não acredito que aqueles desgraçados finalmente fizeram}
-{9066}{}{isso. Que vão todos para o inferno. Finalmente soltaram as}
-{9067}{}{bombas atômicas. Estávamos no meio da tentativa de arrancar}
-{9068}{}{a verdadeira história de von Felden quando perdemos todo o}
-{9069}{}{contato. Tenho a sensação de que o centro de pesquisa foi}
-{9070}{}{duramente atingido. Não sei por quê, é só um pressentimento.}
-{9071}{}{Parece inconcebível que não tenhamos sido alvo. Tenho certeza de}
-{9072}{}{que a China corrigirá esse descuido muito em breve. Por sorte,}
-{9073}{}{trouxemos nossas famílias de fora para dentro da instalação}
-{9074}{}{anteontem. Ainda não sabemos se a precipitação radioativa chegou}
-{9075}{}{a esta área.}
-{9076}{}{**END-PAR**}
-# -
-{9077}{}{• 25 out. 2077}
-{9078}{}{O Sgt. Platner se ofereceu para sair hoje e fazer}
-{9079}{}{leituras específicas da atmosfera. Parece que a}
-{9080}{}{radiação não chegou tão longe. Como ele usava a}
-{9081}{}{armadura potente, não havia ameaça de radiação,}
-{9082}{}{mas, se tivesse sido exposto, teria de ser exilado.}
-{9083}{}{Não temos instalações adequadas de descontaminação}
-{9084}{}{aqui.}
-{9085}{}{**END-PAR**}
-# -
-{9086}{}{• 26 out. 2077}
-{9087}{}{Convenci os homens de que devíamos enterrar os cientistas.}
-{9088}{}{Não sei por quê... talvez para aliviar minha consciência. Só}
-{9089}{}{comecei a acreditar nas histórias deles quando o último estava}
-{9090}{}{morrendo.}
-{9091}{}{**END-PAR**}
-# -
-{9092}{}{Meu Deus, no que me tornei? }
-{9093}{}{**END-PAR**}
-# -
-{9094}{}{• 27 out. 2077}
-{9095}{}{Estamos deixando este lugar amaldiçoado hoje. Estou liderando}
-{9096}{}{o êxodo para o antigo bunker do governo nas Colinas Perdidas. Deixo}
-{9097}{}{este registro aqui para ser enterrado quando este lugar for}
-{9098}{}{pelos ares na próxima troca. Quem sabe alguém o encontre um}
-{9099}{}{dia.....}
-{9100}{}{**END-DISK**}
+{9006}{}{O inferno se abriu quando finalmente descobrimos o que}
+{9007}{}{aqueles cientistas desgraçados andavam fazendo. O}
+{9008}{}{Coronel se trancou no escritório e parece estar tendo}
+{9009}{}{algum tipo de colapso. Os homens gritam por sangue.}
+{9010}{}{Eles olham para mim em busca de respostas e eu não sei}
+{9011}{}{o que fazer. Mas alguém tem de fazer alguma coisa}
+{9012}{}{antes que este lugar afunde num banho de sangue}
+{9013}{}{anárquico.}
+{9014}{}{**END-PAR**}
+{9015}{}{• 12 out. 2077}
+{9016}{}{Cada vez que recebemos um relatório de cima, as coisas}
+{9017}{}{pioram aqui. A guerra vai muito mal e este lugar está}
+{9018}{}{prestes a entrar em motim total, com todo o caos que}
+{9019}{}{isso traz. Hoje impedi um dos homens de executar um}
+{9020}{}{cientista e exigi que interrogássemos todos para}
+{9021}{}{descobrir quais eram as ordens deles.}
+{9022}{}{**END-PAR**}
+{9023}{}{• 13 out. 2077 }
+{9024}{}{Hoje matei um homem. Eu interrogava o Cientista-Chefe}
+{9025}{}{Anderson e ele me dava todos os detalhes dos}
+{9026}{}{experimentos desumanos deles. Disse que as ordens}
+{9027}{}{vinham do governo, mas não acreditei. Ele começou a}
+{9028}{}{gritar que seguia ordens, que era um militar, e eu}
+{9029}{}{simplesmente atirei. Digo a mim mesmo que foi para}
+{9030}{}{evitar um motim total entre os homens, mas não tenho}
+{9031}{}{tanta certeza.}
+{9032}{}{**END-PAR**}
+{9033}{}{• 15 out. 2077}
+{9034}{}{Tentei de novo falar com o coronel pela porta, mas ele}
+{9035}{}{parece ter perdido totalmente o contato com a}
+{9036}{}{realidade. Arrombei a porta com vários homens, bem a}
+{9037}{}{tempo de vê-lo estourar a própria cabeça. Pouco antes}
+{9038}{}{de apertar o gatilho, ele disse que sentia muito.}
+{9039}{}{**END-PAR**}
+{9040}{}{• 18 out. 2077}
+{9041}{}{Ao matar o cabeça de ovo, parece que confirmei minha}
+{9042}{}{posição como líder dos homens. Agora eles me seguem}
+{9043}{}{sem questionar. Os interrogatórios sempre acabam em}
+{9044}{}{execuções. Shellman resistiu mais tempo, mas o}
+{9045}{}{resultado foi o mesmo. Os argumentos dela sobre ordens}
+{9046}{}{eram específicos demais para serem inventados. Estou}
+{9047}{}{com uma péssima sensação no estômago sobre como tudo}
+{9048}{}{isto vai acabar. Já nem minto mais para mim mesmo sobre}
+{9049}{}{meus motivos para executar os cientistas.}
+{9050}{}{**END-PAR**}
+{9051}{}{• 20 out. 2077}
+{9052}{}{Finalmente respondi ao mundo exterior pelo nosso}
+{9053}{}{rádio. Não sei por que nunca mandaram ninguém ver o}
+{9054}{}{que acontecia quando paramos de responder às}
+{9055}{}{transmissões. Não faz sentido. Bem, agora vão vir.}
+{9056}{}{Declarei que nos separamos da União. Jefferson Davis}
+{9057}{}{que morra de inveja.}
+{9058}{}{**END-PAR**}
+{9059}{}{• 22 out. 2077}
+{9060}{}{Que diabos está acontecendo? Declaramos deserção}
+{9061}{}{total do exército e que não estamos mais sob o comando}
+{9062}{}{do Governo, e o que acontece? Nada. Algo ruim está}
+{9063}{}{para vir.}
+{9064}{}{**END-PAR**}
+{9065}{}{• 23 out. 2077}
+{9066}{}{Não acredito que aqueles desgraçados finalmente}
+{9067}{}{fizeram isso. Que vão todos para o inferno. Finalmente}
+{9068}{}{soltaram as bombas atômicas. Estávamos no meio da}
+{9069}{}{tentativa de arrancar a verdadeira história de von}
+{9070}{}{Felden quando perdemos todo o contato. Tenho a}
+{9071}{}{sensação de que o centro de pesquisa foi duramente}
+{9072}{}{atingido. Não sei por quê, é só um pressentimento.}
+{9073}{}{Parece inconcebível que não tenhamos sido alvo. Tenho}
+{9074}{}{certeza de que a China corrigirá esse descuido muito em}
+{9075}{}{breve. Por sorte, trouxemos nossas famílias de fora}
+{9076}{}{para dentro da instalação anteontem. Ainda não}
+{9077}{}{sabemos se a precipitação radioativa chegou a esta}
+{9078}{}{área.}
+{9079}{}{**END-PAR**}
+{9080}{}{• 25 out. 2077}
+{9081}{}{O Sgt. Platner se ofereceu para sair hoje e fazer}
+{9082}{}{leituras específicas da atmosfera. Parece que a}
+{9083}{}{radiação não chegou tão longe. Como ele usava a}
+{9084}{}{armadura potente, não havia ameaça de radiação,}
+{9085}{}{mas, se tivesse sido exposto, teria de ser exilado.}
+{9086}{}{Não temos instalações adequadas de descontaminação}
+{9087}{}{aqui.}
+{9088}{}{**END-PAR**}
+{9089}{}{• 26 out. 2077}
+{9090}{}{Convenci os homens de que devíamos enterrar os}
+{9091}{}{cientistas. Não sei por quê... talvez para aliviar minha}
+{9092}{}{consciência. Só comecei a acreditar nas histórias deles}
+{9093}{}{quando o último estava morrendo.}
+{9094}{}{**END-PAR**}
+{9095}{}{Meu Deus, no que me tornei? }
+{9096}{}{**END-PAR**}
+{9097}{}{• 27 out. 2077}
+{9098}{}{Estamos deixando este lugar amaldiçoado hoje. Estou}
+{9099}{}{liderando o êxodo para o antigo bunker do governo nas}
+{9100}{}{Colinas Perdidas. Deixo este registro aqui para ser}
+{9101}{}{enterrado quando este lugar for pelos ares na próxima}
+{9102}{}{troca. Quem sabe alguém o encontre um dia.....}
+{9103}{}{**END-DISK**}
 
 # *** Sophia Disk ***
-{10000}{}{O Êxodo da base maldita foi um período de provação para os}
-{10001}{}{homens e suas famílias. Embora não houvesse precipitação}
-{10002}{}{radioativa com que lidar, eles eram frequentemente assolados}
-{10003}{}{pela precipitação da humanidade. Bandos errantes de invasores}
-{10004}{}{psicóticos tentaram vários ataques contra aquele nobre}
-{10005}{}{grupo.}
+{10000}{}{O Êxodo da base maldita foi um período de provação}
+{10001}{}{para os homens e suas famílias. Embora não houvesse}
+{10002}{}{precipitação radioativa com que lidar, eles eram}
+{10003}{}{frequentemente assolados pela precipitação da}
+{10004}{}{humanidade. Bandos errantes de invasores psicóticos}
+{10005}{}{tentaram vários ataques contra aquele nobre grupo.}
 {10006}{}{**END-PAR**}
-# -
-{10007}{}{A companhia em si não corria perigo, pois vestia a Armadura}
-{10008}{}{Potente. Os membros de suas famílias não tiveram a mesma}
-{10009}{}{sorte. Quando os vermes descobriram que eram repelidos}
-{10010}{}{com facilidade, passaram a atirar nos civis desarmados à}
-{10011}{}{distância.}
+{10007}{}{A companhia em si não corria perigo, pois vestia a}
+{10008}{}{Armadura Potente. Os membros de suas famílias não}
+{10009}{}{tiveram a mesma sorte. Quando os vermes descobriram}
+{10010}{}{que eram repelidos com facilidade, passaram a atirar nos}
+{10011}{}{civis desarmados à distância.}
 {10012}{}{**END-PAR**}
-# -
-{10013}{}{Sofreram muitas baixas, mas, para cada membro do Êxodo}
-{10014}{}{abatido assim, nossos nobres irmãos tiraram duas vidas dos}
-{10015}{}{Ermos.}
+{10013}{}{Sofreram muitas baixas, mas, para cada membro do}
+{10014}{}{Êxodo abatido assim, nossos nobres irmãos tiraram duas}
+{10015}{}{vidas dos Ermos.}
 {10016}{}{**END-PAR**}
-# -
-{10017}{}{Por fim, os antepassados chegaram à segurança do bunker. O}
-{10018}{}{Capitão Maxson, o grande libertador, decretou que seria o nosso}
-{10019}{}{novo lar, e tudo ficou bem.}
+{10017}{}{Por fim, os antepassados chegaram à segurança do}
+{10018}{}{bunker. O Capitão Maxson, o grande libertador, decretou}
+{10019}{}{que seria o nosso novo lar, e tudo ficou bem.}
 {10020}{}{**END-PAR**}
-# -
-{10021}{}{Com o tempo, o bunker se tornou nosso lar, nosso templo e}
-{10022}{}{nossa salvação dos terrores do mundo exterior. Começamos}
-{10023}{}{a construir e moldar nossa fortaleza em algo glorioso,}
-{10024}{}{cuja beleza o mundo desprovido de tecnologia jamais}
-{10025}{}{vira.}
+{10021}{}{Com o tempo, o bunker se tornou nosso lar, nosso}
+{10022}{}{templo e nossa salvação dos terrores do mundo}
+{10023}{}{exterior. Começamos a construir e moldar nossa}
+{10024}{}{fortaleza em algo glorioso, cuja beleza o mundo}
+{10025}{}{desprovido de tecnologia jamais vira.}
 {10026}{}{**END-PAR**}
-# -
 {10027}{}{Mas havia aqueles que ainda buscavam mais. Essas almas}
 {10028}{}{inquietas exigiram que olhássemos para o sudeste, em}
 {10029}{}{busca da tecnologia avançada que supostamente estava}
 {10030}{}{lá.}
 {10031}{}{**END-PAR**}
-# -
-{10032}{}{O Capitão Maxson avisou a esses jovens impetuosos que o}
-{10033}{}{complexo de pesquisas fora sem dúvida destruído quando fomos}
-{10034}{}{poupados, mas eles não quiseram ouvir. Vestiram suas armaduras}
-{10035}{}{sagradas e partiram em busca do seu Santo Graal, não sem antes}
-{10036}{}{pronunciar o nome do Libertador em vão, questionando sua própria}
-{10037}{}{coragem!}
-{10038}{}{**END-PAR**}
-# -
-{10039}{}{Nunca mais se teve notícia desses homens.}
-{10040}{}{**END-DISK**}
+{10032}{}{O Capitão Maxson avisou a esses jovens impetuosos que}
+{10033}{}{o complexo de pesquisas fora sem dúvida destruído}
+{10034}{}{quando fomos poupados, mas eles não quiseram ouvir.}
+{10035}{}{Vestiram suas armaduras sagradas e partiram em busca}
+{10036}{}{do seu Santo Graal, não sem antes pronunciar o nome}
+{10037}{}{do Libertador em vão, questionando sua própria}
+{10038}{}{coragem!}
+{10039}{}{**END-PAR**}
+{10040}{}{Nunca mais se teve notícia desses homens.}
+{10041}{}{**END-DISK**}
 
 # *** Maxson Disk ***
-{11000}{}{Por minha ordem, como oficial comandante em exercício após}
-{11001}{}{a morte prematura do Coronel Robert Spindel neste momento de}
-{11002}{}{crise, toda a equipe de segurança da base foi enviada ao bunker}
-{11003}{}{de segurança das Colinas Perdidas.}
-{11004}{}{**END-PAR**}
-# -
-{11005}{}{Esta diretiva também inclui as famílias dos oficiais e}
-{11006}{}{praças.}
-{11007}{}{**END-PAR**}
-# -
-{11008}{}{Salvo determinação em contrário de um representante}
-{11009}{}{legítimo do Departamento de Guerra, esta ordem vale como}
-{11010}{}{escrita.}
-{11011}{}{**END-PAR**}
-# -
-{11012}{}{Ordem 1: Todo o pessoal militar e suas famílias devem desocupar}
-{11013}{}{a base até as 0800 de 25 de outubro de 2077. Todo o pessoal,}
-{11014}{}{viajando sob comando, seguirá para a base das Colinas Perdidas. Nenhuma}
-{11015}{}{dispensa foi concedida.}
-{11016}{}{**END-PAR**}
-# -
-{11017}{}{Ordem 2: Todo o pessoal civil deve permanecer na}
-{11018}{}{base, aguardando ordens de sua estrutura de comando}
-{11019}{}{legal.}
-{11020}{}{**END-PAR**}
-# -
-{11021}{}{Ordem 3: Os equipamentos considerados necessários à}
-{11022}{}{sobrevivência do pessoal militar da base devem ser retirados}
-{11023}{}{do estoque imediatamente. A autorização formal virá, se o tempo}
-{11024}{}{permitir.}
-{11025}{}{**END-PAR**}
-# -
-{11026}{}{Ordem 4: Todos os códigos de justiça militar serão aplicados}
-{11027}{}{com rigor, ao pessoal militar e civil em operações militares}
-{11028}{}{conjuntas.}
-{11029}{}{**END-PAR**}
-# -
-{11030}{}{Ordem 5: Até que se possa estabelecer comunicação}
-{11031}{}{consistente e autorizada com o Departamento de Guerra,}
-{11032}{}{estas ordens terão precedência sobre quaisquer ordens}
-{11033}{}{anteriores.}
-{11034}{}{**END-PAR**}
-# -
-{11035}{}{Capitão Maxson}
-{11036}{}{24 out. 2077}
-{11037}{}{**END-DISK**}
+{11000}{}{Por minha ordem, como oficial comandante em exercício}
+{11001}{}{após a morte prematura do Coronel Robert Spindel}
+{11002}{}{neste momento de crise, toda a equipe de segurança da}
+{11003}{}{base foi enviada ao bunker de segurança das Colinas}
+{11004}{}{Perdidas.}
+{11005}{}{**END-PAR**}
+{11006}{}{Esta diretiva também inclui as famílias dos oficiais e}
+{11007}{}{praças.}
+{11008}{}{**END-PAR**}
+{11009}{}{Salvo determinação em contrário de um representante}
+{11010}{}{legítimo do Departamento de Guerra, esta ordem vale}
+{11011}{}{como escrita.}
+{11012}{}{**END-PAR**}
+{11013}{}{Ordem 1: Todo o pessoal militar e suas famílias devem}
+{11014}{}{desocupar a base até as 0800 de 25 de outubro de}
+{11015}{}{2077. Todo o pessoal, viajando sob comando, seguirá}
+{11016}{}{para a base das Colinas Perdidas. Nenhuma dispensa foi}
+{11017}{}{concedida.}
+{11018}{}{**END-PAR**}
+{11019}{}{Ordem 2: Todo o pessoal civil deve permanecer na}
+{11020}{}{base, aguardando ordens de sua estrutura de comando}
+{11021}{}{legal.}
+{11022}{}{**END-PAR**}
+{11023}{}{Ordem 3: Os equipamentos considerados necessários à}
+{11024}{}{sobrevivência do pessoal militar da base devem ser}
+{11025}{}{retirados do estoque imediatamente. A autorização}
+{11026}{}{formal virá, se o tempo permitir.}
+{11027}{}{**END-PAR**}
+{11028}{}{Ordem 4: Todos os códigos de justiça militar serão}
+{11029}{}{aplicados com rigor, ao pessoal militar e civil em}
+{11030}{}{operações militares conjuntas.}
+{11031}{}{**END-PAR**}
+{11032}{}{Ordem 5: Até que se possa estabelecer comunicação}
+{11033}{}{consistente e autorizada com o Departamento de}
+{11034}{}{Guerra, estas ordens terão precedência sobre}
+{11035}{}{quaisquer ordens anteriores.}
+{11036}{}{**END-PAR**}
+{11037}{}{Capitão Maxson}
+{11038}{}{24 out. 2077}
+{11039}{}{**END-DISK**}
 
 # *** Richard Grey audio diary ***
 {12000}{}{                                                    0000 - 0004}
-{12001}{}{Estou morrendo. Preciso registrar isto antes que a dor me}
-{12002}{}{domine.}
+{12001}{}{Estou morrendo. Preciso registrar isto antes que a dor}
+{12002}{}{me domine.}
 {12003}{}{**END-PAR**}
-# -
 {12004}{}{                                                    0005 - 0020}
 {12005}{}{Não acredito que finalmente consegui me arrastar para}
 {12006}{}{fora daquele tanque. A gosma não me afetou, mas quase}
@@ -846,30 +792,26 @@
 {12010}{}{ajudar. Francine está morta, morta por um daqueles}
 {12011}{}{robôs.}
 {12012}{}{**END-PAR**}
-# -
 {12013}{}{                                                    0021 - 0027}
 {12014}{}{Não faço ideia de quanto tempo se passou. Consegui}
 {12015}{}{invadir o computador para desligar os robôs e gravar}
 {12016}{}{isto, mas agora minha mente está se esvaindo. Há muita}
 {12017}{}{dor...}
 {12018}{}{**END-PAR**}
-# -
 {12019}{}{                                                    0028 - 0043}
-{12020}{}{A gosma verde em que fui imerso é a origem de todas as mutações}
-{12021}{}{que rastreamos até aqui. Minha pele começou a infeccionar e}
-{12022}{}{descascar. Em outras áreas ela borbulha e começa a expelir uma}
-{12023}{}{substância verde parecida com muco. Em alguns dias a dor é quase}
-{12024}{}{tolerável.}
+{12020}{}{A gosma verde em que fui imerso é a origem de todas as}
+{12021}{}{mutações que rastreamos até aqui. Minha pele começou}
+{12022}{}{a infeccionar e descascar. Em outras áreas ela borbulha}
+{12023}{}{e começa a expelir uma substância verde parecida com}
+{12024}{}{muco. Em alguns dias a dor é quase tolerável.}
 {12025}{}{**END-PAR**}
-# -
 {12026}{}{                                                    0044 - 0057}
-{12027}{}{Consigo até andar alguns passos de novo... Parece inconcebível}
-{12028}{}{que eu tenha me arrastado até aqui em cima desde a sala}
-{12029}{}{dos tanques. Estranhamente, estou me sentindo mais forte,}
-{12030}{}{embora ainda sinta muita dor. Tudo parece estar ficando}
-{12031}{}{menor.}
+{12027}{}{Consigo até andar alguns passos de novo... Parece}
+{12028}{}{inconcebível que eu tenha me arrastado até aqui em cima}
+{12029}{}{desde a sala dos tanques. Estranhamente, estou me}
+{12030}{}{sentindo mais forte, embora ainda sinta muita dor. Tudo}
+{12031}{}{parece estar ficando menor.}
 {12032}{}{**END-PAR**}
-# -
 {12033}{}{                                                    0058 - 0096}
 {12034}{}{Acho que consumi uma das coisas mutantes que correm}
 {12035}{}{por aqui hoje. Antes que eu percebesse, uma espécie}
@@ -882,7 +824,6 @@
 {12042}{}{morrendo lentamente no tanque e tenha imaginado tudo}
 {12043}{}{isto.}
 {12044}{}{**END-PAR**}
-# -
 {12045}{}{                                                    0097 - 0111}
 {12046}{}{As coisas ficam mais claras para mim a cada dia. Esta}
 {12047}{}{toxina melhorou mesmo a minha mente. Sinto que consigo}
@@ -892,7 +833,6 @@
 {12051}{}{consciência um animal mergulhado nos tanques por muito}
 {12052}{}{tempo?}
 {12053}{}{**END-PAR**}
-# -
 {12054}{}{                                                    0112 - 0134}
 {12055}{}{A coisa mais estranha está acontecendo com os}
 {12056}{}{animais. Eles ficam mais inteligentes e mais cientes}
@@ -906,118 +846,109 @@
 {12064}{}{será alcançada. Sou muito mais que um ser humano}
 {12065}{}{agora.}
 {12066}{}{**END-PAR**}
-# -
 {12067}{}{                                                    0135 - 0139}
 {12068}{}{É hora de trazer outros para a glória que é a}
 {12069}{}{Unidade.}
 {12070}{}{**END-PAR**}
-# -
 {12071}{}{                                                    0140 - 0153}
-{12072}{}{Uma alma perdida finalmente vagou até minha casa. Fiquei tão}
-{12073}{}{surpreso que o consumi antes de mergulhá-lo, um erro que não}
-{12074}{}{cometerei de novo. A mente dele era tão primitiva que repugnava}
-{12075}{}{minhas refinadas capacidades cognitivas.}
-{12076}{}{**END-PAR**}
-# -
-{12077}{}{                                                    0154 - 0172}
-{12078}{}{Comecei a me modificar para agradar mais à Unidade, injetando}
-{12079}{}{pequenas doses do vírus no meu corpo. A gosma dos tanques é}
-{12080}{}{um vírus artificial chamado Vírus de Evolução Forçada. Essa}
-{12081}{}{informação veio do meu neurolink recém-formado com o computador}
-{12082}{}{da base.}
-{12083}{}{**END-PAR**}
-# -
-{12084}{}{                                                     0173 - 0198}
-{12085}{}{Os poucos viajantes que chegaram até aqui foram uma}
-{12086}{}{decepção para mim. Parece que não conseguem mutar direito.}
-{12087}{}{O melhor que consegui criar foram uns mutantes grandes}
-{12088}{}{e burros. A maioria não lembra nada de antes de eu}
-{12089}{}{iniciá-los na maravilhosa Unidade. Só me alimento deles}
-{12090}{}{como combustível agora. A mente deles não vale nada para}
-{12091}{}{mim.}
-{12092}{}{**END-PAR**}
-# -
-{12093}{}{                                                     0199 - 0236}
-{12094}{}{Ó glorioso criador!! Consegui espalhar a alegria completa da}
-{12095}{}{unificação para outra alma! Diferentemente dos outros, o nível}
-{12096}{}{total de radiação dele era baixo. Acredito que seja o fator}
-{12097}{}{que deixamos passar todo esse tempo, pois a conversão parece}
-{12098}{}{mais bem-sucedida nos casos com menos dano por radiação. Nunca}
-{12099}{}{conheci tanta glória como a que senti ao tomar a mente dele para}
-{12100}{}{dentro da nossa.}
-{12101}{}{**END-PAR**}
-# -
-{12102}{}{                                                     0237 - 0281}
-{12103}{}{Estamos começando a criar um exército dedicado a unificar a}
-{12104}{}{maravilhosa diversidade da vida. Nós os treinamos para continuar}
-{12105}{}{nosso trabalho aqui enquanto procuramos áreas mais povoadas}
-{12106}{}{para absorver. Estamos começando a sentir as limitações de um}
-{12107}{}{corpo que é móvel. Precisamos encontrar um lar permanente, com}
-{12108}{}{um estoque maior de conhecimento e um suprimento constante de}
-{12109}{}{biomassa.}
-{12110}{}{**END-PAR**}
-# -
-{12111}{}{                                                     0282 - 0303}
-{12112}{}{Paramos de nos ampliar até encontrarmos este novo centro}
-{12113}{}{de unificação. Quando chegarmos, continuaremos a crescer}
-{12114}{}{e a nos alimentar até levar paz e unidade ao mundo}
-{12115}{}{inteiro.}
-{12116}{}{**END-DISK**}
+{12072}{}{Uma alma perdida finalmente vagou até minha casa. Fiquei}
+{12073}{}{tão surpreso que o consumi antes de mergulhá-lo, um}
+{12074}{}{erro que não cometerei de novo. A mente dele era tão}
+{12075}{}{primitiva que repugnava minhas refinadas capacidades}
+{12076}{}{cognitivas.}
+{12077}{}{**END-PAR**}
+{12078}{}{                                                    0154 - 0172}
+{12079}{}{Comecei a me modificar para agradar mais à Unidade,}
+{12080}{}{injetando pequenas doses do vírus no meu corpo. A}
+{12081}{}{gosma dos tanques é um vírus artificial chamado Vírus}
+{12082}{}{de Evolução Forçada. Essa informação veio do meu}
+{12083}{}{neurolink recém-formado com o computador da base.}
+{12084}{}{**END-PAR**}
+{12085}{}{                                                     0173 - 0198}
+{12086}{}{Os poucos viajantes que chegaram até aqui foram uma}
+{12087}{}{decepção para mim. Parece que não conseguem mutar}
+{12088}{}{direito. O melhor que consegui criar foram uns mutantes}
+{12089}{}{grandes e burros. A maioria não lembra nada de antes}
+{12090}{}{de eu iniciá-los na maravilhosa Unidade. Só me alimento}
+{12091}{}{deles como combustível agora. A mente deles não vale}
+{12092}{}{nada para mim.}
+{12093}{}{**END-PAR**}
+{12094}{}{                                                     0199 - 0236}
+{12095}{}{Ó glorioso criador!! Consegui espalhar a alegria completa}
+{12096}{}{da unificação para outra alma! Diferentemente dos}
+{12097}{}{outros, o nível total de radiação dele era baixo.}
+{12098}{}{Acredito que seja o fator que deixamos passar todo}
+{12099}{}{esse tempo, pois a conversão parece mais bem-sucedida}
+{12100}{}{nos casos com menos dano por radiação. Nunca conheci}
+{12101}{}{tanta glória como a que senti ao tomar a mente dele}
+{12102}{}{para dentro da nossa.}
+{12103}{}{**END-PAR**}
+{12104}{}{                                                     0237 - 0281}
+{12105}{}{Estamos começando a criar um exército dedicado a}
+{12106}{}{unificar a maravilhosa diversidade da vida. Nós os}
+{12107}{}{treinamos para continuar nosso trabalho aqui enquanto}
+{12108}{}{procuramos áreas mais povoadas para absorver.}
+{12109}{}{Estamos começando a sentir as limitações de um corpo}
+{12110}{}{que é móvel. Precisamos encontrar um lar permanente,}
+{12111}{}{com um estoque maior de conhecimento e um suprimento}
+{12112}{}{constante de biomassa.}
+{12113}{}{**END-PAR**}
+{12114}{}{                                                     0282 - 0303}
+{12115}{}{Paramos de nos ampliar até encontrarmos este novo}
+{12116}{}{centro de unificação. Quando chegarmos, continuaremos}
+{12117}{}{a crescer e a nos alimentar até levar paz e unidade ao}
+{12118}{}{mundo inteiro.}
+{12119}{}{**END-DISK**}
 
 # *** Captain Maxson's Diary ***
 {13000}{}{• 10 out. 2077}
-{13001}{}{Eu, Roger Maxson, Capitão, número de série 072389, comecei}
-{13002}{}{este registro porque a situação não está boa para nenhum}
-{13003}{}{de nós, e quero que as pessoas saibam o que realmente}
-{13004}{}{aconteceu aqui. O inferno se abriu quando finalmente}
-{13005}{}{descobrimos o que aqueles cientistas desgraçados andavam}
-{13006}{}{fazendo. O Coronel se trancou no escritório e parece}
-{13007}{}{estar tendo algum tipo de colapso. Os homens gritam}
-{13008}{}{por sangue. Eles olham para mim em busca de respostas e}
-{13009}{}{eu não sei o que fazer. Mas alguém tem de fazer alguma}
-{13010}{}{coisa antes que este lugar afunde num banho de sangue}
-{13011}{}{anárquico.}
+{13001}{}{Eu, Roger Maxson, Capitão, número de série 072389,}
+{13002}{}{comecei este registro porque a situação não está boa}
+{13003}{}{para nenhum de nós, e quero que as pessoas saibam o}
+{13004}{}{que realmente aconteceu aqui. O inferno se abriu quando}
+{13005}{}{finalmente descobrimos o que aqueles cientistas}
+{13006}{}{desgraçados andavam fazendo. O Coronel se trancou no}
+{13007}{}{escritório e parece estar tendo algum tipo de colapso.}
+{13008}{}{Os homens gritam por sangue. Eles olham para mim em}
+{13009}{}{busca de respostas e eu não sei o que fazer. Mas}
+{13010}{}{alguém tem de fazer alguma coisa antes que este lugar}
+{13011}{}{afunde num banho de sangue anárquico.}
 {13012}{}{**END-PAR**}
-# -
 {13013}{}{• 12 out. 2077}
-{13014}{}{Cada vez que recebemos um relatório de cima, as coisas pioram}
-{13015}{}{aqui. A guerra vai muito mal e este lugar está prestes a}
-{13016}{}{entrar em motim total, com todo o caos que isso implica. Hoje}
-{13017}{}{impedi um dos homens de executar um cientista e exigi que}
-{13018}{}{interrogássemos todos para descobrir quais eram as ordens}
-{13019}{}{deles.}
+{13014}{}{Cada vez que recebemos um relatório de cima, as coisas}
+{13015}{}{pioram aqui. A guerra vai muito mal e este lugar está}
+{13016}{}{prestes a entrar em motim total, com todo o caos que}
+{13017}{}{isso implica. Hoje impedi um dos homens de executar um}
+{13018}{}{cientista e exigi que interrogássemos todos para}
+{13019}{}{descobrir quais eram as ordens deles.}
 {13020}{}{**END-PAR**}
-# -
 {13021}{}{• 13 out. 2077}
-{13022}{}{Hoje matei um homem. Eu interrogava o cientista-chefe Anderson}
-{13023}{}{e ele me dava todos os detalhes dos experimentos desumanos}
-{13024}{}{deles. Disse que as ordens vinham do Gov., mas não acreditei.}
-{13025}{}{Ele começou a gritar que seguia ordens, que era um militar,}
-{13026}{}{e eu simplesmente atirei. Digo a mim mesmo que foi para}
-{13027}{}{evitar um motim total entre os homens, mas não tenho tanta}
-{13028}{}{certeza.}
+{13022}{}{Hoje matei um homem. Eu interrogava o cientista-chefe}
+{13023}{}{Anderson e ele me dava todos os detalhes dos}
+{13024}{}{experimentos desumanos deles. Disse que as ordens}
+{13025}{}{vinham do Gov., mas não acreditei. Ele começou a gritar}
+{13026}{}{que seguia ordens, que era um militar, e eu simplesmente}
+{13027}{}{atirei. Digo a mim mesmo que foi para evitar um motim}
+{13028}{}{total entre os homens, mas não tenho tanta certeza.}
 {13029}{}{**END-PAR**}
-# -
 {13030}{}{• 15 out. 2077}
-{13031}{}{Tentei de novo falar com o coronel pela porta, mas ele parece}
-{13032}{}{ter perdido totalmente o contato com a realidade. Arrombei a}
-{13033}{}{porta com vários homens, bem a tempo de vê-lo estourar a própria}
-{13034}{}{cabeça. Pouco antes de apertar o gatilho, ele disse que sentia}
-{13035}{}{muito.}
+{13031}{}{Tentei de novo falar com o coronel pela porta, mas ele}
+{13032}{}{parece ter perdido totalmente o contato com a}
+{13033}{}{realidade. Arrombei a porta com vários homens, bem a}
+{13034}{}{tempo de vê-lo estourar a própria cabeça. Pouco antes}
+{13035}{}{de apertar o gatilho, ele disse que sentia muito.}
 {13036}{}{**END-PAR**}
-# -
 {13037}{}{• 18 out. 2077}
 {13038}{}{Ao matar o cabeça de ovo, parece que confirmei minha}
-{13039}{}{posição como líder dos homens. Agora eles me seguem sem}
-{13040}{}{questionar. Os interrogatórios sempre acabam em execuções.}
-{13041}{}{Shellman resistiu mais tempo, mas o resultado foi o mesmo.}
-{13042}{}{Os argumentos dela sobre as ordens eram específicos demais}
-{13043}{}{para serem inventados. Estou com uma péssima sensação no}
-{13044}{}{estômago sobre como tudo isto vai acabar. Já nem minto}
-{13045}{}{mais para mim mesmo sobre meus motivos para executar os}
-{13046}{}{cientistas.}
+{13039}{}{posição como líder dos homens. Agora eles me seguem}
+{13040}{}{sem questionar. Os interrogatórios sempre acabam em}
+{13041}{}{execuções. Shellman resistiu mais tempo, mas o}
+{13042}{}{resultado foi o mesmo. Os argumentos dela sobre as}
+{13043}{}{ordens eram específicos demais para serem inventados.}
+{13044}{}{Estou com uma péssima sensação no estômago sobre}
+{13045}{}{como tudo isto vai acabar. Já nem minto mais para mim}
+{13046}{}{mesmo sobre meus motivos para executar os cientistas.}
 {13047}{}{**END-PAR**}
-# -
 {13048}{}{• 20 out. 2077}
 {13049}{}{Finalmente respondi ao mundo exterior pelo nosso}
 {13050}{}{rádio. Não sei por que nunca mandaram ninguém}
@@ -1027,52 +958,50 @@
 {13054}{}{lembram de Jefferson Davis. O que a história dirá de}
 {13055}{}{mim?}
 {13056}{}{**END-PAR**}
-# -
 {13057}{}{• 22 out. 2077}
-{13058}{}{Que diabos está acontecendo? Declaramos deserção total}
-{13059}{}{do exército e que não estamos mais sob o comando do}
-{13060}{}{Governo, e o que acontece? Nada. Algo ruim está para}
-{13061}{}{vir.}
+{13058}{}{Que diabos está acontecendo? Declaramos deserção}
+{13059}{}{total do exército e que não estamos mais sob o comando}
+{13060}{}{do Governo, e o que acontece? Nada. Algo ruim está}
+{13061}{}{para vir.}
 {13062}{}{**END-PAR**}
-# -
 {13063}{}{• 23 out. 2077}
-{13064}{}{Não acredito que aqueles desgraçados finalmente fizeram}
-{13065}{}{isso. Que vão todos para o inferno. Finalmente soltaram as}
-{13066}{}{bombas atômicas. Estávamos no meio da tentativa de arrancar}
-{13067}{}{a verdadeira história de von Felden quando perdemos todo o}
-{13068}{}{contato. Tenho a sensação de que o centro de pesquisa foi}
-{13069}{}{duramente atingido. Não sei por quê, é só um pressentimento.}
-{13070}{}{Parece inconcebível que não tenhamos sido alvo. Tenho certeza de}
-{13071}{}{que a China corrigirá esse descuido muito em breve. Por sorte,}
-{13072}{}{trouxemos nossas famílias de fora para dentro da instalação}
-{13073}{}{anteontem. Ainda não sabemos se a precipitação radioativa chegou}
-{13074}{}{a esta área.}
-{13075}{}{**END-PAR**}
-# -
-{13076}{}{• 25 out. 2077}
-{13077}{}{O Sgt. Platner se ofereceu para sair hoje e fazer}
-{13078}{}{leituras específicas da atmosfera. Parece que a}
-{13079}{}{radiação não chegou tão longe. Como ele usava a}
-{13080}{}{armadura potente, não havia ameaça de radiação,}
-{13081}{}{mas, se tivesse sido exposto, teria de ser exilado.}
-{13082}{}{Não temos instalações adequadas de descontaminação}
-{13083}{}{aqui.}
-{13084}{}{**END-PAR**}
-# -
-{13085}{}{• 26 out. 2077}
-{13086}{}{Convenci os homens de que devíamos enterrar os cientistas. Não}
-{13087}{}{sei por quê... talvez para aliviar minha consciência. Só comecei}
-{13088}{}{a acreditar nas histórias deles quando o último estava morrendo.}
-{13089}{}{Meu Deus, no que me tornei?}
-{13090}{}{**END-PAR**}
-# -
-{13091}{}{• 27 out. 2077}
-{13092}{}{Estamos deixando este lugar amaldiçoado hoje. Estou liderando}
-{13093}{}{o êxodo para o antigo bunker do governo nas Colinas Perdidas. Deixo}
-{13094}{}{este registro aqui para ser enterrado quando este lugar for}
-{13095}{}{pelos ares na próxima troca. Quem sabe alguém o encontre um}
-{13096}{}{dia.....}
-{13097}{}{**END-DISK**}
+{13064}{}{Não acredito que aqueles desgraçados finalmente}
+{13065}{}{fizeram isso. Que vão todos para o inferno. Finalmente}
+{13066}{}{soltaram as bombas atômicas. Estávamos no meio da}
+{13067}{}{tentativa de arrancar a verdadeira história de von}
+{13068}{}{Felden quando perdemos todo o contato. Tenho a}
+{13069}{}{sensação de que o centro de pesquisa foi duramente}
+{13070}{}{atingido. Não sei por quê, é só um pressentimento.}
+{13071}{}{Parece inconcebível que não tenhamos sido alvo. Tenho}
+{13072}{}{certeza de que a China corrigirá esse descuido muito em}
+{13073}{}{breve. Por sorte, trouxemos nossas famílias de fora}
+{13074}{}{para dentro da instalação anteontem. Ainda não}
+{13075}{}{sabemos se a precipitação radioativa chegou a esta}
+{13076}{}{área.}
+{13077}{}{**END-PAR**}
+{13078}{}{• 25 out. 2077}
+{13079}{}{O Sgt. Platner se ofereceu para sair hoje e fazer}
+{13080}{}{leituras específicas da atmosfera. Parece que a}
+{13081}{}{radiação não chegou tão longe. Como ele usava a}
+{13082}{}{armadura potente, não havia ameaça de radiação,}
+{13083}{}{mas, se tivesse sido exposto, teria de ser exilado.}
+{13084}{}{Não temos instalações adequadas de descontaminação}
+{13085}{}{aqui.}
+{13086}{}{**END-PAR**}
+{13087}{}{• 26 out. 2077}
+{13088}{}{Convenci os homens de que devíamos enterrar os}
+{13089}{}{cientistas. Não sei por quê... talvez para aliviar minha}
+{13090}{}{consciência. Só comecei a acreditar nas histórias deles}
+{13091}{}{quando o último estava morrendo. Meu Deus, no que me}
+{13092}{}{tornei?}
+{13093}{}{**END-PAR**}
+{13094}{}{• 27 out. 2077}
+{13095}{}{Estamos deixando este lugar amaldiçoado hoje. Estou}
+{13096}{}{liderando o êxodo para o antigo bunker do governo nas}
+{13097}{}{Colinas Perdidas. Deixo este registro aqui para ser}
+{13098}{}{enterrado quando este lugar for pelos ares na próxima}
+{13099}{}{troca. Quem sabe alguém o encontre um dia.....}
+{13100}{}{**END-DISK**}
 
 
 # Computer Download of the FEV project
@@ -1083,53 +1012,51 @@
 {14002}{}{2073. Com a China cada vez mais agressiva no uso de}
 {14003}{}{armas biológicas, o governo dos Estados Unidos julgou}
 {14004}{}{necessária uma contramedida. O Projeto Vírion de}
-{14005}{}{Pan-Imunidade (PVP) foi formalizado em 15 de setembro de}
-{14006}{}{2073.}
+{14005}{}{Pan-Imunidade (PVP) foi formalizado em 15 de setembro}
+{14006}{}{de 2073.}
 {14007}{}{**END-PAR**}
-#
-{14008}{}{2075. Ficou claro que a melhor forma de combater as armas}
-{14009}{}{biológicas recém-criadas era alterar o DNA não infectado,}
-{14010}{}{para que deixasse de ser suscetível à infecção viral}
-{14011}{}{comum.}
+{14008}{}{2075. Ficou claro que a melhor forma de combater as}
+{14009}{}{armas biológicas recém-criadas era alterar o DNA não}
+{14010}{}{infectado, para que deixasse de ser suscetível à}
+{14011}{}{infecção viral comum.}
 {14012}{}{**END-PAR**}
-#
 {14013}{}{2076. Efeitos colaterais imprevistos começaram a}
 {14014}{}{surgir no início de 2076 com o PVP. Os animais de}
-{14015}{}{teste passaram a mostrar taxa de crescimento anormal e}
-{14016}{}{maior atividade cerebral. O governo dos EUA tomou nota}
-{14017}{}{dessas descobertas e, em nome da segurança nacional,}
-{14018}{}{enviou uma equipe para proteger e supervisionar o}
-{14019}{}{projeto, agora chamado de projeto FEV (Vírus de Evolução}
-{14020}{}{Forçada).}
+{14015}{}{teste passaram a mostrar taxa de crescimento anormal}
+{14016}{}{e maior atividade cerebral. O governo dos EUA tomou}
+{14017}{}{nota dessas descobertas e, em nome da segurança}
+{14018}{}{nacional, enviou uma equipe para proteger e}
+{14019}{}{supervisionar o projeto, agora chamado de projeto FEV}
+{14020}{}{(Vírus de Evolução Forçada).}
 {14021}{}{**END-PAR**}
-#
-{14022}{}{2077. O FEV está perto da conclusão. Os testes em animais}
-{14023}{}{de laboratório têm taxa de sucesso próxima de 100%. O}
-{14024}{}{tamanho e a densidade muscular aumentam cerca de 60%, e}
-{14025}{}{a inteligência potencial, em 200%. Os efeitos em seres}
-{14026}{}{humanos continuam desconhecidos, embora teoricamente}
-{14027}{}{promissores. As Forças Armadas, desejando continuar os}
-{14028}{}{testes, constroem uma grande instalação na base militar de}
-{14029}{}{Mariposa, no centro da Califórnia. Nessa nova instalação,}
-{14030}{}{os testes do vírus FEV continuam com voluntários}
-{14031}{}{militares.}
+{14022}{}{2077. O FEV está perto da conclusão. Os testes em}
+{14023}{}{animais de laboratório têm taxa de sucesso próxima de}
+{14024}{}{100%. O tamanho e a densidade muscular aumentam cerca}
+{14025}{}{de 60%, e a inteligência potencial, em 200%. Os efeitos}
+{14026}{}{em seres humanos continuam desconhecidos, embora}
+{14027}{}{teoricamente promissores. As Forças Armadas,}
+{14028}{}{desejando continuar os testes, constroem uma grande}
+{14029}{}{instalação na base militar de Mariposa, no centro da}
+{14030}{}{Califórnia. Nessa nova instalação, os testes do vírus}
+{14031}{}{FEV continuam com voluntários militares.}
 {14032}{}{**END-DISK**}
 
 
 # Computer Downlod of the Power Armor Specs
 # Uses the global var COMPUTER_POWER_ARMOR
 
-{15000}{}{A Armadura de Infantaria Potente T-51b foi projetada com os}
-{15001}{}{mais recentes recursos de defesa passiva, tanto para distúrbios}
-{15002}{}{civis quanto militares. O Pacote de Microfusão TX-28, montado}
-{15003}{}{nas costas, gera 60.000 Watts para alimentar os sistemas}
-{15004}{}{hidráulicos HiFlo embutidos na estrutura da armadura. Feita}
-{15005}{}{do mais recente compósito polilaminado, a carcaça da T-51b}
-{15006}{}{é leve e capaz de absorver mais de 2500 Joules de impacto}
-{15007}{}{cinético. O revestimento ablativo de prata de 10 mícrons}
-{15008}{}{reflete emissões de laser e radiação sem danos ao subsolo de}
-{15009}{}{compósito.}
-{15010}{}{**END-DISK**}
+{15000}{}{A Armadura de Infantaria Potente T-51b foi projetada}
+{15001}{}{com os mais recentes recursos de defesa passiva, tanto}
+{15002}{}{para distúrbios civis quanto militares. O Pacote de}
+{15003}{}{Microfusão TX-28, montado nas costas, gera 60.000}
+{15004}{}{Watts para alimentar os sistemas hidráulicos HiFlo}
+{15005}{}{embutidos na estrutura da armadura. Feita do mais}
+{15006}{}{recente compósito polilaminado, a carcaça da T-51b é}
+{15007}{}{leve e capaz de absorver mais de 2500 Joules de}
+{15008}{}{impacto cinético. O revestimento ablativo de prata de 10}
+{15009}{}{mícrons reflete emissões de laser e radiação sem danos}
+{15010}{}{ao subsolo de compósito.}
+{15011}{}{**END-DISK**}
 
 
 # Computer Download of the Personel Records
@@ -1188,76 +1115,72 @@
 
 {17000}{}{Locais dos Refúgios v34.129 Revisão C (Oeste dos EUA)}
 {17001}{}{**END-PAR**}
-#
 {17002}{}{Olá e boas-vindas à mais recente edição do Folheto de}
-{17003}{}{Localização dos Refúgios do Oeste dos Estados Unidos. Esperamos}
-{17004}{}{que aproveite o folheto, e lembre-se: os Refúgios não são só para}
-{17005}{}{quem está subindo na vida, mas para todos.}
-{17006}{}{**END-PAR**}
-#
-{17007}{}{Refúgio 12}
-{17008}{}{**END-PAR**}
-#
-{17009}{}{Sob a metrópole de Bakersfield, que se espalha sem fim,}
-{17010}{}{encontra-se a magnificência tecnológica do Refúgio 12.}
-{17011}{}{Construído com todas as comodidades em mente para o futuro}
-{17012}{}{Habitante do Refúgio, o Refúgio 12 recebeu o prêmio "Traje de}
-{17013}{}{Refúgio Passado a Ferro" pela atenção ao preparo. Enterrado}
-{17014}{}{bem fundo, a proteção que os Habitantes do Refúgio receberão}
-{17015}{}{será sem precedentes. Como todos os outros Refúgios, o Refúgio}
-{17016}{}{12 foi equipado com o que há de mais novo em Sistemas de}
-{17017}{}{Purificação de Água de Refúgio. Capaz de tratar até os dejetos}
-{17018}{}{dos esgotos de Bakersfield, esse sistema fornece mais de}
-{17019}{}{15.000 galões de água potável, pura e refrescante, todos os}
-{17020}{}{dias.}
-{17021}{}{**END-PAR**}
-#
-{17022}{}{Refúgio 13}
+{17003}{}{Localização dos Refúgios do Oeste dos Estados Unidos.}
+{17004}{}{Esperamos que aproveite o folheto, e lembre-se: os}
+{17005}{}{Refúgios não são só para quem está subindo na vida,}
+{17006}{}{mas para todos.}
+{17007}{}{**END-PAR**}
+{17008}{}{Refúgio 12}
+{17009}{}{**END-PAR**}
+{17010}{}{Sob a metrópole de Bakersfield, que se espalha sem fim,}
+{17011}{}{encontra-se a magnificência tecnológica do Refúgio 12.}
+{17012}{}{Construído com todas as comodidades em mente para o}
+{17013}{}{futuro Habitante do Refúgio, o Refúgio 12 recebeu o}
+{17014}{}{prêmio "Traje de Refúgio Passado a Ferro" pela atenção}
+{17015}{}{ao preparo. Enterrado bem fundo, a proteção que os}
+{17016}{}{Habitantes do Refúgio receberão será sem precedentes.}
+{17017}{}{Como todos os outros Refúgios, o Refúgio 12 foi}
+{17018}{}{equipado com o que há de mais novo em Sistemas de}
+{17019}{}{Purificação de Água de Refúgio. Capaz de tratar até os}
+{17020}{}{dejetos dos esgotos de Bakersfield, esse sistema}
+{17021}{}{fornece mais de 15.000 galões de água potável, pura e}
+{17022}{}{refrescante, todos os dias.}
 {17023}{}{**END-PAR**}
-#
-{17024}{}{Localizado numa região montanhosa e pitoresca a noroeste}
-{17025}{}{do Refúgio 12, este Refúgio oferece suprimento infinito de água}
-{17026}{}{pura aos habitantes. Os boatos de que o lençol freático}
-{17027}{}{da região poderia ser facilmente contaminado em caso de}
-{17028}{}{Guerra Nuclear foram considerados totalmente infundados}
-{17029}{}{pelo Departamento de Água e Energia. Caso a água da região}
-{17030}{}{venha a ficar contaminada, por mais remoto que seja, o}
-{17031}{}{Refúgio 13 foi equipado com o Sistema de Purificação de}
-{17032}{}{Água de Refúgio aprovado pelo governo. Com vida útil nominal}
-{17033}{}{de mais de 250.000 horas sem perda significativa de}
-{17034}{}{rendimento, os futuros Habitantes do Refúgio não têm nada a}
-{17035}{}{temer.}
-{17036}{}{**END-PAR**}
-#
-{17037}{}{Refúgio 15}
-{17038}{}{**END-PAR**}
-#
-{17039}{}{A leste do Refúgio 13, a construção deste Refúgio correu de}
-{17040}{}{forma extremamente tranquila. Muito trabalho foi feito}
-{17041}{}{para reforçar as paredes do terceiro nível deste Refúgio,}
-{17042}{}{para que todos os futuros Habitantes do Refúgio tenham}
-{17043}{}{mais segurança, sabendo que, mesmo num grande terremoto,}
-{17044}{}{os computadores reguladores do Refúgio continuariam a}
-{17045}{}{funcionar. Visitas recentes ao Refúgio recém-construído}
-{17046}{}{deixaram muitos potenciais Habitantes do Refúgio admirados}
-{17047}{}{com as melhorias feitas neste já impressionante}
-{17048}{}{Refúgio.}
-{17049}{}{**END-DISK**}
+{17024}{}{Refúgio 13}
+{17025}{}{**END-PAR**}
+{17026}{}{Localizado numa região montanhosa e pitoresca a}
+{17027}{}{noroeste do Refúgio 12, este Refúgio oferece}
+{17028}{}{suprimento infinito de água pura aos habitantes. Os}
+{17029}{}{boatos de que o lençol freático da região poderia ser}
+{17030}{}{facilmente contaminado em caso de Guerra Nuclear foram}
+{17031}{}{considerados totalmente infundados pelo Departamento}
+{17032}{}{de Água e Energia. Caso a água da região venha a ficar}
+{17033}{}{contaminada, por mais remoto que seja, o Refúgio 13 foi}
+{17034}{}{equipado com o Sistema de Purificação de Água de}
+{17035}{}{Refúgio aprovado pelo governo. Com vida útil nominal de}
+{17036}{}{mais de 250.000 horas sem perda significativa de}
+{17037}{}{rendimento, os futuros Habitantes do Refúgio não têm}
+{17038}{}{nada a temer.}
+{17039}{}{**END-PAR**}
+{17040}{}{Refúgio 15}
+{17041}{}{**END-PAR**}
+{17042}{}{A leste do Refúgio 13, a construção deste Refúgio}
+{17043}{}{correu de forma extremamente tranquila. Muito trabalho}
+{17044}{}{foi feito para reforçar as paredes do terceiro nível}
+{17045}{}{deste Refúgio, para que todos os futuros Habitantes}
+{17046}{}{do Refúgio tenham mais segurança, sabendo que, mesmo}
+{17047}{}{num grande terremoto, os computadores reguladores do}
+{17048}{}{Refúgio continuariam a funcionar. Visitas recentes ao}
+{17049}{}{Refúgio recém-construído deixaram muitos potenciais}
+{17050}{}{Habitantes do Refúgio admirados com as melhorias}
+{17051}{}{feitas neste já impressionante Refúgio.}
+{17052}{}{**END-DISK**}
 
 #Regulator Disk from Blades
 
 {18000}{}{Registro de transmissão de rádio dos Regulators:}
 {18001}{}{**END-PAR**}
-{18002}{}{Mensagem enviada: Patrulha dos Regulators para a base dos}
-{18003}{}{Regulators, responda. Está me ouvindo? Câmbio.}
+{18002}{}{Mensagem enviada: Patrulha dos Regulators para a base}
+{18003}{}{dos Regulators, responda. Está me ouvindo? Câmbio.}
 {18004}{}{**END-PAR**}
-{18005}{}{Mensagem recebida: Aqui é a base dos Regulators, Regulator}
-{18006}{}{Principal Caleb falando. Relatório? Câmbio.}
+{18005}{}{Mensagem recebida: Aqui é a base dos Regulators,}
+{18006}{}{Regulator Principal Caleb falando. Relatório? Câmbio.}
 {18007}{}{**END-PAR**}
-{18008}{}{Mensagem enviada: Senhor, sim, senhor! Regulator de Segunda}
-{18009}{}{Classe Cravotta se reportando. Detivemos o garoto Zimmerman}
-{18010}{}{tentando infiltrar nosso perímetro de novo, senhor. Ordens?}
-{18011}{}{Câmbio.}
+{18008}{}{Mensagem enviada: Senhor, sim, senhor! Regulator de}
+{18009}{}{Segunda Classe Cravotta se reportando. Detivemos o}
+{18010}{}{garoto Zimmerman tentando infiltrar nosso perímetro de}
+{18011}{}{novo, senhor. Ordens? Câmbio.}
 {18012}{}{**END-PAR**}
 {18013}{}{Mensagem recebida: Merda! De novo! Bem,}
 {18014}{}{essa foi a última vez. Elimine-o e faça}
