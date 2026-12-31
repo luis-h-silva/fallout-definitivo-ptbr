@@ -517,12 +517,12 @@ int draw_top_down_map_pipboy(int window, int map, int elevation)
     unsigned char v2 = 0;
     unsigned char* ptr = ambuf;
 
-    // FIXME: This loop is implemented incorrectly. Automap requires 400x400 px,
-    // but it's top offset is 105, which gives max y 505. It only works because
-    // lower portions of automap data contains zeroes. If it doesn't this loop
-    // will try to set pixels outside of window buffer, which usually leads to
-    // crash.
-    for (int y = 0; y < HEX_GRID_HEIGHT; y++) {
+    // Automap requires 400x400 px, but it's top offset is 105, which gives max
+    // y 505.
+    //
+    // PT-BR: stop at the end of the window, the original relied on the lower
+    // part of the map being empty.
+    for (int y = 0; y < HEX_GRID_HEIGHT && AUTOMAP_PIPBOY_VIEW_Y + y * 2 < 480; y++) {
         for (int x = 0; x < HEX_GRID_WIDTH; x++) {
             v1 -= 1;
             if (v1 <= 0) {

@@ -1559,7 +1559,8 @@ static void PipAutomaps(int a1)
             gsound_play_sfx_file("ib1p1xx1");
         }
 
-        if (a1 >= 1 && a1 <= actcnt + 3) {
+        // PT-BR: was `actcnt + 3`, there are only `actcnt` levels.
+        if (a1 >= 1 && a1 <= actcnt) {
             gsound_play_sfx_file("ib1p1xx1");
             PrintAMelevList(a1);
             draw_top_down_map_pipboy(pip_win, sortlist[a1 - 1].field_6, sortlist[a1 - 1].value);
