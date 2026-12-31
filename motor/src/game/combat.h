@@ -53,9 +53,11 @@ void combat_attack_this(Object* a1);
 void combat_outline_on();
 void combat_outline_off();
 void combat_highlight_change();
+bool combat_is_running();
 bool combat_is_shot_blocked(Object* a1, int from, int to, Object* a4, int* a5);
 #ifdef FALLOUT_SELFTEST
 int combat_selftest_shots();
+void combat_selftest_state(const char* where);
 #endif
 int combat_player_knocked_out_by();
 int combat_explode_scenery(Object* a1, Object* a2);

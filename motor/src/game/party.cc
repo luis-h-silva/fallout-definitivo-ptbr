@@ -6,6 +6,7 @@
 #include <vector>
 
 #include "game/anim.h"
+#include "game/combat.h"
 #include "game/combatai.h"
 #include "game/config.h"
 #include "game/critter.h"
@@ -823,7 +824,9 @@ static int partyFixMultipleMembers()
                     v2 = true;
                 }
             } else {
-                v2 = true;
+                // PT-BR: the body of a companion has no script either. It went away
+                // with everything it carried when the map or a save was loaded.
+                v2 = !critter_is_dead(object) || partyMemberFindObjFromPid(object->pid) != NULL;
             }
 
             if (v2) {
@@ -853,6 +856,8 @@ static int partyFixMultipleMembers()
     }
 
     for (Object* duplicate : doubles) {
+        // PT-BR: the fight of the save has it in the list.
+        combat_delete_critter(duplicate);
         obj_erase_object(duplicate, NULL);
     }
 

@@ -450,6 +450,8 @@ void selftest_text(const unsigned char* buf, int pitch, const char* string, int 
     }
 }
 
+static bool party_input();
+
 static int selftest_choose_input(int keyCode)
 {
     static const char* env = getenv("SELFTEST");
@@ -556,6 +558,7 @@ static int selftest_choose_input(int keyCode)
         return KEY_RETURN;
     }
     case PHASE_COMBAT: {
+        if (party_input()) return KEY_F7;
         extern void battle_input();
         battle_input();
         if (combatInputs > 250) {
@@ -1415,12 +1418,8 @@ static void selftest_aim(int first, int last)
     fprintf(stderr, "AIM DONE critters %d points %d bad %d outside %d blocked %d\n", critters, points, bad, outside, blocked);
 }
 
-static void party_input();
-
 void battle_input()
 {
-    party_input();
-
     if (isBattle && rnd(150) == 0 && !game_ui_is_disabled()) {
         battle_remove();
     }
@@ -1430,6 +1429,7 @@ void battle_input()
 // loading, also in the middle of a fight.
 static bool isParty = false;
 static int partySaves = 0;
+static int partyBodies = 0;
 static std::vector<int> partyPids;
 
 static std::map<int, int> party_items(Object* critter)
@@ -1468,6 +1468,19 @@ static void party_check(const char* when, bool isArrival)
     }
 }
 
+// Bodies of companions, and what is in them.
+static std::map<int, int> party_bodies()
+{
+    std::map<int, int> items;
+    for (Object* obj = obj_find_first(); obj != NULL; obj = obj_find_next()) {
+        if (std::find(partyPids.begin(), partyPids.end(), obj->pid) != partyPids.end() && critter_is_dead(obj)) {
+            items[-obj->pid]++;
+            for (auto& it : party_items(obj)) items[it.first] += it.second;
+        }
+    }
+    return items;
+}
+
 static void party_save_and_load(const char* when, bool isLoading)
 {
     std::map<int, std::map<int, int>> items;
@@ -1481,6 +1494,7 @@ static void party_save_and_load(const char* when, bool isLoading)
         }
     }
 
+    std::map<int, int> bodies = party_bodies();
     if (AutoSaveGame() != 1) {
         fprintf(stderr, "SELFTEST FAIL: save, %s, %s\n", when, where);
         return;
@@ -1493,6 +1507,10 @@ static void party_save_and_load(const char* when, bool isLoading)
     }
 
     partySaves++;
+    partyBodies += bodies.empty() ? 0 : 1;
+    if (party_bodies() != bodies) {
+        fprintf(stderr, "SELFTEST FAIL: the body of a companion changed after loading, %s, %s\n", when, where);
+    }
     if (getPartyMemberCount() != count) {
         fprintf(stderr, "SELFTEST FAIL: %d companions before loading and %d after, %s, %s\n", count, getPartyMemberCount(), when, where);
     }
@@ -1509,11 +1527,20 @@ static void party_save_and_load(const char* when, bool isLoading)
     party_check(when, false);
 }
 
-static void party_input()
+// The player loads with a key, and so does the robot: other places which read the
+// keys, like the change of weapons, cannot load a game.
+static bool party_input()
 {
-    if (isParty && isInCombat() && !game_ui_is_disabled() && rnd(80) == 0) {
-        party_save_and_load("in the fight", rnd(2) == 0);
-    }
+    return isParty && isInCombat() && !game_ui_is_disabled() && rnd(80) == 0;
+}
+
+bool selftest_quick_load()
+{
+    if (!isParty) return false;
+    party_save_and_load("in the fight", rnd(2) == 0);
+    // Removed scripts could take away the request to go on with the fight.
+    if (rnd(4) == 0) scripts_clear_state();
+    return true;
 }
 
 static void party_recruit()
@@ -1537,6 +1564,19 @@ static void party_recruit()
                 fprintf(stderr, "PARTY %s (%x) from map %d, rc %d, now %d\n", proto_name(obj->pid), obj->pid, map, rc, getPartyMemberCount());
             }
         }
+    }
+}
+
+// The fight of a save goes on in the next frame, and the player cannot leave the
+// map before that.
+static void party_finish_fight()
+{
+    for (int index = 0; index < 50 && isInCombat(); index++) {
+        frames(2);
+    }
+    if (isInCombat()) {
+        fprintf(stderr, "SELFTEST FAIL: the fight does not end, %s\n", where);
+        combat_selftest_state(where);
     }
 }
 
@@ -1565,6 +1605,7 @@ static void selftest_party(int first, int last)
         // Without keys a fight which starts by itself never ends.
         setPhase(PHASE_COMBAT);
         frames(20);
+        party_finish_fight();
         if (!isInCombat()) party_save_and_load("walking", true);
 
         for (int fight = 0; fight < 3; fight++) {
@@ -1577,6 +1618,12 @@ static void selftest_party(int first, int last)
             obj_attempt_placement(obj_dude, enemy->tile, enemy->elevation, 3);
             snprintf(where, sizeof(where), "map %d %s fight %d with %s", map, name, fight, object_name(enemy));
             enemy->data.critter.combat.team = 3;
+            // Sometimes one of them is about to die.
+            Object* weak = rnd(3) == 0 && !partyPids.empty() ? partyMemberFindObjFromPid(partyPids[rnd((int)partyPids.size())]) : NULL;
+            if (weak != NULL) {
+                weak->data.critter.hp = 1;
+                obj_attempt_placement(weak, enemy->tile, enemy->elevation, 1);
+            }
             STRUCT_664980 attack;
             memset(&attack, 0, sizeof(attack));
             attack.attacker = enemy;
@@ -1586,10 +1633,12 @@ static void selftest_party(int first, int last)
             scripts_request_combat(&attack);
             scripts_check_state();
             frames(60);
+            party_finish_fight();
             party_check("after the fight", false);
+            if (!isInCombat() && !party_bodies().empty()) party_save_and_load("after a death", true);
             if (map_get_index_number() != map) break;
         }
-        fprintf(stderr, "PARTY ok map %d %s members %d saves %d\n", map, name, getPartyMemberCount() - 1, partySaves);
+        fprintf(stderr, "PARTY ok map %d %s members %d saves %d, %d with a body\n", map, name, getPartyMemberCount() - 1, partySaves, partyBodies);
     }
 }
 

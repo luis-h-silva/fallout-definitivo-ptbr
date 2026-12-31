@@ -58,6 +58,9 @@
 #include "plib/gnw/memory.h"
 #include "plib/gnw/svga.h"
 #include "plib/gnw/text.h"
+#ifdef FALLOUT_SELFTEST
+#include "selftest.h"
+#endif
 
 namespace fallout {
 
@@ -859,6 +862,11 @@ int game_handle_input(int eventCode, bool isInCombatMode)
         }
         break;
     case KEY_F7:
+#ifdef FALLOUT_SELFTEST
+        if (selftest_quick_load()) {
+            break;
+        }
+#endif
         if (1) {
             gsound_play_sfx_file("ib1p1xx1");
 

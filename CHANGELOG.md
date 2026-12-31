@@ -36,6 +36,12 @@ O motor usado pelo mod foi escrito por fãs, e alguns trechos estavam diferentes
 - Carregar um jogo não mata de novo personagens que um roteiro já matou.
 - Um clique em um lugar sem caminho responde "Você não consegue chegar lá".
 
+### Salvar e companheiros
+- Um jogo salvo no meio de uma luta em que um companheiro morreu fechava o jogo ao carregar. O defeito era do original.
+- O corpo de um companheiro morto sumia, com tudo o que ele carregava, ao carregar ou ao voltar ao lugar. Agora fica.
+- Um jogo salvo no meio de uma luta podia não carregar mais, quando alguém tinha entrado na luta ou saído dela. Agora carrega.
+- Uma luta retomada de um jogo salvo podia ficar sem turnos.
+
 ### Textos legíveis
 - Holodiscos: 302 linhas passavam da borda da tela do Pip-Boy, e algumas saíam da janela. Agora todas cabem.
 - Ficha, aba Mortes: o número ficava por cima dos nomes compridos, como "Escorpiões Radioativos".

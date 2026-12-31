@@ -1483,6 +1483,14 @@ static CriticalHitDescription pc_crit_succ_eff[HIT_LOCATION_COUNT][CRTICIAL_EFFE
 // 0x504B38
 static int combat_end_due_to_load = 0;
 
+// PT-BR: turns are being played right now, see `scripts_check_state`.
+static int combat_running = 0;
+
+bool combat_is_running()
+{
+    return combat_running > 0;
+}
+
 // 0x517F9C
 static bool combat_cleanup_enabled = false;
 
@@ -1666,8 +1674,12 @@ int combat_load(DB_FILE* stream)
     if (db_freadInt32(stream, &list_noncom) == -1) return -1;
     if (db_freadInt32(stream, &list_total) == -1) return -1;
 
-    if (obj_create_list(-1, map_elevation, OBJ_TYPE_CRITTER, &combat_list) != list_total) {
-        obj_delete_list(combat_list);
+    // PT-BR: somebody who came or left during the fight made the numbers different,
+    // and the save could not be loaded anymore. The ones who are not in the list of
+    // the save are out of the fight.
+    combat_list = NULL;
+    int count = obj_create_list(-1, map_elevation, OBJ_TYPE_CRITTER, &combat_list);
+    if (count <= 0) {
         return -1;
     }
 
@@ -1675,13 +1687,13 @@ int combat_load(DB_FILE* stream)
 
     obj_dude->cid = cid;
 
-    for (i = 0; i < list_total; i++) {
+    for (i = 0; i < count; i++) {
         if (combat_list[i]->data.critter.combat.whoHitMeCid == -1) {
             combat_list[i]->data.critter.combat.whoHitMe = NULL;
         } else {
             // NOTE: Uninline.
-            j = find_cid(0, combat_list[i]->data.critter.combat.whoHitMeCid, combat_list, list_total);
-            if (j == list_total) {
+            j = find_cid(0, combat_list[i]->data.critter.combat.whoHitMeCid, combat_list, count);
+            if (j == count) {
                 combat_list[i]->data.critter.combat.whoHitMe = NULL;
             } else {
                 combat_list[i]->data.critter.combat.whoHitMe = combat_list[j];
@@ -1689,20 +1701,33 @@ int combat_load(DB_FILE* stream)
         }
     }
 
+    int com = 0;
+    int noncom = 0;
+    int placed = 0;
     for (i = 0; i < list_total; i++) {
         if (db_freadInt32(stream, &cid) == -1) return -1;
 
         // NOTE: Uninline.
-        j = find_cid(i, cid, combat_list, list_total);
-
-        if (j == list_total) {
-            return -1;
+        j = find_cid(placed, cid, combat_list, count);
+        if (j == count) {
+            continue;
         }
 
-        obj = combat_list[i];
-        combat_list[i] = combat_list[j];
+        obj = combat_list[placed];
+        combat_list[placed] = combat_list[j];
         combat_list[j] = obj;
+        placed++;
+
+        if (i < list_com) {
+            com++;
+        } else if (i < list_com + list_noncom) {
+            noncom++;
+        }
     }
+
+    list_com = com;
+    list_noncom = noncom;
+    list_total = count;
 
     for (i = 0; i < list_total; i++) {
         combat_list[i]->cid = i;
@@ -2289,6 +2314,11 @@ static bool combat_is_listed(Object* critter)
 }
 
 #ifdef FALLOUT_SELFTEST
+void combat_selftest_state(const char* where)
+{
+    fprintf(stderr, "COMBAT state %x end by load %d running %d list %d + %d of %d, %s\n", combat_state, combat_end_due_to_load, combat_turn_running, list_com, list_noncom, list_total, where);
+}
+
 // Everybody shoots at everybody, the three ways a shot goes through the map.
 int combat_selftest_shots()
 {
@@ -2574,6 +2604,8 @@ static bool combat_should_end()
 // 0x420B20
 void combat(STRUCT_664980* attack)
 {
+    combat_running++;
+
     // PT-BR: one of them on this floor was enough. An attacker from another floor
     // is not in the list of the combat, so its turn was used by the defender:
     // the player attacked himself.
@@ -2662,6 +2694,8 @@ void combat(STRUCT_664980* attack)
             game_user_wants_to_quit = 0;
         }
     }
+
+    combat_running--;
 }
 
 // 0x420C84
@@ -5004,6 +5038,8 @@ void combat_delete_critter(Object* obj)
         combat_list_index--;
     }
 
+    // PT-BR: this number belongs to somebody else after the next loading.
+    obj->cid = -1;
     obj->data.critter.combat.ap = 0;
     obj_remove_outline(obj, NULL);
 

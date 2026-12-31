@@ -769,6 +769,12 @@ int scripts_check_state()
 {
     WorldMapContext ctx = {};
 
+    // PT-BR: a save made in a fight asks for the fight to go on. When this request
+    // was lost the game stayed in combat mode without any turns.
+    if (isInCombat() && !combat_is_running() && (scriptState.requests & SCRIPT_REQUEST_COMBAT) == 0) {
+        scripts_request_combat(NULL);
+    }
+
     if (scriptState.requests == 0) {
         return 0;
     }

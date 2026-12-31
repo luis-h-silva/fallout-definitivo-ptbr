@@ -56,7 +56,11 @@ Cada diferença foi lida nos dois lados antes de entrar aqui. O critério:
 | Alta | Personagem destruído no meio da luta | Os outros continuavam atrás dele, lendo memória de outra coisa. Podia travar. |
 | Alta | Tiro que passa por criaturas grandes (escorpiões, Brahmins, Destroçadores) | O jogo congelava. Com duas juntas, ou uma no mesmo lugar de outro personagem, a conta da linha de tiro ia de uma para a outra sem fim. Raro, mas bastava passar a mira. |
 | Alta | Armadilha com muitas animações ao mesmo tempo | O mouse não voltava mais. Agora o dano é aplicado sem a animação. |
+| Alta | Carregar um jogo salvo no meio de uma luta, depois da morte de um companheiro | O jogo fechava. O corpo era apagado e continuava na lista da luta. |
+| Alta | Corpo de companheiro morto | Sumia com tudo o que carregava ao carregar o jogo ou voltar ao mapa. O jogo confundia o corpo com uma cópia repetida do companheiro. |
+| Alta | Jogo salvo no meio de uma luta em que alguém entrou ou saiu | Não carregava mais. O jogo conferia o número de personagens e desistia. |
 | Alta | Evento de alguém que não está mais no jogo salvo | Rodava sem dono e podia travar. |
+| Média | Luta retomada de um jogo salvo | O pedido para continuar podia se perder, e o jogo ficava em modo de luta sem turnos. |
 | Média | ENTER logo depois de atacar | A luta acabava com o golpe no ar. A experiência da morte se perdia, e quem caiu ficava no chão. Agora a luta espera o golpe. |
 | Média | Morte no primeiro ataque da luta | Sem animação, sem roteiro e sem experiência. |
 | Média | Morte instantânea com dano zero | O personagem morria sem dar experiência. |

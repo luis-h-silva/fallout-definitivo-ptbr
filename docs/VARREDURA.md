@@ -8,6 +8,7 @@ O que o robô de teste e a conferência dos textos acharam no jogo todo, com a g
 |---|---|
 | Conversas e lutas | 66 mapas, mais de 1.100 conversas, respostas ao acaso, salvando e carregando em cada mapa |
 | Lutas entre personagens | seis por mapa, com gente retirada no meio da luta e dias passando depois |
+| Companheiros | os quatro em todos os mapas, com lutas, mortes, e salvando e carregando no meio da luta |
 | Objetos | 66 mapas, 5.621 objetos: olhar, usar, abrir, pegar, e as perícias em portas, baús e personagens |
 | Itens | os 242 itens do jogo: examinar, usar, equipar |
 | Viagens | 150 pelo mapa-múndi, com encontros e entrada nas cidades |
