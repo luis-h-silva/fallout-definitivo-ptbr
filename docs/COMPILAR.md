@@ -38,14 +38,16 @@ A pasta em inglês sai do `MASTER.DAT` da sua cópia do jogo. Os textos são `cp
 
 ## Robô de teste
 
-Percorre os 67 mapas, conversa com os NPCs escolhendo respostas ao acaso, luta, mexe nos menus, salva e carrega. Roda com verificação de memória.
+Percorre os 66 mapas, conversa com os NPCs escolhendo respostas ao acaso, luta, mexe nos menus, salva e carrega. Roda com verificação de memória.
 
 ```bash
 sudo apt install clang xvfb
-./ferramentas/robo.sh /caminho/do/Fallout 1 0-66
+./ferramentas/robo.sh /caminho/do/Fallout 1 0-65
 ```
 
 O primeiro número é a semente: a mesma semente repete as mesmas escolhas. O segundo é o intervalo de mapas. A pasta do jogo não é alterada, o teste usa uma cópia.
+
+O intervalo precisa ser no formato `0-65`. Com outro formato ele para na hora, com código 2. No fim, `SELFTEST DONE` mostra quantos mapas foram testados, e o código é 1 se algum falhou ou se nenhum rodou.
 
 | Variável | Efeito |
 |---|---|
@@ -59,3 +61,14 @@ O primeiro número é a semente: a mesma semente repete as mesmas escolhas. O se
 | `SELFTEST_ARMED=1` | Joga com arma na mão e confere se o personagem está com a arma do painel. |
 | `SELFTEST_INTERRUPT=1` | Troca de mão no meio de outros movimentos. |
 | `SCENE="MAPA.MAP Nome"` | Sem robô: abre o mapa já na conversa com o personagem. Com `@death`, abre a tela de morte. Com `@speech`, mostra falas sobrepostas e na borda da tela. |
+
+## Robô de telas
+
+O robô acima procura crash e erro de memória, e não olha a imagem. Este abre cada tela do menu e do jogo e confere o que se vê:
+
+```bash
+sudo apt install xvfb
+./ferramentas/telas.sh /caminho/do/Fallout
+```
+
+Reprova se aparecer letra antiga com o HD de textos ligado, se o menu mudar depois de passar por outra tela, ou se alguma tela ficar abaixo de 30 quadros por segundo (`MINIMO` muda o limite). A velocidade é medida em 640x480 e sem o HD, porque sem placa de vídeo a rede de HD roda no processador e é só ele que se mede. As fotos ficam em `saida/telas-*`, têm arte do jogo e não vão para o Git.

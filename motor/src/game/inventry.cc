@@ -2564,6 +2564,10 @@ void display_stats()
 
     // Render character name.
     const char* critterName = critter_name(stack[0]);
+    if (stack[0] == obj_dude && strcmp(critterName, "None") == 0) {
+        // PT-BR: the player did not choose any name.
+        critterName = "Sem nome";
+    }
     text_to_buf(windowBuffer + INVENTORY_WINDOW_WIDTH * INVENTORY_SUMMARY_Y + INVENTORY_SUMMARY_X, critterName, 80, INVENTORY_WINDOW_WIDTH, colorTable[992]);
 
     draw_line(windowBuffer,

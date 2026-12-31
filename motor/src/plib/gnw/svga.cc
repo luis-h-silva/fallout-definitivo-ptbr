@@ -840,6 +840,55 @@ void svgaEndFade()
 
 // Enlarges the picture with the best method available for this computer. Result
 // is `*scalePtr` times larger and should be drawn with the linear filter.
+// Smallest rectangle with all pixels which are not the same as in the previous
+// picture. Its width is 0 when there are none.
+static SDL_Rect findChangedArea(const Uint32* pixels, int pitch, const Uint32* previous, int width, int height)
+{
+    int left = width;
+    int right = 0;
+    int top = height;
+    int bottom = 0;
+    for (int y = 0; y < height; y++) {
+        const Uint32* row = pixels + pitch * y;
+        const Uint32* old = previous + width * y;
+        if (memcmp(row, old, width * 4) == 0) {
+            continue;
+        }
+
+        int first = 0;
+        while (row[first] == old[first]) first++;
+        int last = width - 1;
+        while (row[last] == old[last]) last--;
+
+        left = std::min(left, first);
+        right = std::max(right, last + 1);
+        top = std::min(top, y);
+        bottom = y + 1;
+    }
+
+    SDL_Rect area = { left, top, std::max(right - left, 0), std::max(bottom - top, 0) };
+    return area;
+}
+
+// Updates `gMovieTexture`. The filter looks at neighbors, so a change is seen a
+// bit further than where it was made.
+static bool smoothEnlargeArea(const Uint32* pixels, int pitch, int width, int height, const SDL_Rect& changes)
+{
+    SDL_Rect screen = { 0, 0, width, height };
+    SDL_Rect visible = { changes.x - SMOOTH_RADIUS, changes.y - SMOOTH_RADIUS, changes.w + SMOOTH_RADIUS * 2, changes.h + SMOOTH_RADIUS * 2 };
+    SDL_IntersectRect(&visible, &screen, &visible);
+    SDL_Rect source = { visible.x - SMOOTH_RADIUS, visible.y - SMOOTH_RADIUS, visible.w + SMOOTH_RADIUS * 2, visible.h + SMOOTH_RADIUS * 2 };
+    SDL_IntersectRect(&source, &screen, &source);
+
+    static std::vector<unsigned int> enlarged;
+    enlarged.resize(source.w * source.h * 4);
+    smoothEnlarge(pixels + pitch * source.y + source.x, pitch, source.w, source.h, enlarged.data(), source.w * 2);
+
+    SDL_Rect dest = { visible.x * 2, visible.y * 2, visible.w * 2, visible.h * 2 };
+    const unsigned int* first = enlarged.data() + source.w * 2 * (visible.y - source.y) * 2 + (visible.x - source.x) * 2;
+    return SDL_UpdateTexture(gMovieTexture.texture, &dest, first, source.w * 2 * 4) == 0;
+}
+
 static SDL_Texture* enlargePicture(const Uint32* pixels, int pitch, int width, int height, double finalScale, int* scalePtr)
 {
 #ifdef FALLOUT_SELFTEST
@@ -859,24 +908,23 @@ static SDL_Texture* enlargePicture(const Uint32* pixels, int pitch, int width, i
             return NULL;
         }
 
-        // The same frame is shown several times.
-        bool changed = gMovieFrame.size() != (size_t)(width * height);
-        gMovieFrame.resize(width * height);
-        for (int y = 0; y < height; y++) {
-            if (changed || memcmp(&(gMovieFrame[width * y]), pixels + pitch * y, width * 4) != 0) {
-                memcpy(&(gMovieFrame[width * y]), pixels + pitch * y, width * 4);
-                changed = true;
-            }
+        // The same frame is shown several times, or only a part of it changes, like
+        // in credits.
+        SDL_Rect changes = { 0, 0, width, height };
+        if (gMovieFrame.size() == (size_t)(width * height)) {
+            changes = findChangedArea(pixels, pitch, gMovieFrame.data(), width, height);
         }
+        gMovieFrame.resize(width * height);
 
-        if (changed) {
-            void* data;
-            int dataPitch;
-            if (SDL_LockTexture(gMovieTexture.texture, NULL, &data, &dataPitch) != 0) {
+        if (changes.w > 0) {
+            for (int y = changes.y; y < changes.y + changes.h; y++) {
+                memcpy(&(gMovieFrame[width * y + changes.x]), pixels + pitch * y + changes.x, changes.w * 4);
+            }
+            if (!smoothEnlargeArea(pixels, pitch, width, height, changes)) {
+                // Do not show an old picture as if it was the new one.
+                gMovieFrame.clear();
                 return NULL;
             }
-            smoothEnlarge(pixels, pitch, width, height, (unsigned int*)data, dataPitch / 4);
-            SDL_UnlockTexture(gMovieTexture.texture);
         }
 
         *scalePtr = 2;
@@ -1569,6 +1617,7 @@ void renderPresent()
         cpuTime = 0.0;
         cpuFrames = 0;
     }
+    selftest_frame(gSdlRenderer);
 #endif
     SDL_RenderPresent(gSdlRenderer);
 

@@ -78,10 +78,22 @@ static long nowMs()
     return (long)std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::steady_clock::now().time_since_epoch()).count();
 }
 
+// SELFTEST_SCREENS makes some screens faster, like credits.
+static int clockSpeed = 1;
+
 unsigned int selftest_ticks()
 {
     static const char* env = getenv("SELFTEST");
-    return env != NULL ? SDL_GetTicks() * 40 : SDL_GetTicks();
+    if (env != NULL) {
+        return SDL_GetTicks() * 40;
+    }
+
+    static unsigned int previous = SDL_GetTicks();
+    static unsigned int time = previous;
+    unsigned int now = SDL_GetTicks();
+    time += (now - previous) * clockSpeed;
+    previous = now;
+    return time;
 }
 
 void selftest_message(int list, int num, bool found)
@@ -142,6 +154,11 @@ void selftest_check_letters(const unsigned char* screen, int pitch, const SDL_Re
     static std::map<std::string, int> places;
     static int pictures = 0;
 
+    if (strcmp(where, "start") == 0) {
+        // Pictures from the start of the game have this color too.
+        return;
+    }
+
     int mouseX;
     int mouseY;
     mouse_get_position(&mouseX, &mouseY);
@@ -180,8 +197,8 @@ void selftest_check_letters(const unsigned char* screen, int pitch, const SDL_Re
     bool isSaved = false;
     for (size_t index = 0; index < found.size(); index++) {
         const SDL_Rect& box = found[index].box;
-        // The edge between two digits, it is almost black.
-        if (box.w == 1 && box.h <= 5) {
+        // Edges of digits, they are almost black.
+        if (found[index].pixels < 9) {
             continue;
         }
         char key[80];
@@ -441,8 +458,187 @@ static int selftest_choose_input(int keyCode)
     }
 }
 
+// SELFTEST_SCREENS=1 - opens all screens one by one, takes pictures of them and
+// checks the speed. The main menu should always look the same. With `SCENE` these
+// are screens of the game, without it - of the main menu.
+struct ScreenStep {
+    const char* name;
+    int key;
+    // Real time in ms.
+    int wait;
+    int speed;
+};
+
+static const ScreenStep menuSteps[] = {
+    { "menu", -1, 3000, 1 },
+    { "creditos", 'c', 6000, 1 },
+    { "creditos-fim", -1, 45000, 12 },
+    { "menu", 'z', 3000, 1 },
+    { "selecao", 'n', 3000, 1 },
+    { "selecao-2", KEY_ARROW_RIGHT, 2500, 1 },
+    { "selecao-3", KEY_ARROW_RIGHT, 2500, 1 },
+    { "ficha-modificar", 'm', 3000, 1 },
+    { "ficha-nome", 'n', 2000, 1 },
+    { "ficha", KEY_ESCAPE, 1500, 1 },
+    { "ficha-idade", 'a', 2000, 1 },
+    { "ficha-idade-mais", KEY_ARROW_RIGHT, 1500, 1 },
+    { "ficha", KEY_ESCAPE, 1500, 1 },
+    { "ficha-sexo", 's', 2000, 1 },
+    { "ficha", KEY_ESCAPE, 1500, 1 },
+    { "ficha-opcoes", 'o', 2000, 1 },
+    { "ficha", KEY_ESCAPE, 1500, 1 },
+    { "selecao", KEY_ESCAPE, 3000, 1 },
+    { "ficha-nova", 'c', 3000, 1 },
+    { "ficha-nova-aviso", 'd', 2000, 1 },
+    { "ficha-nova", KEY_ESCAPE, 1500, 1 },
+    { "selecao", KEY_ESCAPE, 3000, 1 },
+    { "menu", 'b', 3000, 1 },
+    { "carregar", 'l', 3000, 1 },
+    { "carregar-2", KEY_ARROW_DOWN, 1500, 1 },
+    { "menu", KEY_ESCAPE, 3000, 1 },
+    { "ajustes", 'o', 2500, 1 },
+    { "ajustes-2", KEY_ARROW_DOWN, 1000, 1 },
+    { "ajustes-3", KEY_ARROW_DOWN, 1000, 1 },
+    { "ajustes-4", KEY_ARROW_DOWN, 1000, 1 },
+    { "menu", KEY_ESCAPE, 3000, 1 },
+};
+
+static const ScreenStep gameSteps[] = {
+    { "jogo", -1, 3000, 1 },
+    { "ajuda", KEY_F1, 3000, 1 },
+    { "jogo", KEY_ESCAPE, 2000, 1 },
+    { "opcoes", 'o', 2000, 1 },
+    { "preferencias", 'p', 2500, 1 },
+    { "opcoes", KEY_ESCAPE, 1500, 1 },
+    { "jogo", KEY_ESCAPE, 1500, 1 },
+    { "pipboy", 'p', 3000, 1 },
+    { "jogo", KEY_ESCAPE, 1500, 1 },
+    { "ficha", 'c', 3000, 1 },
+    { "jogo", KEY_ESCAPE, 1500, 1 },
+    { "inventario", 'i', 2500, 1 },
+    { "jogo", KEY_ESCAPE, 1500, 1 },
+    { "pericias", 's', 2000, 1 },
+    { "jogo", KEY_ESCAPE, 1500, 1 },
+    { "mapa", KEY_TAB, 2000, 1 },
+    { "jogo", KEY_ESCAPE, 1500, 1 },
+    { "salvar", KEY_F4, 3000, 1 },
+    { "salvar-descricao", KEY_RETURN, 2000, 1 },
+    { "salvar", KEY_ESCAPE, 1500, 1 },
+    { "jogo", KEY_ESCAPE, 2000, 1 },
+    { "carregar", KEY_F5, 3000, 1 },
+    { "jogo", KEY_ESCAPE, 2000, 1 },
+    { "sair", KEY_F10, 2000, 1 },
+};
+
+static size_t screenStep = 0;
+static long screenStart = 0;
+static int screenFrames = 0;
+static bool screenNeedsPicture = false;
+
+static const ScreenStep* screenSteps(size_t* countPtr)
+{
+    if (getenv("SELFTEST_SCREENS") == NULL) {
+        return NULL;
+    }
+    bool isGame = getenv("SCENE") != NULL;
+    *countPtr = isGame ? sizeof(gameSteps) / sizeof(*gameSteps) : sizeof(menuSteps) / sizeof(*menuSteps);
+    return isGame ? gameSteps : menuSteps;
+}
+
+// The picture is on the screen in `renderer`, but it was not shown yet.
+void selftest_frame(SDL_Renderer* renderer)
+{
+    static std::map<std::string, SDL_Surface*> pictures;
+
+    // The first moments are used for loading and fading.
+    if (screenStart != 0 && nowMs() - screenStart > 800) {
+        screenFrames++;
+    }
+    if (!screenNeedsPicture) {
+        return;
+    }
+    screenNeedsPicture = false;
+
+    size_t count = 0;
+    const ScreenStep* step = &(screenSteps(&count)[screenStep]);
+    int width;
+    int height;
+    SDL_GetRendererOutputSize(renderer, &width, &height);
+    SDL_Surface* picture = SDL_CreateRGBSurfaceWithFormat(0, width, height, 24, SDL_PIXELFORMAT_BGR24);
+    SDL_RenderReadPixels(renderer, NULL, SDL_PIXELFORMAT_BGR24, picture->pixels, picture->pitch);
+
+    char path[80];
+    snprintf(path, sizeof(path), "tela-%02d-%s.bmp", (int)screenStep, step->name);
+    SDL_SaveBMP(picture, path);
+
+    double seconds = (nowMs() - screenStart - 800) / 1000.0;
+    fprintf(stderr, "SCREEN %02d %s: %.0f fps", (int)screenStep, step->name, screenFrames / seconds);
+    if (step->speed != 1) {
+        fprintf(stderr, " with fast clock");
+    }
+    if (strcmp(step->name, "menu") == 0) {
+        SDL_Surface* first = pictures[step->name];
+        if (first == NULL) {
+            pictures[step->name] = picture;
+            picture = NULL;
+        } else {
+            int changed = 0;
+            for (int y = 0; y < height; y++) {
+                const unsigned char* a = (const unsigned char*)first->pixels + first->pitch * y;
+                const unsigned char* b = (const unsigned char*)picture->pixels + picture->pitch * y;
+                for (int x = 0; x < width; x++) {
+                    changed += memcmp(a + x * 3, b + x * 3, 3) != 0 ? 1 : 0;
+                }
+            }
+            fprintf(stderr, ", %d pixels are different%s", changed, changed * 500 > width * height ? " WRONG" : "");
+        }
+    }
+    fprintf(stderr, "\n");
+    if (picture != NULL) {
+        SDL_FreeSurface(picture);
+    }
+}
+
+static int screensInput(int keyCode)
+{
+    size_t count = 0;
+    const ScreenStep* steps = screenSteps(&count);
+    if (screenStart == 0) {
+        screenStart = nowMs();
+        snprintf(where, sizeof(where), "%s", steps[0].name);
+        return -1;
+    }
+
+    static bool isPictureAsked = false;
+    if (nowMs() - screenStart < steps[screenStep].wait || screenNeedsPicture) {
+        return -1;
+    }
+    if (!isPictureAsked) {
+        isPictureAsked = true;
+        screenNeedsPicture = true;
+        return -1;
+    }
+
+    isPictureAsked = false;
+    if (++screenStep == count) {
+        fprintf(stderr, "SCREENS DONE\n");
+        fflush(stderr);
+        _Exit(0);
+    }
+    clockSpeed = steps[screenStep].speed;
+    snprintf(where, sizeof(where), "%s", steps[screenStep].name);
+    screenStart = nowMs();
+    screenFrames = 0;
+    return steps[screenStep].key;
+}
+
 int selftest_input(int keyCode)
 {
+    static const bool isScreens = getenv("SELFTEST_SCREENS") != NULL;
+    if (isScreens) {
+        return screensInput(keyCode);
+    }
+
     static const bool isArmed = getenv("SELFTEST_ARMED") != NULL;
     keyCode = selftest_choose_input(keyCode);
     if (isArmed && phase != PHASE_IDLE) {
@@ -885,7 +1081,13 @@ int selftest_main()
 
     int first = 0;
     int last = MAP_COUNT - 1;
-    if (getenv("SELFTEST_MAPS") != NULL) sscanf(getenv("SELFTEST_MAPS"), "%d-%d", &first, &last);
+    if (getenv("SELFTEST_MAPS") != NULL
+        && (sscanf(getenv("SELFTEST_MAPS"), "%d-%d", &first, &last) != 2 || first < 0 || first > last || last >= MAP_COUNT)) {
+        // Without this check it would finish at once, as if everything was fine.
+        fprintf(stderr, "SELFTEST FAIL maps \"%s\", should be like 0-%d\n", getenv("SELFTEST_MAPS"), MAP_COUNT - 1);
+        fflush(stderr);
+        _Exit(2);
+    }
     int talks = getenv("SELFTEST_TALK") != NULL ? atoi(getenv("SELFTEST_TALK")) : 3;
 
     if (getenv("SELFTEST_AIM") != NULL) {
@@ -918,6 +1120,8 @@ int selftest_main()
 
     int conversations = 0;
     int saves = 0;
+    int tested = 0;
+    int failures = 0;
     for (int map = first; map <= last; map++) {
         char name[32] = "";
         if (map_get_name_idx(name, map) == -1) continue;
@@ -928,6 +1132,7 @@ int selftest_main()
 
         if (map_load_idx(map) == -1) {
             fprintf(stderr, "SELFTEST FAIL map_load %d %s\n", map, name);
+            failures++;
             continue;
         }
         boost(true);
@@ -993,8 +1198,10 @@ int selftest_main()
         if (!isInCombat()) {
             if (AutoSaveGame() != 1) {
                 fprintf(stderr, "SELFTEST FAIL save %d %s\n", map, name);
+                failures++;
             } else if (selftest_load_autosave() == -1) {
                 fprintf(stderr, "SELFTEST FAIL load %d %s\n", map, name);
+                failures++;
             } else {
                 saves++;
             }
@@ -1002,6 +1209,7 @@ int selftest_main()
             frames(40);
         }
 
+        tested++;
         fprintf(stderr, "SELFTEST ok map %d %s npcs %d t %.1fs lines %d\n", map, name, (int)npcs.size(), (nowMs() - start) / 1000.0, (int)linesSeen.size());
         fflush(stderr);
     }
@@ -1010,9 +1218,9 @@ int selftest_main()
         fprintf(stderr, "SELFTEST MISSING list %d num %d (%s)\n", it.first.first, it.first.second, it.second.c_str());
     }
     fprintf(stderr, "HAND errors %d\n", handErrors);
-    fprintf(stderr, "SELFTEST DONE seed %d conversations %d saves %d inputs %ld lines %d missing %d\n", seed, conversations, saves, inputs, (int)linesSeen.size(), (int)linesMissing.size());
+    fprintf(stderr, "SELFTEST DONE seed %d maps %d failures %d conversations %d saves %d inputs %ld lines %d missing %d\n", seed, tested, failures, conversations, saves, inputs, (int)linesSeen.size(), (int)linesMissing.size());
     fflush(stderr);
-    _Exit(0);
+    _Exit(tested > 0 && failures == 0 && handErrors == 0 ? 0 : 1);
 }
 
 } // namespace fallout

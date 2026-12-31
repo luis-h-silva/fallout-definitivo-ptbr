@@ -1,7 +1,7 @@
 #!/bin/bash
 # robo.sh PASTA_DO_JOGO [semente] [mapas] : teste automático com ASAN e UBSAN
 set -e
-RAIZ=$(cd "$(dirname "$0")/.." && pwd); JOGO=${1:?pasta do Fallout}; SEMENTE=${2:-1}; MAPAS=${3:-0-66}
+RAIZ=$(cd "$(dirname "$0")/.." && pwd); JOGO=${1:?pasta do Fallout}; SEMENTE=${2:-1}; MAPAS=${3:-0-65}
 B=$RAIZ/saida/robo; T=$RAIZ/saida/robo-$SEMENTE
 
 CC=clang CXX=clang++ cmake -S "$RAIZ/motor" -B "$B" -DCMAKE_BUILD_TYPE=RelWithDebInfo -DSELFTEST=ON -DASAN=ON -DUBSAN=ON

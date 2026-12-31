@@ -17,10 +17,10 @@ Leia este arquivo antes de responder sobre o projeto ou mudar qualquer coisa nel
 | Caminho | Conteúdo |
 |---|---|
 | `motor/` | Código do jogo. O primeiro commit deste repositório (`72da664`) guarda o Community Edition sem mudanças, na versão `0609bcf` dele. |
-| `dados/DATA/` | Textos (`TEXT/PORTUGUESE`), telas com rótulos traduzidos (`ART/INTRFACE`) e biografias (`PREMADE`). |
+| `dados/DATA/` | Textos (`TEXT/PORTUGUESE`), telas com texto traduzido (`ART/INTRFACE` e `ART/SPLASH`) e biografias (`PREMADE`). |
 | `pacote/` | O que vai no ZIP: `INSTALAR.bat`, `DESINSTALAR.bat`, `ferramentas/instalador.ps1`, leia-me, créditos e licenças. |
 | `instalador/` | Script do Inno Setup. Segue as mesmas regras do `instalador.ps1`. |
-| `ferramentas/` | `montar.sh` (compila e empacota), `validar.py` (confere os textos), `robo.sh` (teste automático do jogo), `testar_instalador.sh` (instala e remove em pastas falsas), `arte_ajuda.py` e `arte_bilhete.py` (telas com texto desenhado), `hd/` (treino da rede de imagem e tabela de rótulos). |
+| `ferramentas/` | `montar.sh` (compila e empacota), `validar.py` (confere os textos), `robo.sh` (teste automático do jogo), `telas.sh` (abre cada tela e confere imagem e velocidade), `testar_instalador.sh` (instala e remove em pastas falsas), `arte_ajuda.py`, `arte_bilhete.py` e `arte_abertura.py` (telas com texto desenhado), `hd/` (treino da rede de imagem e tabela de rótulos). |
 | `docs/` | Como compilar e imagens. |
 | `saida/` | Gerado. Fica fora do Git. |
 
@@ -44,7 +44,8 @@ Partes do motor que são deste mod:
 ```bash
 ./ferramentas/montar.sh                                   # compila para Windows e gera o ZIP em saida/
 python3 ferramentas/validar.py INGLES dados/DATA/TEXT/PORTUGUESE   # confere os textos
-./ferramentas/robo.sh /caminho/do/Fallout 1 0-66          # percorre os mapas com ASAN e UBSAN
+./ferramentas/robo.sh /caminho/do/Fallout 1 0-65          # percorre os mapas com ASAN e UBSAN
+./ferramentas/telas.sh /caminho/do/Fallout                # abre cada tela e confere letra antiga, menu e velocidade
 ./ferramentas/testar_instalador.sh INSTALADOR.exe /caminho/do/Fallout   # instala, atualiza e remove no Wine
 git diff 72da664 main -- motor                            # tudo o que mudou no motor
 ```

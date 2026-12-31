@@ -813,7 +813,9 @@ int SaveGame(int mode)
 
 // PT-BR: automatic saves live in the last slot.
 #define AUTOSAVE_SLOT 9
-#define AUTOSAVE_DESCRIPTION "AUTOSAVE"
+#define AUTOSAVE_DESCRIPTION "SALVAMENTO AUTOM\xC1TICO"
+// Saves from the version 1.0.3 and older.
+#define AUTOSAVE_OLD_DESCRIPTION "AUTOSAVE"
 
 // Saves the game into the last slot the same way quick save does. Slot which
 // contains player's own save is never overwritten.
@@ -835,7 +837,9 @@ int AutoSaveGame()
         int rc = LoadHeader(AUTOSAVE_SLOT);
         db_fclose(flptr);
 
-        if (rc == -1 || strncmp(ptr->description, AUTOSAVE_DESCRIPTION, strlen(AUTOSAVE_DESCRIPTION)) != 0) {
+        bool isAutosave = strncmp(ptr->description, AUTOSAVE_DESCRIPTION, strlen(AUTOSAVE_DESCRIPTION)) == 0
+            || strncmp(ptr->description, AUTOSAVE_OLD_DESCRIPTION, strlen(AUTOSAVE_OLD_DESCRIPTION)) == 0;
+        if (rc == -1 || !isAutosave) {
             return 0;
         }
     }

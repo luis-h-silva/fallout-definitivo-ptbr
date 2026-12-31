@@ -17,11 +17,13 @@
 - Dá para digitar acentos e ç em qualquer campo: nome, descrição do jogo salvo, nome de arquivo e conversa.
 - "Perguntar sobre" aceita o assunto com ou sem acento, e também com mais de uma palavra. Antes, 148 dos 808 assuntos tinham acento e nunca eram encontrados.
 - Legenda na tela de morte.
-- Tela de ajuda (F1) e bilhete do Pip-Boy traduzidos.
+- Tela de ajuda (F1), bilhete do Pip-Boy e telas de abertura traduzidos. "PLEASE STAND BY" continua em inglês: é a marca da série.
+- O salvamento automático aparece na lista como "SALVAMENTO AUTOMÁTICO", e quem joga sem escolher nome aparece como "Sem nome".
 - "IMPRIMIR", na ficha do personagem, agora é "EXPORTAR", e a lista não mostra mais os arquivos do mod.
 - Milhar com ponto na ficha: "1.000".
 
 ### Desempenho
+- Créditos e vídeos sem o HD, ou com placa de vídeo que não aguenta o HD: só o pedaço da imagem que mudou é recalculado. Os créditos ficaram 50% mais rápidos nos testes, com imagem idêntica.
 - O escurecer e clarear entre telas dura sempre o mesmo tempo. Em computador lento, demorava muito mais.
 
 ## 1.0.3

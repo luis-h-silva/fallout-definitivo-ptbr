@@ -15,6 +15,9 @@ int selftest_main();
 void selftest_scene(const char* npc);
 void selftest_message(int list, int num, bool found);
 
+// Called for every frame, see `SELFTEST_SCREENS`.
+void selftest_frame(SDL_Renderer* renderer);
+
 // SELFTEST_LETTERS=1 - paints original letters with a color which nothing else
 // has, so any of them left on the screen with HD texts is noticed.
 bool selftest_letters();
