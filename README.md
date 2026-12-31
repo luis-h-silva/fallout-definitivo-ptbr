@@ -1,6 +1,6 @@
 # Fallout: Versão Definitiva PT-BR
 
-![Versão 1.0.3](https://img.shields.io/badge/vers%C3%A3o-1.0.3-c9a227) ![Windows 10 ou mais novo](https://img.shields.io/badge/Windows-10%20ou%20mais%20novo-3a5a40) ![Uso não comercial](https://img.shields.io/badge/uso-n%C3%A3o%20comercial-555555)
+![Versão 1.0.1](https://img.shields.io/badge/vers%C3%A3o-1.0.1-c9a227) ![Windows 10 ou mais novo](https://img.shields.io/badge/Windows-10%20ou%20mais%20novo-3a5a40) ![Uso não comercial](https://img.shields.io/badge/uso-n%C3%A3o%20comercial-555555)
 
 [Baixar](#baixar-e-instalar) · [O que muda](#o-que-muda) · [Problemas](#problemas) · [Créditos](#créditos) · [Licenças](#licenças) · [English](#english)
 
@@ -18,8 +18,10 @@ Os arquivos ficam na [página do mod no Nexus](https://www.nexusmods.com/fallout
 
 | Arquivo | Como usar |
 |---|---|
-| `Fallout-Versao-Definitiva-PT-BR-1.0.3-Instalador.exe` | Abra, confira a pasta do jogo e clique em Avançar. |
-| `Fallout-Versao-Definitiva-PT-BR-1.0.3.zip` | Extraia tudo e dê dois cliques em `INSTALAR.bat`. |
+| `Fallout-Versao-Definitiva-PT-BR-1.0.1-Instalador.exe` | Abra, confira a pasta do jogo e clique em Avançar. |
+| `Fallout-Versao-Definitiva-PT-BR-1.0.1.zip` | Extraia tudo e dê dois cliques em `INSTALAR.bat`. |
+
+> **A versão para baixar é a 1.0.1.** O código deste repositório está à frente dela. O guia do jogo, as dicas e as outras novidades de *Próxima versão*, no [CHANGELOG](CHANGELOG.md), ainda não têm instalador.
 
 Depois é só abrir o Fallout pela Steam e clicar em Jogar. O launcher não é alterado.
 
