@@ -3101,6 +3101,9 @@ WorldMapContext town_map(WorldMapContext ctx)
 
     new_ctx.state = -1;
     new_ctx.section = 0;
+    // PT-BR: used to be uninitialized when the player quits from the map of a
+    // town, the travel then went to a town which does not exist.
+    new_ctx.town = ctx.town;
 
     if (ctx.town > TOWN_COUNT) {
         return new_ctx;

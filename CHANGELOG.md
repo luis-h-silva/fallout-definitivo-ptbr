@@ -36,6 +36,11 @@
 - A pausa (CTRL+P) e o menu do ESC escurecem o mapa inteiro. Antes, só os primeiros 640 pontos da largura.
 - Sem a arte em alta resolução, o botão SAIR do menu principal ficava fora da placa.
 
+### Estabilidade
+- Ao chegar numa cidade já visitada, abrir o mapa dela e sair do jogo por ali (F10 ou CTRL+Q), o jogo usava um número de cidade que ninguém preencheu e lia memória errada. O defeito era do original.
+- O desenho dos mapas no Pip-Boy não passa mais do fim da janela.
+- O cursor não deixa mais uma cópia parada quando o jogo muda a posição dele.
+
 ### Desempenho
 - O jogo ficava mais lento quanto mais a luta durava. O número no cursor, com o custo em pontos de ação ou a chance de acerto, era guardado de novo a cada movimento do mouse e nunca saía da lista de textos em HD. Em lutas grandes, a lista passava de mil cópias.
 - Créditos e vídeos sem o HD, ou com placa de vídeo que não aguenta o HD: só o pedaço da imagem que mudou é recalculado. Os créditos ficaram 50% mais rápidos nos testes, com imagem idêntica.

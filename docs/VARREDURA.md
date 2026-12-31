@@ -4,22 +4,31 @@ O que o robô de teste e a conferência dos textos acharam no jogo todo, com a g
 
 ## O que foi percorrido
 
-@@TABELA@@
+| Parte | Quanto |
+|---|---|
+| Conversas e lutas | 66 mapas, 1.109 personagens, respostas ao acaso, salvando e carregando em cada mapa |
+| Objetos | 66 mapas, 5.621 objetos: olhar, usar, abrir, pegar, e as perícias em portas, baús e personagens |
+| Itens | os 242 itens do jogo: examinar, usar, equipar |
+| Viagens | 150 pelo mapa-múndi, com encontros e entrada nas cidades |
+| Vídeos e finais | 13 vídeos e 60 combinações de final |
+| Telas | 64 telas do menu e do jogo, com foto, letra e velocidade |
+| Textos | 36.324 linhas, comparadas uma a uma com o inglês |
 
-O robô roda com verificação de memória. Resultado: @@RESULTADO@@
+O robô roda com verificação de memória. Resultado: nenhum crash, nenhum travamento, nenhum texto faltando. Os defeitos abaixo foram corrigidos, e a varredura foi refeita depois.
 
 ## Defeitos corrigidos
 
 | Gravidade | Onde | O que acontecia |
 |---|---|---|
 | Alta | Lutas longas | O jogo ficava mais lento a cada movimento do mouse. O número no cursor (custo em pontos de ação, chance de acerto) era guardado de novo e nunca saía da lista de textos em HD. Em lutas grandes passava de mil cópias. |
+| Alta | Mapa de cidade, ao sair do jogo | Chegar numa cidade já visitada e sair do jogo (F10 ou CTRL+Q) no mapa dela lia memória errada, porque o número da cidade não era preenchido. Podia travar na saída. O defeito era do original. |
 | Média | "Perguntar sobre", com Butch, Decker, Loxley e crianças do Hub | "Mercado", "loja", "comerciantes" e outras palavras em português não davam resposta. Só o nome em inglês servia. Agora os dois servem. |
 | Média | Luta com o Gizmo | As seis falas dele ao fugir apareciam em inglês. No arquivo original elas têm `#` na frente e parecem desligadas, mas o jogo lê assim mesmo. |
 | Média | Conversas de quem joga sem nome | "Eu sou None", como no original em inglês. Agora é "Eu sou Viajante", e a revisão da conversa mostra "Você". |
 | Média | Painel sem o HD | "AP", em inglês, em vez de "PA". |
 | Baixa | Pausa (CTRL+P) e menu do ESC | Em telas largas, só parte do mapa escurecia. |
 | Baixa | Menu principal sem a arte em alta resolução | O botão SAIR ficava fora da placa. |
-| Baixa | Pip-Boy, mapas | O desenho do mapa não conferia o fim da janela. Nenhum mapa do jogo chega até lá, então ninguém via, mas escreveria fora da memória se chegasse. |
+| Baixa | Pip-Boy, mapas | O desenho do mapa não conferia o fim da janela. Nos mapas conferidos o desenho não chega até lá, mas escreveria fora da memória se chegasse. |
 | Baixa | Inventário | "Explosão" encostava no número ao lado. |
 | Baixa | Pip-Boy, uma mensagem | Dois-pontos repetidos. |
 | Baixa | Encontros no deserto | Três descrições em inglês. Não vimos o jogo usar nenhuma delas. |
