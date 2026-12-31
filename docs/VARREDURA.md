@@ -12,12 +12,15 @@ O robô roda com verificação de memória. Resultado: @@RESULTADO@@
 
 | Gravidade | Onde | O que acontecia |
 |---|---|---|
+| Alta | Lutas longas | O jogo ficava mais lento a cada movimento do mouse. O número no cursor (custo em pontos de ação, chance de acerto) era guardado de novo e nunca saía da lista de textos em HD. Em lutas grandes passava de mil cópias. |
 | Média | "Perguntar sobre", com Butch, Decker, Loxley e crianças do Hub | "Mercado", "loja", "comerciantes" e outras palavras em português não davam resposta. Só o nome em inglês servia. Agora os dois servem. |
 | Média | Luta com o Gizmo | As seis falas dele ao fugir apareciam em inglês. No arquivo original elas têm `#` na frente e parecem desligadas, mas o jogo lê assim mesmo. |
+| Média | Conversas de quem joga sem nome | "Eu sou None", como no original em inglês. Agora é "Eu sou Viajante", e a revisão da conversa mostra "Você". |
 | Média | Painel sem o HD | "AP", em inglês, em vez de "PA". |
 | Baixa | Pausa (CTRL+P) e menu do ESC | Em telas largas, só parte do mapa escurecia. |
 | Baixa | Menu principal sem a arte em alta resolução | O botão SAIR ficava fora da placa. |
 | Baixa | Pip-Boy, mapas | O desenho do mapa não conferia o fim da janela. Nenhum mapa do jogo chega até lá, então ninguém via, mas escreveria fora da memória se chegasse. |
+| Baixa | Inventário | "Explosão" encostava no número ao lado. |
 | Baixa | Pip-Boy, uma mensagem | Dois-pontos repetidos. |
 | Baixa | Encontros no deserto | Três descrições em inglês. Não vimos o jogo usar nenhuma delas. |
 

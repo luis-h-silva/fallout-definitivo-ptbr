@@ -2526,7 +2526,9 @@ static void gdialog_review_display(int win, int origin)
             colorTable[768] | 0x2000000);
 
         if (dialogReviewEntry->optionMessageListId != -3) {
-            snprintf(name, sizeof(name), "%s:", object_name(obj_dude));
+            // PT-BR: the player did not choose any name.
+            const char* dudeName = object_name(obj_dude);
+            snprintf(name, sizeof(name), "%s:", strcmp(dudeName, "None") == 0 ? "Voc\xEA" : dudeName);
             win_print(win, name, 180, 88, y, colorTable[21140] | 0x2000000);
             entriesRect.uly += v20;
 

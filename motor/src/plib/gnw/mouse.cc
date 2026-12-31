@@ -751,11 +751,23 @@ void mouse_get_position(int* x, int* y)
 // 0x4B528C
 void mouse_set_position(int x, int y)
 {
+    Rect rect;
+    rect.ulx = mouse_x;
+    rect.uly = mouse_y;
+    rect.lrx = mouse_width + mouse_x - 1;
+    rect.lry = mouse_length + mouse_y - 1;
+
     mouse_x = x - mouse_hotx;
     mouse_y = y - mouse_hoty;
     raw_y = y - mouse_hoty;
     raw_x = x - mouse_hotx;
     mouse_clip();
+
+    // PT-BR: the old cursor stayed on the screen.
+    if (have_mouse && !mouse_is_hidden) {
+        win_refresh_all(&rect);
+        mouse_show();
+    }
 }
 
 // 0x4B52C0

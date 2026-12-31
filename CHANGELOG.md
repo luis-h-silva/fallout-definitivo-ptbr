@@ -28,6 +28,8 @@
 - Milhar com ponto na ficha: "1.000".
 - "Perguntar sobre" também aceita em português os assuntos que só existiam em inglês com quatro personagens do Hub: mercado, mercadores, comerciantes, caravana, loja, casa noturna, submundo. Os nomes originais continuam valendo.
 - As seis falas do Gizmo ao fugir de uma luta apareciam em inglês.
+- Quem começa sem escolher nome é chamado de "Viajante" nas conversas, e a tela de revisar mostra "Você". Antes, dizia "Eu sou None", como no original em inglês.
+- No inventário, "Explosão" encostava no número ao lado.
 - Sem o HD, o painel mostra "PA" (pontos de ação), e não mais "AP".
 
 ### Telas

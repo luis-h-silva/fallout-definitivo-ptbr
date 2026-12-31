@@ -10,11 +10,11 @@
 {6}{}{SOR}
 {7}{}{Vida}
 {8}{}{Armadura}
-{9}{}{  Normal}
-{10}{}{  Laser}
-{11}{}{  Fogo}
-{12}{}{  Plasma}
-{13}{}{  Explosão}
+{9}{}{ Normal}
+{10}{}{ Laser}
+{11}{}{ Fogo}
+{12}{}{ Plasma}
+{13}{}{ Explosão}
 {14}{}{Sem item}
 {15}{}{Dano:}
 {16}{}{Alc.:}

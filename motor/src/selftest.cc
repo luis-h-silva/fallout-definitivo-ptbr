@@ -119,7 +119,8 @@ bool selftest_shake_mouse()
 {
     static const bool enabled = getenv("SELFTEST") != NULL;
     static const bool old = getenv("SELFTEST_OLD_REFRESH") != NULL;
-    if (enabled && rnd(3) == 0) {
+    static const bool still = getenv("SELFTEST_STILL") != NULL;
+    if (enabled && !still && rnd(3) == 0) {
         mouse_simulate_input(rnd(201) - 100, rnd(201) - 100, 0);
     }
     return enabled && old;

@@ -2472,6 +2472,13 @@ static void op_critter_rm_trait(Program* program)
     programStackPushInteger(program, -1);
 }
 
+// PT-BR: the player did not choose any name. Conversations had "Eu sou None".
+static char* getDudeName(char* name)
+{
+    static char traveler[] = "Viajante";
+    return strcmp(name, "None") == 0 ? traveler : name;
+}
+
 // 0x44F458
 static void op_proto_data(Program* program)
 {
@@ -2486,7 +2493,7 @@ static void op_proto_data(Program* program)
         programStackPushInteger(program, value.integerValue);
         break;
     case PROTO_DATA_MEMBER_TYPE_STRING:
-        programStackPushString(program, value.stringValue);
+        programStackPushString(program, pid == obj_dude->pid ? getDudeName(value.stringValue) : value.stringValue);
         break;
     default:
         programStackPushInteger(program, 0);
@@ -4093,6 +4100,9 @@ static void op_obj_name(Program* program)
     Object* obj = static_cast<Object*>(programStackPopPointer(program));
     if (obj != NULL) {
         strName = object_name(obj);
+        if (obj == obj_dude) {
+            strName = getDudeName(strName);
+        }
     } else {
         dbg_error(program, "obj_name", SCRIPT_ERROR_OBJECT_IS_NULL);
     }
