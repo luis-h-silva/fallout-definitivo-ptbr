@@ -328,14 +328,15 @@ int gtime_q_process(Object* obj, void* data)
         if (game_global_vars[GVAR_VAULT_WATER] > 0) {
             game_global_vars[GVAR_VAULT_WATER] -= 1;
             if (!dialog_active()) {
-                if (game_global_vars[GVAR_VAULT_WATER] <= 100 && (water_movie_play_flag & 0x2) == 0) {
-                    water_movie_play_flag |= 0x2;
-                    movie = MOVIE_BOIL1;
+                // PT-BR: from the most to the least urgent, as in the original.
+                if (game_global_vars[GVAR_VAULT_WATER] == 0) {
+                    movie = MOVIE_BOIL3;
                 } else if (game_global_vars[GVAR_VAULT_WATER] <= 50 && (water_movie_play_flag & 0x4) == 0) {
                     water_movie_play_flag |= 0x4;
                     movie = MOVIE_BOIL2;
-                } else if (game_global_vars[GVAR_VAULT_WATER] == 0) {
-                    movie = MOVIE_BOIL3;
+                } else if (game_global_vars[GVAR_VAULT_WATER] <= 100 && (water_movie_play_flag & 0x2) == 0) {
+                    water_movie_play_flag |= 0x2;
+                    movie = MOVIE_BOIL1;
                 }
             }
         }
@@ -2763,5 +2764,22 @@ int scr_explode_scenery(Object* a1, int tile, int radius, int elevation)
 
     return 0;
 }
+
+#ifdef FALLOUT_SELFTEST
+void scripts_selftest_check()
+{
+    for (int type = 0; type < SCRIPT_TYPE_COUNT; type++) {
+        for (ScriptListExtent* extent = scriptlists[type].head; extent != NULL; extent = extent->next) {
+            for (int index = 0; index < extent->length; index++) {
+                Program* program = extent->scripts[index].program;
+                if (program != NULL && (program->flags & (PROGRAM_FLAG_0x20 | PROGRAM_FLAG_0x0100)) != 0) {
+                    fprintf(stderr, "SELFTEST FAIL: script %s is frozen, flags %x\n", program->name, program->flags);
+                    program->flags &= ~(PROGRAM_FLAG_0x20 | PROGRAM_FLAG_0x0100);
+                }
+            }
+        }
+    }
+}
+#endif
 
 } // namespace fallout

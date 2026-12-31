@@ -11,9 +11,29 @@
 - A dica pausa o jogo, fica no canto de cima, à esquerda, e fecha no botão ou com ENTER, ESC ou ESPAÇO. Dá para desligar na própria dica ou nas opções do mod.
 
 ### Luta
-- O personagem levava um tiro ao entrar num lugar, sem inimigo por perto. Um bicho de outro andar pedia a luta, não entrava nela, e o ataque dele era feito pelo próprio personagem, em si mesmo. Acontecia no Refúgio 15. O defeito era do original.
-- Personagens e bichos de andares diferentes não se veem, não se ouvem e não se atacam mais através do teto. O defeito era do original.
+- O personagem levava um tiro ao entrar num lugar, sem inimigo por perto. Um bicho de outro andar pedia a luta, não entrava nela, e o ataque dele era feito pelo próprio personagem, em si mesmo. Acontecia no Refúgio 15. O defeito era do motor, o jogo original confere o andar.
+- Personagens e bichos de andares diferentes não se veem, não se ouvem e não se atacam mais através do teto.
 - O personagem podia ficar sem a arma na mão depois de trocar de mão (B) no meio de um tiro, desvio ou queda. O clique para atirar não fazia nada, e só golpe corpo a corpo funcionava. Agora o jogo confere a mão antes de cada ataque e corrige sozinho.
+- Quem saía de uma luta tirava outro no lugar dele: um inimigo parava de agir, e quem saiu continuava contando.
+- Inimigo sem munição e sem arma por perto luta com as mãos. Antes, perdia a vez.
+- Tiro que erra pode acertar quem está no caminho, como no original. Cuidado com os companheiros.
+- Quem morre no primeiro golpe da luta cai com a animação e dá experiência.
+- Quem está caído quando a luta acaba levanta.
+- O jogo podia congelar quando a linha de tiro passava por duas criaturas grandes juntas, como escorpiões e Brahmins. O defeito era do original.
+- Um personagem que pegava uma arma que não sabe usar travava as animações de todos, inclusive as suas.
+
+### Regras do jogo iguais às do original
+O motor usado pelo mod foi escrito por fãs, e alguns trechos estavam diferentes do jogo de 1997. Comparei os dois executáveis, função por função. A lista completa, separada entre erro e mudança de propósito, está em [docs/DIFERENCAS.md](docs/DIFERENCAS.md). O que mais muda na partida:
+
+- Viajar com as caravanas do Hub não gasta mais dias a mais. A cada emboscada, o grupo era levado ao Refúgio 15 no mapa e voltava, e o prazo da água corria.
+- Vício: o aviso só aparece para quem está viciado e some com a cura. Jogos salvos com o aviso preso são corrigidos ao carregar.
+- Corpos destruídos por explosão ou plasma deixam todos os itens no chão, e não a metade.
+- Voltar a um lugar depois de dias não apaga mais os itens dos corpos que viraram restos.
+- Companheiros chegam perto de você ao trocar de mapa, e não dentro de uma parede.
+- O traço Noturno penaliza das 6h às 18h. Antes, também de madrugada.
+- Overdose avisa. Em Necrópole, a regra de onde dá para descansar estava trocada entre os andares.
+- Carregar um jogo não mata de novo personagens que um roteiro já matou.
+- Um clique em um lugar sem caminho responde "Você não consegue chegar lá".
 
 ### Textos legíveis
 - Holodiscos: 302 linhas passavam da borda da tela do Pip-Boy, e algumas saíam da janela. Agora todas cabem.

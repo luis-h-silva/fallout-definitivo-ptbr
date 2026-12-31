@@ -216,6 +216,11 @@ int scr_set_local_var(int sid, int variable, ProgramValue& value);
 bool scr_end_combat();
 int scr_explode_scenery(Object* a1, int tile, int radius, int elevation);
 
+#ifdef FALLOUT_SELFTEST
+// No script stays stopped after its command is over. Called from the main loop.
+void scripts_selftest_check();
+#endif
+
 } // namespace fallout
 
 #endif /* FALLOUT_GAME_SCRIPTS_H_ */

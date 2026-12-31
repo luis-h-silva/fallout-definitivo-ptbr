@@ -4,6 +4,9 @@
 #include <stdio.h>
 #include <string.h>
 
+#include <algorithm>
+#include <vector>
+
 #include "game/actions.h"
 #include "game/anim.h"
 #include "game/art.h"
@@ -101,6 +104,13 @@ static char _a_1[] = ".";
 
 // 0x4FEC80
 static int combat_turn_running = 0;
+
+// PT-BR: position in `combat_list` of the critter whose turn is running, -1 when
+// nobody is going through the list.
+static int combat_list_index = -1;
+
+// PT-BR: the fight is being closed because a saved game is being loaded.
+static bool combat_over_loading = false;
 
 // 0x4FEC84
 unsigned int combat_state = COMBAT_STATE_0x02;
@@ -1815,6 +1825,10 @@ static void combat_over()
 {
     int index;
 
+    // PT-BR: nobody stays on the floor for the rest of the visit only because the
+    // fight ended before its next turn. The ones who are knocked out wake up later.
+    std::vector<Object*> fallen;
+
     add_bk_process(dude_fidget);
 
     for (index = 0; index < list_noncom + list_com; index++) {
@@ -1828,6 +1842,10 @@ static void combat_over()
         critter->data.critter.combat.ap = 0;
         obj_remove_outline(critter, NULL);
         critter->data.critter.combat.whoHitMe = NULL;
+
+        if (critter != obj_dude && (critter->data.critter.combat.results & (DAM_DEAD | DAM_KNOCKED_OUT | DAM_KNOCKED_DOWN)) == DAM_KNOCKED_DOWN) {
+            fallen.push_back(critter);
+        }
     }
 
     tile_refresh_display();
@@ -1866,12 +1884,20 @@ static void combat_over()
             }
         }
     }
+
+    if (!combat_over_loading && game_user_wants_to_quit == 0) {
+        for (Object* critter : fallen) {
+            critter_wake_up(critter, NULL);
+        }
+    }
 }
 
 // 0x4200A8
 void combat_over_from_load()
 {
+    combat_over_loading = true;
     combat_over();
+    combat_over_loading = false;
     combat_state = 0;
     combat_end_due_to_load = 1;
 }
@@ -1921,7 +1947,9 @@ void combat_give_exps(int exp_points)
 // 0x4201A0
 static void combat_add_noncoms()
 {
-    int index;
+    // PT-BR: `combat_delete_critter` moves this index back when somebody at or
+    // before it leaves the list during a turn.
+    int& index = combat_list_index;
 
     for (index = list_com; index < list_com + list_noncom; index++) {
         Object* obj = combat_list[index];
@@ -1942,6 +1970,8 @@ static void combat_add_noncoms()
             }
         }
     }
+
+    index = -1;
 }
 
 // 0x420234
@@ -2236,6 +2266,120 @@ void combat_end_turn()
     combat_state &= ~COMBAT_STATE_0x02;
 }
 
+// PT-BR: whether a critter is still in the fight. It leaves the list when a script
+// takes it off the map, and then it cannot be used anymore.
+static bool combat_is_listed(Object* critter)
+{
+    for (int index = 0; index < list_total; index++) {
+        if (combat_list[index] == critter) {
+            return true;
+        }
+    }
+
+    return false;
+}
+
+#ifdef FALLOUT_SELFTEST
+// Everybody shoots at everybody, the three ways a shot goes through the map.
+int combat_selftest_shots()
+{
+    std::vector<Object*> critters;
+    for (Object* obj = obj_find_first_at(map_elevation); obj != NULL; obj = obj_find_next_at()) {
+        if (PID_TYPE(obj->pid) == OBJ_TYPE_CRITTER && !critter_is_dead(obj)) {
+            critters.push_back(obj);
+        }
+    }
+
+    // The hard case: everybody is a big creature, and some share a tile.
+    std::vector<unsigned int> flags;
+    std::vector<int> tiles;
+    for (Object* obj : critters) {
+        flags.push_back(obj->flags);
+        tiles.push_back(obj->tile);
+        obj->flags |= OBJECT_MULTIHEX;
+    }
+    for (size_t index = 1; index < critters.size(); index += 3) {
+        obj_move_to_tile(critters[index], tiles[index - 1], map_elevation, NULL);
+    }
+
+    int shots = 0;
+    for (Object* attacker : critters) {
+        for (Object* defender : critters) {
+            if (attacker == defender || tile_dist(attacker->tile, defender->tile) > 40) {
+                continue;
+            }
+
+            int count;
+            combat_is_shot_blocked(attacker, attacker->tile, defender->tile, defender, &count);
+
+            Attack attack;
+            int hitMode = item_hit_with(attacker, HIT_MODE_RIGHT_WEAPON_PRIMARY) != NULL ? HIT_MODE_RIGHT_WEAPON_PRIMARY : HIT_MODE_PUNCH;
+            combat_ctd_init(&attack, attacker, defender, hitMode, HIT_LOCATION_TORSO);
+            int end = tile_num_beyond(attacker->tile, defender->tile, 40);
+            shoot_along_path(&attack, end, 10, ANIM_FIRE_BURST);
+            attack.extrasLength = 0;
+            shoot_along_path(&attack, end, 1, ANIM_FIRE_CONTINUOUS);
+            attack.extrasLength = 0;
+            check_ranged_miss(&attack);
+            shots++;
+        }
+    }
+
+    for (size_t index = 0; index < critters.size(); index++) {
+        critters[index]->flags = flags[index];
+        if (critters[index]->tile != tiles[index]) {
+            obj_move_to_tile(critters[index], tiles[index], map_elevation, NULL);
+        }
+    }
+    return shots;
+}
+
+static void combat_selftest_check(const char* where)
+{
+    if (list_com < 0 || list_noncom < 0 || list_com + list_noncom > list_total) {
+        fprintf(stderr, "SELFTEST FAIL: combat list at %s: %d + %d of %d\n", where, list_com, list_noncom, list_total);
+    }
+
+    for (int index = 0; index < list_total; index++) {
+        for (int other = index + 1; other < list_total; other++) {
+            if (combat_list[index] == combat_list[other]) {
+                fprintf(stderr, "SELFTEST FAIL: combat list at %s has the same critter twice\n", where);
+            }
+        }
+
+        bool exists = false;
+        for (Object* obj = obj_find_first(); obj != NULL; obj = obj_find_next()) {
+            if (obj == combat_list[index]) {
+                exists = true;
+                break;
+            }
+        }
+
+        if (!exists) {
+            fprintf(stderr, "SELFTEST FAIL: combat list at %s has a critter which was destroyed\n", where);
+        }
+    }
+}
+#endif
+
+// PT-BR: end of the turn of a critter which is not in the fight anymore.
+static int combat_turn_gone()
+{
+    combat_turn_run();
+
+    if (combat_turn_obj != obj_dude) {
+        combat_turn_obj = NULL;
+    }
+
+    if ((obj_dude->data.critter.combat.results & DAM_DEAD) != 0) {
+        return -1;
+    }
+
+    combat_free_move = 0;
+
+    return 0;
+}
+
 // 0x420798
 static int combat_turn(Object* a1, bool a2)
 {
@@ -2278,6 +2422,20 @@ static int combat_turn(Object* a1, bool a2)
 
             if (game_user_wants_to_quit == 1) {
                 return -1;
+            }
+
+#ifdef FALLOUT_SELFTEST
+            selftest_turn(a1);
+#endif
+
+            // PT-BR: the script can remove, kill or knock out its own critter.
+            if (!combat_is_listed(a1)) {
+                return combat_turn_gone();
+            }
+
+            if (a1 != obj_dude && (a1->data.critter.combat.results & (DAM_KNOCKED_OUT | DAM_DEAD | DAM_LOSE_TURN)) != 0) {
+                a1->data.critter.combat.results &= ~DAM_LOSE_TURN;
+                script_override = true;
             }
         }
 
@@ -2328,6 +2486,10 @@ static int combat_turn(Object* a1, bool a2)
         }
 
         combat_turn_run();
+
+        if (!combat_is_listed(a1)) {
+            return combat_turn_gone();
+        }
 
         if (a1 == obj_dude) {
             game_ui_disable(1);
@@ -2413,7 +2575,9 @@ void combat(STRUCT_664980* attack)
 
         combat_begin(NULL);
 
-        int v6;
+        // PT-BR: `combat_delete_critter` moves this index back when somebody at or
+        // before it leaves the list, otherwise the next one loses the turn.
+        int& v6 = combat_list_index;
 
         if (v3 != 0) {
             if (combat_turn(obj_dude, true) == -1) {
@@ -2451,6 +2615,10 @@ void combat(STRUCT_664980* attack)
                     break;
                 }
 
+#ifdef FALLOUT_SELFTEST
+                combat_selftest_check("turn");
+#endif
+
                 if (combat_ending_guy != NULL) {
                     break;
                 }
@@ -2465,6 +2633,8 @@ void combat(STRUCT_664980* attack)
             combat_sequence();
             v6 = 0;
         } while (!combat_should_end());
+
+        v6 = -1;
 
         if (combat_end_due_to_load) {
             game_ui_enable();
@@ -2547,6 +2717,11 @@ int combat_attack(Object* attacker, Object* defender, int hitMode, int hitLocati
             main_ctd.defenderFlags = gcsd->field_20;
             main_ctd.defenderFlags = gcsd->field_24;
         }
+
+        // PT-BR: the damage and the flags were changed after the deaths of this
+        // attack had been marked. Without this somebody killed by the first attack
+        // of a fight died without the animation, the script and the experience.
+        death_checks(&main_ctd);
     }
 
     if (main_ctd.defenderHitLocation == HIT_LOCATION_TORSO || main_ctd.defenderHitLocation == HIT_LOCATION_UNCALLED) {
@@ -2591,50 +2766,65 @@ int combat_bullet_start(const Object* a1, const Object* a2)
     return tile_num_in_direction(a1->tile, rotation, 1);
 }
 
+// PT-BR: where the line of fire goes on after somebody in the way. The original
+// went to the tile of the critter. The big ones (scorpions, brahmin, deathclaws)
+// also block the tiles around them, so two of them side by side sent the line
+// back and forth forever, and the game froze. It only goes forward now.
+static int line_of_fire_next(int from, int to, Object* obstacle)
+{
+    if (!hexGridTileIsValid(to)) {
+        return to;
+    }
+
+    int next = obstacle->tile;
+    if (tile_dist(next, to) >= tile_dist(from, to)) {
+        next = tile_num_in_direction(from, tile_dir(from, to), 1);
+    }
+    return next != from ? next : to;
+}
+
 // 0x420ED4
 static bool check_ranged_miss(Attack* attack)
 {
     int range = item_w_range(attack->attacker, attack->hitMode);
     int to = tile_num_beyond(attack->attacker->tile, attack->defender->tile, range);
 
+    // PT-BR: written again from the original executable. The chance to hit somebody
+    // else is the usual chance to hit, and what is hit is what stops shots.
     int roll = ROLL_FAILURE;
     Object* critter = attack->attacker;
     if (critter != NULL) {
         int curr = attack->attacker->tile;
         while (curr != to) {
             make_straight_path(attack->attacker, curr, to, NULL, &critter, 32);
-            if (critter != NULL) {
-                if ((critter->flags & OBJECT_SHOOT_THRU) == 0) {
-                    if (FID_TYPE(critter->fid) != OBJ_TYPE_CRITTER) {
-                        roll = ROLL_SUCCESS;
-                        break;
-                    }
-
-                    if (critter != attack->defender) {
-                        int v6 = determine_to_hit_func(attack->attacker, critter, attack->defenderHitLocation, attack->hitMode, 1) / 3;
-                        if (critter_is_dead(critter)) {
-                            v6 = 5;
-                        }
-
-                        if (roll_random(1, 100) <= v6) {
-                            roll = ROLL_SUCCESS;
-                            break;
-                        }
-                    }
-
-                    curr = critter->tile;
-                }
-            }
-
             if (critter == NULL) {
                 break;
             }
+
+            if ((critter->flags & OBJECT_SHOOT_THRU) == 0) {
+                if (FID_TYPE(critter->fid) != OBJ_TYPE_CRITTER) {
+                    roll = ROLL_SUCCESS;
+                    break;
+                }
+
+                if (critter != attack->defender) {
+                    int accuracy = determine_to_hit_func(attack->attacker, critter, attack->defenderHitLocation, attack->hitMode, 1);
+                    if (roll_random(1, 100) <= accuracy) {
+                        roll = ROLL_SUCCESS;
+                        break;
+                    }
+                }
+            }
+
+            if (curr == critter->tile) {
+                break;
+            }
+
+            curr = line_of_fire_next(curr, to, critter);
         }
     }
 
-    attack->defenderHitLocation = HIT_LOCATION_TORSO;
-
-    if (roll < ROLL_SUCCESS || critter == NULL || (critter->flags & OBJECT_SHOOT_THRU) == 0) {
+    if (roll < ROLL_SUCCESS || critter == NULL || (critter->flags & OBJECT_SHOOT_THRU) != 0) {
         return false;
     }
 
@@ -2712,7 +2902,7 @@ static int shoot_along_path(Attack* attack, int endTile, int rounds, int anim)
                 }
             }
 
-            currentTile = critter->tile;
+            currentTile = line_of_fire_next(currentTile, endTile, critter);
         }
     }
 
@@ -3642,7 +3832,12 @@ static void damage_object(Object* obj, int damage, bool animated, bool a4)
     }
 
     if (damage <= 0) {
-        return;
+        // PT-BR: an instant death can come with no damage at all.
+        if ((obj->data.critter.combat.results & DAM_DEAD) == 0) {
+            return;
+        }
+
+        damage = 0;
     }
 
     critter_adjust_hits(obj, -damage);
@@ -4709,6 +4904,7 @@ void combat_highlight_change()
 bool combat_is_shot_blocked(Object* a1, int from, int to, Object* a4, int* a5)
 {
     Object* obstacle = a1;
+    std::vector<Object*> counted;
 
     if (a5 != NULL) {
         *a5 = 0;
@@ -4722,12 +4918,13 @@ bool combat_is_shot_blocked(Object* a1, int from, int to, Object* a4, int* a5)
             }
 
             if (a5 != NULL) {
-                if (obstacle != a4) {
+                if (obstacle != a4 && std::find(counted.begin(), counted.end(), obstacle) == counted.end()) {
+                    counted.push_back(obstacle);
                     *a5 += 1;
                 }
             }
 
-            from = obstacle->tile;
+            from = line_of_fire_next(from, to, obstacle);
         }
     }
 
@@ -4758,7 +4955,6 @@ int combat_explode_scenery(Object* a1, Object* a2)
 // 0x424374
 void combat_delete_critter(Object* obj)
 {
-    // TODO: Check entire function.
     if (!isInCombat()) {
         return;
     }
@@ -4778,8 +4974,13 @@ void combat_delete_critter(Object* obj)
         return;
     }
 
+    // PT-BR: as in the original executable, the rest of the list moves back.
+    // Without this the last critter was dropped from the fight in place of `obj`,
+    // which stayed in the list even after being destroyed.
     list_total--;
-
+    for (int j = i; j < list_total; j++) {
+        combat_list[j] = combat_list[j + 1];
+    }
     combat_list[list_total] = obj;
 
     if (i >= list_com) {
@@ -4790,10 +4991,15 @@ void combat_delete_critter(Object* obj)
         list_com--;
     }
 
+    if (i <= combat_list_index) {
+        combat_list_index--;
+    }
+
     obj->data.critter.combat.ap = 0;
     obj_remove_outline(obj, NULL);
 
     obj->data.critter.combat.whoHitMe = NULL;
+    obj_forget_critter(obj);
     combatai_delete_critter(obj);
 }
 

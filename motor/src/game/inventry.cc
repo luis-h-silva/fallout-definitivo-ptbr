@@ -2900,6 +2900,10 @@ int inven_wield(Object* critter, Object* item, int a3)
         int fid = art_id(OBJ_TYPE_CRITTER, critter->fid & 0xFFF, hitModeAnimationCode, weaponAnimationCode, critter->rotation + 1);
         if (!art_exists(fid)) {
             debug_printf("\ninven_wield failed!  ERROR ERROR ERROR!");
+
+            // PT-BR: the sequence was left open, and with it nobody on the map
+            // could begin another animation, not even the player to walk.
+            register_end();
             return -1;
         }
 
@@ -2925,6 +2929,7 @@ int inven_wield(Object* critter, Object* item, int a3)
                 } else {
                     Proto* proto;
                     if (proto_ptr(critter->pid, &proto) == -1) {
+                        register_end();
                         return -1;
                     }
 

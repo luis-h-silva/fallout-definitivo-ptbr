@@ -405,7 +405,7 @@ static void ai_run_away(Object* critter)
 
     ai = ai_cap(critter);
     distance = obj_dist(critter, obj_dude);
-    if (distance < ai->max_dist) {
+    if (distance <= ai->max_dist) {
         int rotation;
         int destination;
         int action_points;
@@ -433,7 +433,7 @@ static void ai_run_away(Object* critter)
         if (action_points > 0) {
             register_begin(ANIMATION_REQUEST_RESERVED);
             combatai_msg(critter, NULL, AI_MESSAGE_TYPE_RUN, 0);
-            register_object_run_to_tile(critter, destination, critter->elevation, combatData->ap, 0);
+            register_object_move_to_tile(critter, destination, critter->elevation, combatData->ap, 0);
             if (register_end() == 0) {
                 combat_turn_run();
             }
@@ -923,6 +923,12 @@ static int ai_switch_weapons(Object* critter, int* hit_mode, Object** weapon)
             if (retrieved_best_weapon != NULL) {
                 *weapon = retrieved_best_weapon;
                 *hit_mode = ai_pick_hit_mode(critter, retrieved_best_weapon);
+            }
+        } else {
+            // PT-BR: as in the original executable, who has no weapon left and
+            // finds none on the floor fights with bare hands.
+            if (item_w_mp_cost(critter, *hit_mode, 0) <= critter->data.critter.combat.ap) {
+                return 0;
             }
         }
     }

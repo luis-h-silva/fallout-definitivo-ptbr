@@ -1111,12 +1111,19 @@ int map_load_in_game(char* fileName)
     return rc;
 }
 
+// PT-BR: pile of remains with the items of the dead, and the same pile much later.
+static const int PROTO_ID_REMAINS = 213;
+static const int PROTO_ID_OLD_REMAINS = 214;
+
 // 0x474DB0
 static int map_age_dead_critters()
 {
-    // if (!wmMapDeadBodiesAge()) {
-    //     return 0;
-    // }
+    // PT-BR: written again from the original executable. The last stage was never
+    // reached, some bodies which must stay were taken away, and the ones who leave
+    // a pile of remains lost everything they carried.
+    if (map_data.field_34 == MAP_GLOWENT || map_data.field_34 == MAP_GLOW1 || map_data.field_34 == MAP_GLOW2) {
+        return 0;
+    }
 
     int hoursSinceLastVisit = (game_time() - map_data.lastVisitTime) / GAME_TIME_TICKS_PER_HOUR;
     if (hoursSinceLastVisit == 0) {
@@ -1138,60 +1145,44 @@ static int map_age_dead_critters()
     }
 
     int agingType;
-    if (hoursSinceLastVisit > 6 * 24) {
-        agingType = 1;
-    } else if (hoursSinceLastVisit > 14 * 24) {
+    if (hoursSinceLastVisit > 14 * 24) {
         agingType = 2;
+    } else if (hoursSinceLastVisit > 6 * 24) {
+        agingType = 1;
     } else {
         return 0;
     }
 
-    int capacity = 100;
-    int count = 0;
-    Object** objects = (Object**)mem_malloc(sizeof(*objects) * capacity);
+    std::vector<Object*> objects;
 
     obj = obj_find_first();
     while (obj != NULL) {
         int type = PID_TYPE(obj->pid);
         if (type == OBJ_TYPE_CRITTER) {
-            if (obj != obj_dude && critter_is_dead(obj)) {
-                if (critter_kill_count_type(obj) != KILL_TYPE_ROBOT) {
-                    objects[count++] = obj;
-
-                    if (count >= capacity) {
-                        capacity *= 2;
-                        objects = (Object**)mem_realloc(objects, sizeof(*objects) * capacity);
-                        if (objects == NULL) {
-                            debug_printf("\nError: Out of Memory!");
-                            return -1;
-                        }
-                    }
-                }
+            if (obj != obj_dude
+                && critter_is_dead(obj)
+                && critter_kill_count_type(obj) != KILL_TYPE_ROBOT
+                && obj->pid != 0x1000032
+                && obj->pid != 0x1000008) {
+                objects.push_back(obj);
             }
-        } else if (agingType == 2 && type == OBJ_TYPE_MISC && obj->pid == 0x500000B) {
-            objects[count++] = obj;
-            if (count >= capacity) {
-                capacity *= 2;
-                objects = (Object**)mem_realloc(objects, sizeof(*objects) * capacity);
-                if (objects == NULL) {
-                    debug_printf("\nError: Out of Memory!");
-                    return -1;
-                }
+        } else if (agingType == 2) {
+            if ((type == OBJ_TYPE_MISC && obj->fid == 0x500000B) || obj->pid == PROTO_ID_REMAINS) {
+                objects.push_back(obj);
             }
         }
         obj = obj_find_next();
     }
 
     int rc = 0;
-    for (int index = 0; index < count; index++) {
-        Object* obj = objects[index];
+    for (Object* obj : objects) {
         if (PID_TYPE(obj->pid) == OBJ_TYPE_CRITTER) {
             int blood_pid;
-            if (obj->pid != 16777265 && obj->pid != 213 && obj->pid != 214) {
+            if (obj->pid != 0x1000031) {
                 blood_pid = 0x5000004;
                 item_drop_all(obj, obj->tile);
             } else {
-                blood_pid = 213;
+                blood_pid = PROTO_ID_REMAINS;
             }
 
             Object* blood;
@@ -1216,13 +1207,31 @@ static int map_age_dead_critters()
             }
 
             obj_set_frame(blood, frame, NULL);
+
+            if (blood_pid == PROTO_ID_REMAINS) {
+                item_move_all(obj, blood);
+            }
+
+            register_clear(obj);
+            obj_erase_object(obj, NULL);
+        } else if (obj->pid == PROTO_ID_REMAINS) {
+            Object* old_remains;
+            if (obj_pid_new(&old_remains, PROTO_ID_OLD_REMAINS) == -1) {
+                rc = -1;
+                break;
+            }
+
+            item_move_all(obj, old_remains);
+            obj_move_to_tile(old_remains, obj->tile, obj->elevation, NULL);
+
+            // PT-BR: the original code only hides it, with the same result.
+            register_clear(obj);
+            obj_erase_object(obj, NULL);
+        } else {
+            register_clear(obj);
+            obj_erase_object(obj, NULL);
         }
-
-        register_clear(obj);
-        obj_erase_object(obj, NULL);
     }
-
-    mem_free(objects);
 
     return rc;
 }

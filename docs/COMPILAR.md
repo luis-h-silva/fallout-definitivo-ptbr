@@ -63,6 +63,7 @@ O intervalo precisa ser no formato `0-65`. Com outro formato ele para na hora, c
 | `SELFTEST_TOUR=maps` | Em vez de conversar e lutar, olha e usa cada objeto de cada mapa e tenta as perícias em portas, baús e personagens. |
 | `SELFTEST_TOUR=items` | Põe cada item do jogo no inventário, examina, usa e equipa. |
 | `SELFTEST_TOUR=world` | Viaja pelo mapa-múndi, com encontros e entrada nos lugares. |
+| `SELFTEST_TOUR=battles` | Seis lutas por mapa entre personagens sorteados. Tira gente no meio da luta, mata, passa dias e conta os itens dos corpos. |
 | `SELFTEST_TOUR=endings` | Passa todos os vídeos e finais com combinações ao acaso. |
 | `SELFTEST_TIPS=1` | Mostra as dicas uma atrás da outra, sem esperar a hora de cada uma. |
 | `SCENE="MAPA.MAP Nome"` | Sem robô: abre o mapa já na conversa com o personagem. Com `@death`, abre a tela de morte. Com `@speech`, mostra falas sobrepostas e na borda da tela. |

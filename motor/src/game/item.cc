@@ -158,6 +158,12 @@ int item_exit()
 // 0x469C84
 int item_load(DB_FILE* stream)
 {
+    // PT-BR: saved games from before the fix in `item_d_check_addict` can say that
+    // the player is an addict after all the addictions are gone.
+    if (is_pc_flag(PC_FLAG_ADDICTED) && !item_d_check_addict(-1)) {
+        pc_flag_off(PC_FLAG_ADDICTED);
+    }
+
     return 0;
 }
 
@@ -444,12 +450,16 @@ int item_drop_all(Object* critter, int tile)
 
     int frmId = critter->fid & 0xFFF;
 
+    // PT-BR: written again from the original executable. The list gets shorter while
+    // the items are dropped, so it is always the first one. Going through it by
+    // index left half of the items inside of a body which is about to disappear.
     Inventory* inventory = &(critter->data.inventory);
-    for (int index = 0; index < inventory->length; index++) {
-        InventoryItem* inventoryItem = &(inventory->items[index]);
-        Object* item = inventoryItem->item;
+    while (inventory->length > 0) {
+        Object* item = inventory->items[0].item;
+        int quantity = inventory->items[0].quantity;
+
         if (item->pid == PROTO_ID_MONEY) {
-            if (item_remove_mult(critter, item, inventoryItem->quantity) != 0) {
+            if (item_remove_mult(critter, item, quantity) != 0) {
                 return -1;
             }
 
@@ -460,7 +470,7 @@ int item_drop_all(Object* critter, int tile)
                 return -1;
             }
 
-            item->data.item.misc.charges = inventoryItem->quantity;
+            item->data.item.misc.charges = quantity;
         } else {
             if ((item->flags & OBJECT_EQUIPPED) != 0) {
                 hasEquippedItems = true;
@@ -476,7 +486,13 @@ int item_drop_all(Object* critter, int tile)
                 }
             }
 
-            for (int index = 0; index < inventoryItem->quantity; index++) {
+            if (quantity < 1) {
+                quantity = 1;
+            }
+
+            for (int count = 0; count < quantity && inventory->length > 0; count++) {
+                item = inventory->items[0].item;
+
                 if (item_remove_mult(critter, item, 1) != 0) {
                     return -1;
                 }
@@ -500,7 +516,7 @@ int item_drop_all(Object* critter, int tile)
         }
     }
 
-    return -1;
+    return 0;
 }
 
 // 0x46A34C
@@ -1214,6 +1230,10 @@ void item_w_set_curr_ammo(Object* ammoOrWeapon, int quantity)
         quantity = capacity;
     }
 
+    if (quantity < 0) {
+        quantity = 0;
+    }
+
     Proto* proto;
     proto_ptr(ammoOrWeapon->pid, &proto);
 
@@ -1765,6 +1785,14 @@ int item_m_curr_charges(Object* misc_item)
 // 0x46B7A0
 int item_m_set_charges(Object* miscItem, int charges)
 {
+    if (miscItem == NULL) {
+        return -1;
+    }
+
+    if (charges < 0) {
+        charges = 0;
+    }
+
     // NOTE: Uninline.
     int maxCharges = item_m_max_charges(miscItem);
 
@@ -1847,6 +1875,8 @@ int item_m_use_charged_item(Object* critter, Object* miscItem)
                 display_print(text);
             }
         }
+    } else {
+        return -1;
     }
 
     return 0;
@@ -2188,16 +2218,6 @@ static void perform_drug_effect(Object* critter, int* stats, int* mods, bool isI
             v11 = mods[index] + v10;
         }
 
-        if (stat == STAT_CURRENT_HIT_POINTS) {
-            v12 = stat_get_base(critter, STAT_CURRENT_HIT_POINTS);
-            if (v11 + v12 <= 0 && critter != obj_dude) {
-                name = critter_name(critter);
-                // %s succumbs to the adverse effects of chems.
-                text = getmsg(&item_message_file, &messageListItem, 600);
-                snprintf(v24, sizeof(v24), text, name);
-            }
-        }
-
         stat_set_bonus(critter, stat, v11);
 
         if (critter == obj_dude) {
@@ -2229,19 +2249,17 @@ static void perform_drug_effect(Object* critter, int* stats, int* mods, bool isI
             }
         }
     } else {
+        // PT-BR: as in the original executable, an overdose kills and is told.
+        if (!critter_is_dead(critter)) {
+            critter_kill(critter, -1, true);
+        }
+
         if (critter == obj_dude) {
             // You suffer a fatal heart attack from chem overdose.
             messageListItem.num = 4;
             if (message_search(&item_message_file, &messageListItem)) {
-                strcpy(v24, messageListItem.text);
-                // TODO: Why message is ignored?
+                display_print(messageListItem.text);
             }
-        } else {
-            name = critter_name(critter);
-            // %s succumbs to the adverse effects of chems.
-            text = getmsg(&item_message_file, &messageListItem, 600);
-            snprintf(v24, sizeof(v24), text, name);
-            // TODO: Why message is ignored?
         }
     }
 }
@@ -2577,11 +2595,11 @@ bool item_d_check_addict(int pid)
 
     for (index = 0; index < ADDICTION_COUNT; index++) {
         if (drug_pid[index] == pid) {
-            return game_global_vars[drug_pid[index]] != 0;
+            return game_global_vars[drug_gvar[index]] != 0;
         }
 
         if (pid == -1) {
-            if (game_global_vars[drug_pid[index]] != 0) {
+            if (game_global_vars[drug_gvar[index]] != 0) {
                 return true;
             }
         }

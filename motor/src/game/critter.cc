@@ -1186,7 +1186,7 @@ bool critter_can_obj_dude_rest()
         check_team = false;
         break;
     default:
-        if (map_idx == MAP_HALLDED && map_elevation != 0) {
+        if (map_idx == MAP_HALLDED && map_elevation == 0) {
             check_team = false;
         } else {
             switch (xlate_mapidx_to_town(map_idx)) {

@@ -1514,7 +1514,9 @@ static void op_attack(Program* program)
     }
 
     if (dialog_active()) {
-        // TODO: Might be an error, program flag is not removed.
+        // PT-BR: the flag was left on, and with it no other procedure of this
+        // script runs until the map is loaded again.
+        program->flags &= ~PROGRAM_FLAG_0x20;
         return;
     }
 
@@ -1901,8 +1903,11 @@ static void op_kill_critter(Program* program)
         return;
     }
 
+    // PT-BR: the original code leaves here, otherwise somebody dies again every time
+    // the game is loaded.
     if (isLoadingGame()) {
         debug_printf("\nError: attempt to destroy critter in load/save-game: %s!", program->name);
+        return;
     }
 
     program->flags |= PROGRAM_FLAG_0x20;
@@ -2021,6 +2026,9 @@ static void op_kill_critter_type(Program* program)
             } else {
                 register_clear(obj);
 
+                // PT-BR: it stayed in the list of the fight after being destroyed.
+                combat_delete_critter(obj);
+
                 Rect rect;
                 obj_erase_object(obj, &rect);
                 tile_refresh_rect(&rect, map_elevation);
@@ -2051,12 +2059,14 @@ static void op_critter_damage(Program* program)
 
     if (object == NULL) {
         dbg_error(program, "critter_damage", SCRIPT_ERROR_OBJECT_IS_NULL);
+        program->flags &= ~PROGRAM_FLAG_0x20;
         return;
     }
 
     if (PID_TYPE(object->pid) != OBJ_TYPE_CRITTER) {
         dbg_error(program, "critter_damage", SCRIPT_ERROR_FOLLOWS);
         debug_printf(" Can't call on non-critters!");
+        program->flags &= ~PROGRAM_FLAG_0x20;
         return;
     }
 
@@ -2068,7 +2078,9 @@ static void op_critter_damage(Program* program)
 
     program->flags &= ~PROGRAM_FLAG_0x20;
 
-    if (self == object) {
+    // PT-BR: this flag stops the script for good. It is only for the one who died,
+    // not for everybody who hurts himself.
+    if (self == object && scr_find_obj_from_program(program) != object) {
         program->flags |= PROGRAM_FLAG_0x0100;
     }
 }
@@ -2188,16 +2200,11 @@ static void op_obj_can_hear_obj(Program* program)
 
     bool canHear = false;
 
-    // FIXME: This is clearly an error. If any of the object is NULL
-    // dereferencing will crash the game.
+    // PT-BR: the original condition is inverted, so nobody ever hears anybody, and
+    // two missing objects crash the game. The answer stays the same (the guards
+    // which use it were made with it), only without the crash.
     if (object2 == NULL || object1 == NULL) {
-        if (object2->elevation == object1->elevation) {
-            if (object2->tile != -1 && object1->tile != -1) {
-                if (is_within_perception(object1, object2)) {
-                    canHear = true;
-                }
-            }
-        }
+        dbg_error(program, "obj_can_hear_obj", SCRIPT_ERROR_OBJECT_IS_NULL);
     }
 
     programStackPushInteger(program, canHear);
@@ -2537,7 +2544,7 @@ static void op_critter_inven_obj(Program* program)
     int type = programStackPopInteger(program);
     Object* critter = static_cast<Object*>(programStackPopPointer(program));
 
-    if (PID_TYPE(critter->pid) == OBJ_TYPE_CRITTER) {
+    if (critter != NULL && PID_TYPE(critter->pid) == OBJ_TYPE_CRITTER) {
         switch (type) {
         case INVEN_TYPE_WORN:
             programStackPushPointer(program, inven_worn(critter));
@@ -2593,7 +2600,7 @@ static void op_obj_set_light_level(Program* program)
 
     Rect rect;
     if (lightIntensity != 0) {
-        if (obj_set_light(object, lightDistance, (lightIntensity * 65636) / 100, &rect) == -1) {
+        if (obj_set_light(object, lightDistance, (lightIntensity * 65536) / 100, &rect) == -1) {
             return;
         }
     } else {
@@ -2764,17 +2771,19 @@ static void op_anim(Program* program)
                 register_object_change_fid(obj, fid, -1);
             }
 
+            // PT-BR: this used to clear everything else and keep the fall: the dead
+            // were alive again and crippled limbs were healed.
             if (combatData != NULL) {
-                combatData->results &= DAM_KNOCKED_DOWN;
+                combatData->results &= ~DAM_KNOCKED_DOWN;
             }
         } else {
-            int fid = art_id(FID_TYPE(obj->fid), obj->fid & 0xFFF, anim, (obj->fid & 0xF000) >> 12, (obj->fid & 0x70000000) >> 24);
+            int fid = art_id(FID_TYPE(obj->fid), obj->fid & 0xFFF, anim, (obj->fid & 0xF000) >> 12, (obj->fid & 0x70000000) >> 28);
             register_object_animate_reverse(obj, anim, 0);
 
             if (anim == ANIM_PRONE_TO_STANDING) {
-                fid = art_id(FID_TYPE(obj->fid), obj->fid & 0xFFF, ANIM_FALL_FRONT_SF, (obj->fid & 0xF000) >> 12, (obj->fid & 0x70000000) >> 24);
+                fid = art_id(FID_TYPE(obj->fid), obj->fid & 0xFFF, ANIM_FALL_FRONT_SF, (obj->fid & 0xF000) >> 12, (obj->fid & 0x70000000) >> 28);
             } else if (anim == ANIM_BACK_TO_STANDING) {
-                fid = art_id(FID_TYPE(obj->fid), obj->fid & 0xFFF, ANIM_FALL_BACK_SF, (obj->fid & 0xF000) >> 12, (obj->fid & 0x70000000) >> 24);
+                fid = art_id(FID_TYPE(obj->fid), obj->fid & 0xFFF, ANIM_FALL_BACK_SF, (obj->fid & 0xF000) >> 12, (obj->fid & 0x70000000) >> 28);
             }
 
             if (combatData != NULL) {

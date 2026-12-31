@@ -327,7 +327,7 @@ void show_damage_to_object(Object* defender, int damage, int flags, Object* weap
         } else {
             if ((flags & (DAM_KNOCKED_OUT | DAM_KNOCKED_DOWN)) != 0) {
                 anim = hit_from_front ? ANIM_FALL_BACK : ANIM_FALL_FRONT;
-                sfx_name = gsnd_build_character_sfx_name(defender, anim, CHARACTER_SOUND_EFFECT_UNUSED);
+                sfx_name = gsnd_build_character_sfx_name(defender, anim, CHARACTER_SOUND_EFFECT_KNOCKDOWN);
                 register_object_play_sfx(defender, sfx_name, delay);
                 if (knockback_distance != 0) {
                     action_knockback(defender, &anim, knockback_distance, knockback_rotation, 0);
@@ -642,16 +642,20 @@ static int action_melee(Attack* attack, int anim)
                     register_object_play_sfx(attack->attacker, sfx_name_temp, v18 - v17);
                     register_object_animate(attack->attacker, anim, 0);
                 }
+            } else {
+                // PT-BR: the attack was not shown when the target cannot dodge.
+                register_object_play_sfx(attack->attacker, sfx_name_temp, -1);
+                register_object_animate(attack->attacker, anim, 0);
             }
         }
     }
 
     if ((attack->attackerFlags & DAM_HIT) != 0) {
         if ((attack->defenderFlags & DAM_DEAD) == 0) {
-            combatai_msg(attack->attacker, attack, AI_MESSAGE_TYPE_HIT, -1);
+            combatai_msg(attack->defender, attack, AI_MESSAGE_TYPE_HIT, -1);
         }
     } else {
-        combatai_msg(attack->attacker, attack, AI_MESSAGE_TYPE_MISS, -1);
+        combatai_msg(attack->defender, attack, AI_MESSAGE_TYPE_MISS, -1);
     }
 
     if (register_end() == -1) {
@@ -892,6 +896,10 @@ static int action_ranged(Attack* attack, int anim)
         debug_printf("Something went wrong with a ranged attack sequence!\n");
         if (projectile != NULL && (isGrenade || damageType == DAMAGE_TYPE_EXPLOSION || anim != ANIM_THROW_ANIM)) {
             obj_erase_object(projectile, NULL);
+        } else if (projectile != NULL) {
+            // PT-BR: the thrown weapon stays on the floor instead of invisible.
+            obj_change_fid(projectile, weaponFid, NULL);
+            obj_turn_on(projectile, NULL);
         }
 
         for (int rotation = 0; rotation < ROTATION_COUNT; rotation++) {
@@ -920,7 +928,9 @@ static int is_next_to(Object* a1, Object* a2)
     MessageListItem messageListItem;
 
     if (obj_dist(a1, a2) > 1) {
-        if (a2 == obj_dude) {
+        // PT-BR: the player is the one who walks. The original code asked it of the
+        // target, so nothing was ever said and the click seemed to be ignored.
+        if (a1 == obj_dude && !anim_is_interrupted()) {
             // You cannot get there.
             messageListItem.num = 2000;
             if (message_search(&misc_message_file, &messageListItem)) {
@@ -969,7 +979,7 @@ static int action_climb_ladder(Object* a1, Object* a2)
 
     register_object_must_call(a1, a2, (AnimationCallback*)is_next_to, -1);
     register_object_turn_towards(a1, a2->tile);
-    register_object_must_call(a1, a2, (AnimationCallback*)check_scenery_ap_cost, -1);
+    register_object_call(a1, a2, (AnimationCallback*)check_scenery_ap_cost, -1);
 
     int weaponAnimationCode = (a1->fid & 0xF000) >> 12;
     if (weaponAnimationCode != 0) {
@@ -1133,6 +1143,7 @@ int action_get_an_object(Object* critter, Object* item)
         Art* art = art_ptr_lock(fid, &cacheEntry);
         if (art != NULL) {
             actionFrame = art_frame_action_frame(art);
+            art_ptr_unlock(cacheEntry);
         } else {
             actionFrame = -1;
         }
@@ -1163,7 +1174,7 @@ int action_get_an_object(Object* critter, Object* item)
         int actionFrame;
         CacheEntry* cacheEntry;
         Art* art = art_ptr_lock(fid, &cacheEntry);
-        if (art == NULL) {
+        if (art != NULL) {
             actionFrame = art_frame_action_frame(art);
             art_ptr_unlock(cacheEntry);
         } else {
@@ -1879,6 +1890,12 @@ void action_dmg(int tile, int elevation, int minDamage, int maxDamage, int damag
     obj_move_to_tile(attacker, tile, elevation, NULL);
 
     Object* defender = obj_blocking_at(NULL, tile, elevation);
+
+    // PT-BR: only critters are hurt, a wall or a door has no hit points.
+    if (defender != NULL && FID_TYPE(defender->fid) != OBJ_TYPE_CRITTER) {
+        defender = NULL;
+    }
+
     combat_ctd_init(attack, attacker, defender, HIT_MODE_PUNCH, HIT_LOCATION_TORSO);
     attack->tile = tile;
     attack->attackerFlags = DAM_HIT;
@@ -1906,12 +1923,16 @@ void action_dmg(int tile, int elevation, int minDamage, int maxDamage, int damag
         register_object_must_call(attack, NULL, (AnimationCallback*)report_dmg, 0);
         register_object_must_erase(attacker);
 
-        if (register_end() == -1) {
-            obj_erase_object(attacker, NULL);
-            mem_free(attack);
+        // PT-BR: when it cannot be shown the damage counts anyway. The original
+        // code forgot it and left the player without the mouse for good.
+        if (register_end() != -1) {
+            // PT-BR: as in the original, the player is back when the damage is
+            // counted, not before.
             return;
         }
-    } else {
+    }
+
+    {
         if (defender != NULL) {
             if ((attack->defenderFlags & DAM_DEAD) != 0) {
                 critter_kill(defender, -1, 1);

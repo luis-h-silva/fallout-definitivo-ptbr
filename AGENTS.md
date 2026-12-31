@@ -20,8 +20,8 @@ Leia este arquivo antes de responder sobre o projeto ou mudar qualquer coisa nel
 | `dados/DATA/` | Textos (`TEXT/PORTUGUESE`), telas com texto traduzido (`ART/INTRFACE` e `ART/SPLASH`) e biografias (`PREMADE`). |
 | `pacote/` | O que vai no ZIP: `INSTALAR.bat`, `DESINSTALAR.bat`, `ferramentas/instalador.ps1`, leia-me, créditos e licenças. |
 | `instalador/` | Script do Inno Setup. Segue as mesmas regras do `instalador.ps1`. |
-| `ferramentas/` | `montar.sh` (compila e empacota), `validar.py` (confere os textos), `robo.sh` (teste automático do jogo), `telas.sh` (abre cada tela e confere imagem e velocidade), `testar_instalador.sh` (instala e remove em pastas falsas), `holodiscos.py` (quebra as linhas dos holodiscos na largura da tela), `arte_ajuda.py`, `arte_bilhete.py` e `arte_abertura.py` (telas com texto desenhado), `hd/` (treino da rede de imagem e tabela de rótulos). |
-| `docs/` | Como compilar e imagens. |
+| `ferramentas/` | `montar.sh` (compila e empacota), `validar.py` (confere os textos), `robo.sh` (teste automático do jogo), `telas.sh` (abre cada tela e confere imagem e velocidade), `testar_instalador.sh` (instala e remove em pastas falsas), `holodiscos.py` (quebra as linhas dos holodiscos na largura da tela), `arte_ajuda.py`, `arte_bilhete.py` e `arte_abertura.py` (telas com texto desenhado), `hd/` (treino da rede de imagem e tabela de rótulos), `comparar/` (roda a mesma função no `FALLOUTW.EXE` e no motor e mostra a diferença). |
+| `docs/` | `COMPILAR.md`, `VARREDURA.md` (o que o robô achou), `DIFERENCAS.md` (o que é diferente do jogo original, separado entre erro e mudança consciente) e imagens. |
 | `saida/` | Gerado. Fica fora do Git. |
 
 Partes do motor que são deste mod:
@@ -60,6 +60,7 @@ Pré-requisitos e opções do robô estão em [docs/COMPILAR.md](docs/COMPILAR.m
 3. **A imagem do jogo é de 8 bits com paleta.** Desenhe nos buffers originais. O HD é aplicado depois, em `svga.cc`.
 4. **Confira limites de memória.** O código de 1997 escreve fora do lugar em vários pontos, e foi essa a causa da maioria dos crashes. Mudança em leitura de arquivo, mapa, combate, conversa ou tela precisa passar no robô sem erro do ASAN.
 5. **Não quebre jogo salvo.** O formato é o do jogo original.
+   **Regra do jogo segue o original.** O motor tem trechos copiados errado. Os comentários `// 0x4XXXXX` são o endereço da função no `FALLOUTW.EXE`: na dúvida, leia a função lá com `ferramentas/comparar/ver.py`. Mudou de propósito? Anote o motivo no código e em `docs/DIFERENCAS.md`.
 6. **Tela que espera usa `wait_for_tick`**, nunca um laço vazio. Assim o cursor continua andando na velocidade normal.
 7. **Opção nova vai para a tela de ajustes do mod**, em `modopt.cc`. Nada de tecla ou botão espalhado.
 8. **Instalar e desinstalar são simétricos.** Depois de remover, a pasta do jogo volta a ser idêntica. Se mudar o `instalador.ps1`, mude o `fallout-ptbr.iss` junto e rode o `testar_instalador.sh`.

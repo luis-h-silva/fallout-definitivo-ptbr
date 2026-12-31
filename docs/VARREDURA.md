@@ -7,6 +7,7 @@ O que o robô de teste e a conferência dos textos acharam no jogo todo, com a g
 | Parte | Quanto |
 |---|---|
 | Conversas e lutas | 66 mapas, mais de 1.100 conversas, respostas ao acaso, salvando e carregando em cada mapa |
+| Lutas entre personagens | seis por mapa, com gente retirada no meio da luta e dias passando depois |
 | Objetos | 66 mapas, 5.621 objetos: olhar, usar, abrir, pegar, e as perícias em portas, baús e personagens |
 | Itens | os 242 itens do jogo: examinar, usar, equipar |
 | Viagens | 150 pelo mapa-múndi, com encontros e entrada nas cidades |
@@ -29,7 +30,8 @@ O robô roda com verificação de memória. Resultado: nenhum crash, nenhum trav
 | Média | Luta com o Gizmo | As seis falas dele ao fugir apareciam em inglês. No arquivo original elas têm `#` na frente e parecem desligadas, mas o jogo lê assim mesmo. |
 | Média | Conversas de quem joga sem nome | "Eu sou None", como no original em inglês. Agora é "Eu sou Viajante", e a revisão da conversa mostra "Você". |
 | Média | Painel sem o HD | "AP", em inglês, em vez de "PA". |
-| Alta | Lugares com mais de um andar, como o Refúgio 15 | Um bicho de outro andar pedia a luta e o personagem atirava em si mesmo. Podia matar. Achado jogando. O defeito era do original. O robô agora fica em todos os andares de todos os mapas e acusa qualquer ataque em si mesmo ou entre andares. |
+| Alta | Lutas com criaturas grandes juntas | O jogo congelava ao calcular a linha de tiro. Achado pelo robô de lutas. O defeito era do original. |
+| Alta | Lugares com mais de um andar, como o Refúgio 15 | Um bicho de outro andar pedia a luta e o personagem atirava em si mesmo. Podia matar. Achado jogando. O defeito era do motor, e não do jogo original. O robô agora fica em todos os andares de todos os mapas e acusa qualquer ataque em si mesmo ou entre andares. |
 | Alta | Holodiscos | 302 linhas mais largas que a tela do Pip-Boy. O robô agora mede todo texto que o jogo desenha: cortado, fora do quadro ou por cima de outro. |
 | Média | Ficha (mortes) e inventário (munição e nomes) | Número por cima do nome, e nomes cortados. O primeiro foi achado jogando, os outros pela conferência nova. |
 | Média | Me fale sobre | O campo se apagava e a resposta não dizia do que falava. "Hub" não achava "O Hub". Achado jogando. |
@@ -43,6 +45,8 @@ O robô roda com verificação de memória. Resultado: nenhum crash, nenhum trav
 | Baixa | Inventário | "Explosão" encostava no número ao lado. |
 | Baixa | Pip-Boy, uma mensagem | Dois-pontos repetidos. |
 | Baixa | Encontros no deserto | Três descrições em inglês. Não vimos o jogo usar nenhuma delas. |
+
+A comparação do motor com o executável original achou mais defeitos, quase todos de regra do jogo. Estão em [DIFERENCAS.md](DIFERENCAS.md).
 
 ## Defeitos do jogo original que ficam como estão
 

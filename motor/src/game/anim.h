@@ -114,6 +114,7 @@ void anim_exit();
 int register_begin(int a1);
 int register_priority(int a1);
 int register_clear(Object* a1);
+bool anim_is_interrupted();
 int register_end();
 int check_registry(Object* obj);
 int anim_busy(Object* a1);
@@ -165,6 +166,11 @@ int anim_hide(Object* object, int animationSequenceIndex);
 int anim_change_fid(Object* obj, int animationSequenceIndex, int fid);
 void anim_stop();
 unsigned int compute_tpf(Object* object, int fid);
+
+#ifdef FALLOUT_SELFTEST
+// Nothing can be animated while a sequence is open.
+void anim_selftest_check();
+#endif
 
 } // namespace fallout
 

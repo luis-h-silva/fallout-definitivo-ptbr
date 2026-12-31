@@ -19,6 +19,7 @@ void selftest_message(int list, int num, bool found);
 // Reports attacks which are not possible.
 struct Object;
 void selftest_attack(Object* attacker, Object* defender);
+void selftest_turn(Object* critter);
 
 // Called for every frame, see `SELFTEST_SCREENS`.
 void selftest_frame(SDL_Renderer* renderer);

@@ -13,6 +13,7 @@
 #include "game/protinst.h"
 #include "game/proto.h"
 #include "game/scripts.h"
+#include "plib/gnw/debug.h"
 #include "plib/gnw/memory.h"
 
 namespace fallout {
@@ -136,6 +137,17 @@ int queue_load(DB_FILE* stream)
             }
         } else {
             queueListNode->data = NULL;
+        }
+
+        // PT-BR: an event of somebody who is not in the saved game anymore would run
+        // with no owner and crash the game later.
+        if (objectId != -2 && obj == NULL) {
+            debug_printf("\nQUEUE LOAD: event %d without its object %d", queueListNode->type, objectId);
+            if (eventTypeDescription->freeProc != NULL) {
+                eventTypeDescription->freeProc(queueListNode->data);
+            }
+            mem_free(queueListNode);
+            continue;
         }
 
         queueListNode->next = NULL;

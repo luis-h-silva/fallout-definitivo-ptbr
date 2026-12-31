@@ -1775,12 +1775,20 @@ int obj_attempt_placement(Object* obj, int tile, int elevation, int a4)
             v6 = 1;
         }
 
+        // PT-BR: as in the original executable, the search ends in the first free
+        // place. It used to go on to the last one, far away and even inside a wall.
+        bool found = false;
         while (v6 < 7) {
             for (int rotation = 0; rotation < ROTATION_COUNT; rotation++) {
                 newTile = tile_num_in_direction(tile, rotation, v6);
                 if (obj_blocking_at(NULL, newTile, elevation) == NULL && v6 > 1 && make_path(obj_dude, obj_dude->tile, newTile, NULL, 0) != 0) {
+                    found = true;
                     break;
                 }
+            }
+
+            if (found) {
+                break;
             }
 
             v6++;

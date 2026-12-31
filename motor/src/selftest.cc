@@ -8,6 +8,9 @@
 
 #include "selftest.h"
 
+#ifndef _WIN32
+#include <pthread.h>
+#endif
 #include <signal.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -38,6 +41,7 @@
 #include "game/map.h"
 #include "game/object.h"
 #include "game/proto.h"
+#include "game/queue.h"
 #include "game/scripts.h"
 #include "game/stat.h"
 #include "game/textobj.h"
@@ -504,6 +508,8 @@ static int selftest_choose_input(int keyCode)
         return keyCode;
     }
 
+    anim_selftest_check();
+
     static long combatInputs = 0;
     Phase effectivePhase = phase;
     if (isInCombat() && !dialog_active()) {
@@ -549,6 +555,8 @@ static int selftest_choose_input(int keyCode)
         return KEY_RETURN;
     }
     case PHASE_COMBAT: {
+        extern void battle_input();
+        battle_input();
         if (combatInputs > 250) {
             // Everybody makes peace, otherwise fight never ends.
             for (Object* obj = rnd(8) == 0 ? obj_find_first_at(map_elevation) : NULL; obj != NULL; obj = obj_find_next_at()) {
@@ -790,6 +798,10 @@ int selftest_input(int keyCode)
     return keyCode;
 }
 
+#ifndef _WIN32
+static pthread_t gameThread;
+#endif
+
 static void watchdog()
 {
     heartbeat = nowMs();
@@ -798,6 +810,11 @@ static void watchdog()
         if (nowMs() - heartbeat > 120000) {
             fprintf(stderr, "SELFTEST HANG at %s\n", where);
             fflush(stderr);
+#ifndef _WIN32
+            // The report shows where the game is, not this thread.
+            pthread_kill(gameThread, SIGABRT);
+            std::this_thread::sleep_for(std::chrono::seconds(20));
+#endif
             abort();
         }
     }
@@ -1138,6 +1155,189 @@ static void selftest_fight(int first, int last, int fights)
     fprintf(stderr, "SHOOT DONE shots %d stuck %d\n", shots, shotsStuck);
 }
 
+static bool isBattle = false;
+static int battleRemoved = 0;
+
+static void battle_remove(Object* obj)
+{
+    battleRemoved++;
+    combat_delete_critter(obj);
+    register_clear(obj);
+    if (rnd(2) == 0) {
+        obj_erase_object(obj, NULL);
+    } else {
+        obj_turn_off(obj, NULL);
+        obj_move_to_tile(obj, obj->tile, (map_elevation + 1) % ELEVATION_COUNT, NULL);
+    }
+}
+
+// A script can take away its own critter when its turn begins.
+void selftest_turn(Object* critter)
+{
+    if (isBattle && critter != obj_dude && rnd(60) == 0) {
+        battle_remove(critter);
+    }
+}
+
+// Takes somebody out of the fight, as scripts do.
+static void battle_remove()
+{
+    std::vector<Object*> list;
+    for (Object* obj = obj_find_first_at(map_elevation); obj != NULL; obj = obj_find_next_at()) {
+        if (PID_TYPE(obj->pid) == OBJ_TYPE_CRITTER && obj != obj_dude && !anim_busy(obj)) list.push_back(obj);
+    }
+    if (list.empty()) return;
+
+    battle_remove(list[rnd((int)list.size())]);
+}
+
+// Items of the map: on the floor, in containers and in bodies. The ones who are
+// alive are not counted, they come and go.
+static int battle_items(std::map<int, int>* pids)
+{
+    int count = 0;
+    for (int elevation = 0; elevation < ELEVATION_COUNT; elevation++) {
+        for (Object* obj = obj_find_first_at(elevation); obj != NULL; obj = obj_find_next_at()) {
+            if (PID_TYPE(obj->pid) == OBJ_TYPE_ITEM) {
+                count++;
+                (*pids)[obj->pid]++;
+            }
+            if (PID_TYPE(obj->pid) != OBJ_TYPE_CRITTER || (obj != obj_dude && critter_is_dead(obj))) {
+                Inventory* inventory = &(obj->data.inventory);
+                if (PID_TYPE(obj->pid) == OBJ_TYPE_CRITTER || PID_TYPE(obj->pid) == OBJ_TYPE_ITEM) {
+                    for (int index = 0; index < inventory->length; index++) {
+                        int quantity = inventory->items[index].item->pid == PROTO_ID_MONEY ? 1 : inventory->items[index].quantity;
+                        count += quantity;
+                        (*pids)[inventory->items[index].item->pid] += quantity;
+                    }
+                }
+            }
+        }
+    }
+    return count;
+}
+
+// Everybody with all kinds of weapons against each other, and the player in the
+// middle of it. Somebody leaves the fight from time to time. Bodies get old after
+// that and what they carried has to be still there.
+static int battleShots = 0;
+
+static void selftest_battles(int first, int last, int fights)
+{
+    static const int weapons[] = { 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 15, 16, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 45, 79, 94, 115, 116, 118, 120, 122, 143, 159, 160, 161, 162, 233, 234, 235, 236, 241, 242 };
+    isBattle = true;
+    int total = 0;
+    int dead = 0;
+    int lost = 0;
+    for (int map = first; map <= last; map++) {
+        char name[32] = "";
+        if (map_get_name_idx(name, map) == -1) continue;
+        for (int fight = 0; fight < fights; fight++) {
+            snprintf(where, sizeof(where), "map %d %s before battle %d", map, name, fight);
+            setPhase(PHASE_COMBAT);
+            if (map_load_idx(map) == -1) break;
+            boost(true);
+
+            std::vector<Object*> list;
+            for (Object* obj = obj_find_first(); obj != NULL; obj = obj_find_next()) {
+                if (PID_TYPE(obj->pid) == OBJ_TYPE_CRITTER && obj != obj_dude && !critter_is_dead(obj)) list.push_back(obj);
+            }
+            if (list.empty()) break;
+
+            Object* first_one = list[rnd((int)list.size())];
+            if (first_one->elevation != map_elevation) map_set_elevation(first_one->elevation);
+            obj_move_to_tile(obj_dude, tile_num_in_direction(first_one->tile, rnd(6), 1 + rnd(5)), first_one->elevation, NULL);
+            tile_set_center(obj_dude->tile, TILE_SET_CENTER_REFRESH_WINDOW);
+
+            list.push_back(obj_dude);
+            for (Object* obj : list) {
+                if (obj->elevation != map_elevation || (obj != obj_dude && rnd(3) == 0)) continue;
+                Object* weapon;
+                if (critter_body_type(obj) == BODY_TYPE_BIPED && obj_pid_new(&weapon, weapons[rnd(sizeof(weapons) / sizeof(weapons[0]))]) == 0) {
+                    obj_disconnect(weapon, NULL);
+                    if (item_w_max_ammo(weapon) > 0) item_w_set_curr_ammo(weapon, 1 + rnd(item_w_max_ammo(weapon)));
+                    item_add_force(obj, weapon, 1 + rnd(3));
+                    inven_wield(obj, weapon, obj == obj_dude ? intface_is_item_right_hand() : 1);
+                }
+                if (obj != obj_dude) {
+                    if (rnd(3) == 0) obj->data.critter.hp = 1 + rnd(20);
+                    obj->data.critter.combat.team = rnd(4);
+                    if (rnd(2) == 0) obj_attempt_placement(obj, obj_dude->tile, map_elevation, 1 + rnd(4));
+                }
+            }
+            intface_update_items(true);
+            frames(5);
+
+            // Somebody could have been taken away since then.
+            list.clear();
+            for (Object* obj = obj_find_first_at(map_elevation); obj != NULL; obj = obj_find_next_at()) {
+                if (PID_TYPE(obj->pid) == OBJ_TYPE_CRITTER && obj != obj_dude && !critter_is_dead(obj)) list.push_back(obj);
+            }
+            if (list.empty()) continue;
+            first_one = list[rnd((int)list.size())];
+            Object* second_one = rnd(2) == 0 ? obj_dude : list[rnd((int)list.size())];
+            snprintf(where, sizeof(where), "map %d %s battle %d: %s and %s", map, name, fight, object_name(first_one), object_name(second_one));
+
+            heartbeat = nowMs();
+            battleShots += combat_selftest_shots();
+            heartbeat = nowMs();
+
+            STRUCT_664980 attack;
+            memset(&attack, 0, sizeof(attack));
+            attack.attacker = first_one;
+            attack.defender = second_one == first_one ? obj_dude : second_one;
+            attack.maxDamage = 30000;
+            attack.field_1C = 1;
+            setPhase(PHASE_COMBAT);
+            scripts_request_combat(&attack);
+            scripts_check_state();
+            frames(120);
+            scripts_selftest_check();
+            total++;
+
+            if (game_ui_is_disabled()) {
+                fprintf(stderr, "SELFTEST FAIL: the interface is off after %s\n", where);
+                game_ui_enable();
+            }
+            if (isInCombat()) continue;
+
+            int bodies = 0;
+            for (Object* obj = obj_find_first_at(map_elevation); obj != NULL; obj = obj_find_next_at()) {
+                if (PID_TYPE(obj->pid) != OBJ_TYPE_CRITTER) continue;
+                if (critter_is_dead(obj)) {
+                    bodies++;
+                } else if ((obj->data.critter.combat.results & (DAM_KNOCKED_OUT | DAM_KNOCKED_DOWN)) == DAM_KNOCKED_DOWN) {
+                    fprintf(stderr, "SELFTEST FAIL: %s is still on the floor after %s\n", object_name(obj), where);
+                }
+            }
+            dead += bodies;
+
+            if (rnd(2) == 0) {
+                boost(true);
+                std::map<int, int> before;
+                std::map<int, int> later;
+                int items = battle_items(&before);
+                map_load_idx(map == 0 ? 1 : 0);
+                inc_game_time_in_seconds(86400 * (7 + rnd(20)));
+                queue_process();
+                map_load_idx(map);
+                int after = battle_items(&later);
+                if (after < items) {
+                    lost++;
+                    fprintf(stderr, "BATTLE items %d, %d after some days, %d bodies: %s\n", items, after, bodies, where);
+                    for (auto& item : before) {
+                        if (later[item.first] < item.second) {
+                            fprintf(stderr, "BATTLE   %d x %d, %d left: %s\n", item.first, item.second, later[item.first], proto_name(item.first));
+                        }
+                    }
+                }
+            }
+        }
+        fprintf(stderr, "BATTLE map %d %s fights %d bodies %d removed %d\n", map, name, total, dead, battleRemoved);
+    }
+    fprintf(stderr, "BATTLE DONE fights %d bodies %d removed %d lost %d shots %d\n", total, dead, battleRemoved, lost, battleShots);
+}
+
 // Stands next to every critter, moves the mouse over it and checks that it can
 // be chosen as a target.
 static void selftest_aim(int first, int last)
@@ -1205,6 +1405,13 @@ static void selftest_aim(int first, int last)
         fprintf(stderr, "AIM map %d %s critters %d bad %d\n", map, name, mapCritters, mapBad);
     }
     fprintf(stderr, "AIM DONE critters %d points %d bad %d outside %d blocked %d\n", critters, points, bad, outside, blocked);
+}
+
+void battle_input()
+{
+    if (isBattle && rnd(150) == 0 && !game_ui_is_disabled()) {
+        battle_remove();
+    }
 }
 
 // SELFTEST_TOUR=maps|items|world|endings - everything besides conversations and
@@ -1343,6 +1550,11 @@ static void selftest_tour(const char* kind, int first, int last)
                 }
             }
         }
+        return;
+    }
+
+    if (strcmp(kind, "battles") == 0) {
+        selftest_battles(first, last, 6);
         return;
     }
 
@@ -1525,6 +1737,9 @@ int selftest_main()
         _Exit(0);
     }
 
+#ifndef _WIN32
+    gameThread = pthread_self();
+#endif
     std::thread(watchdog).detach();
     if (getenv("SELFTEST_TOUR") != NULL) {
         gModSettings.autosave = false;

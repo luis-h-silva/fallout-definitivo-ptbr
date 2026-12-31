@@ -284,6 +284,9 @@ static bool anim_in_anim_stop = false;
 // 0x4FEAA8
 static bool anim_in_bk = false;
 
+// PT-BR: a sequence is being cancelled by another action, not by itself.
+static bool anim_interrupted = false;
+
 // 0x540014
 static AnimationSad sad[ANIMATION_SAD_LIST_CAPACITY];
 
@@ -419,6 +422,11 @@ int register_priority(int a1)
     return 0;
 }
 
+bool anim_is_interrupted()
+{
+    return anim_interrupted || anim_in_anim_stop;
+}
+
 // 0x413708
 int register_clear(Object* a1)
 {
@@ -446,7 +454,9 @@ int register_clear(Object* a1)
             return -2;
         }
 
+        anim_interrupted = true;
         anim_set_end(animationSequenceIndex);
+        anim_interrupted = false;
 
         return 0;
     }
@@ -3389,5 +3399,15 @@ unsigned int compute_tpf(Object* object, int fid)
 
     return 1000 / fps;
 }
+
+#ifdef FALLOUT_SELFTEST
+void anim_selftest_check()
+{
+    if (curr_anim_set != -1) {
+        fprintf(stderr, "SELFTEST FAIL: animation sequence %d was left open\n", curr_anim_set);
+        curr_anim_set = -1;
+    }
+}
+#endif
 
 } // namespace fallout

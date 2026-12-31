@@ -1997,6 +1997,19 @@ int obj_toggle_flat(Object* object, Rect* rect)
     return 0;
 }
 
+// PT-BR: nobody chases, defends from or talks about somebody who does not exist
+// anymore. The original code keeps the pointer and reads memory of other things.
+void obj_forget_critter(Object* critter)
+{
+    for (int tile = 0; tile < HEX_GRID_SIZE; tile++) {
+        for (ObjectListNode* node = objectTable[tile]; node != NULL; node = node->next) {
+            if (PID_TYPE(node->obj->pid) == OBJ_TYPE_CRITTER && node->obj->data.critter.combat.whoHitMe == critter) {
+                node->obj->data.critter.combat.whoHitMe = NULL;
+            }
+        }
+    }
+}
+
 // 0x47CCE4
 int obj_erase_object(Object* object, Rect* rect)
 {
@@ -2005,6 +2018,10 @@ int obj_erase_object(Object* object, Rect* rect)
     }
 
     gmouse_remove_item_outline(object);
+
+    if (PID_TYPE(object->pid) == OBJ_TYPE_CRITTER) {
+        obj_forget_critter(object);
+    }
 
     ObjectListNode* node;
     ObjectListNode* previousNode;
@@ -2130,25 +2147,16 @@ Object* obj_find_first()
 {
     find_elev = 0;
 
-    ObjectListNode* objectListNode;
+    // PT-BR: these four are written again from the original executable. The first
+    // tile with something on it was visited twice, so whoever was there was counted,
+    // healed, aged and even destroyed two times.
     for (find_tile = 0; find_tile < HEX_GRID_SIZE; find_tile++) {
-        objectListNode = objectTable[find_tile];
-        if (objectListNode) {
-            break;
+        for (ObjectListNode* objectListNode = objectTable[find_tile]; objectListNode != NULL; objectListNode = objectListNode->next) {
+            if (art_get_disable(FID_TYPE(objectListNode->obj->fid)) == 0) {
+                find_ptr = objectListNode;
+                return objectListNode->obj;
+            }
         }
-    }
-
-    if (find_tile == HEX_GRID_SIZE) {
-        find_ptr = NULL;
-        return NULL;
-    }
-
-    while (objectListNode != NULL) {
-        if (art_get_disable(FID_TYPE(objectListNode->obj->fid)) == 0) {
-            find_ptr = objectListNode;
-            return objectListNode->obj;
-        }
-        objectListNode = objectListNode->next;
     }
 
     find_ptr = NULL;
@@ -2165,10 +2173,6 @@ Object* obj_find_next()
     ObjectListNode* objectListNode = find_ptr->next;
 
     while (find_tile < HEX_GRID_SIZE) {
-        if (objectListNode == NULL) {
-            objectListNode = objectTable[find_tile++];
-        }
-
         while (objectListNode != NULL) {
             Object* object = objectListNode->obj;
             if (!art_get_disable(FID_TYPE(object->fid))) {
@@ -2176,6 +2180,11 @@ Object* obj_find_next()
                 return object;
             }
             objectListNode = objectListNode->next;
+        }
+
+        find_tile++;
+        if (find_tile < HEX_GRID_SIZE) {
+            objectListNode = objectTable[find_tile];
         }
     }
 
@@ -2217,10 +2226,6 @@ Object* obj_find_next_at()
     ObjectListNode* objectListNode = find_ptr->next;
 
     while (find_tile < HEX_GRID_SIZE) {
-        if (objectListNode == NULL) {
-            objectListNode = objectTable[find_tile++];
-        }
-
         while (objectListNode != NULL) {
             Object* object = objectListNode->obj;
             if (object->elevation == find_elev) {
@@ -2230,6 +2235,11 @@ Object* obj_find_next_at()
                 }
             }
             objectListNode = objectListNode->next;
+        }
+
+        find_tile++;
+        if (find_tile < HEX_GRID_SIZE) {
+            objectListNode = objectTable[find_tile];
         }
     }
 
