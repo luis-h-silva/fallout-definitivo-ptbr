@@ -38,6 +38,9 @@
 
 ### Estabilidade
 - Ao chegar numa cidade já visitada, abrir o mapa dela e sair do jogo por ali (F10 ou CTRL+Q), o jogo usava um número de cidade que ninguém preencheu e lia memória errada. O defeito era do original.
+- Pisar numa armadilha que apaga o próprio roteiro: o jogo continuava percorrendo uma lista já apagada. O defeito era do original.
+- Uma luta que começava no meio do dano de uma armadilha: o jogo apagava o autor do dano e depois fazia a conta com ele. O defeito era do original.
+- Subir de nível sem nenhuma vantagem disponível: a tela abria com uma posição que não existe. Agora ela não abre, e a escolha fica guardada para o próximo nível.
 - O desenho dos mapas no Pip-Boy não passa mais do fim da janela.
 - O cursor não deixa mais uma cópia parada quando o jogo muda a posição dele.
 

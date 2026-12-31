@@ -5,6 +5,8 @@
 #include <string.h>
 #include <time.h>
 
+#include <vector>
+
 #include "game/actions.h"
 #include "game/automap.h"
 #include "game/combat.h"
@@ -1150,7 +1152,11 @@ int exec_script_proc(int sid, int action)
         executeProcedure(program, proc);
     }
 
-    script->source = NULL;
+    // PT-BR: scripts can remove themselves, or other ones, and then the memory is
+    // free or belongs to another script.
+    if (scr_ptr(sid, &script) != -1) {
+        script->source = NULL;
+    }
 
     return 0;
 }
@@ -2374,23 +2380,25 @@ bool scr_chk_spatials_in(Object* object, int tile, int elevation)
 
     built_tile = builtTileCreate(tile, elevation);
 
+    // PT-BR: a trap can remove its own script, which breaks the list in the
+    // middle of the loop. Find all of them first.
+    std::vector<int> sids;
     script = scr_find_first_at(elevation);
     while (script != NULL) {
-        if (built_tile == script->sp.built_tile) {
-            // NOTE: Uninline.
-            scr_set_objs(script->scr_id, object, NULL);
-            exec_script_proc(script->scr_id, SCRIPT_PROC_SPATIAL);
-        } else {
-            if (script->sp.radius != 0) {
-                if (tile_in_tile_bound(builtTileGetTile(script->sp.built_tile), script->sp.radius, tile)) {
-                    // NOTE: Uninline.
-                    scr_set_objs(script->scr_id, object, NULL);
-                    exec_script_proc(script->scr_id, SCRIPT_PROC_SPATIAL);
-                }
-            }
+        if (built_tile == script->sp.built_tile
+            || (script->sp.radius != 0 && tile_in_tile_bound(builtTileGetTile(script->sp.built_tile), script->sp.radius, tile))) {
+            sids.push_back(script->scr_id);
         }
 
         script = scr_find_next_at();
+    }
+
+    for (int sid : sids) {
+        if (scr_ptr(sid, &script) != -1) {
+            // NOTE: Uninline.
+            scr_set_objs(sid, object, NULL);
+            exec_script_proc(sid, SCRIPT_PROC_SPATIAL);
+        }
     }
 
     scr_spatials_enable();

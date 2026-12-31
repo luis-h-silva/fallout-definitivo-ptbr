@@ -5326,6 +5326,13 @@ static void RedrwDPrks()
 // 0x436178
 static int perks_dialog()
 {
+    // PT-BR: there is nothing to choose, the original engine selected the entry
+    // before the first one. The perk stays for the next levels.
+    int perks[PERK_COUNT];
+    if (perk_make_list(perks) == 0) {
+        return 0;
+    }
+
     crow = 0;
     cline = 0;
     old_fid2 = -1;

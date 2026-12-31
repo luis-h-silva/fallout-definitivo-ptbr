@@ -1763,7 +1763,8 @@ static void PipArchives(int a1)
             }
         }
 
-        if (movie <= MOVIE_COUNT) {
+        // PT-BR: was `<=`.
+        if (movie < MOVIE_COUNT) {
             gmovie_play(movie, GAME_MOVIE_FADE_IN | GAME_MOVIE_FADE_OUT | GAME_MOVIE_PAUSE_MUSIC);
         } else {
             debug_printf("\n ** Selected movie not found in list! **\n");

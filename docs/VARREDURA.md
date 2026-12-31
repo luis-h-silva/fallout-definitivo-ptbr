@@ -22,6 +22,9 @@ O robô roda com verificação de memória. Resultado: nenhum crash, nenhum trav
 |---|---|---|
 | Alta | Lutas longas | O jogo ficava mais lento a cada movimento do mouse. O número no cursor (custo em pontos de ação, chance de acerto) era guardado de novo e nunca saía da lista de textos em HD. Em lutas grandes passava de mil cópias. |
 | Alta | Mapa de cidade, ao sair do jogo | Chegar numa cidade já visitada e sair do jogo (F10 ou CTRL+Q) no mapa dela lia memória errada, porque o número da cidade não era preenchido. Podia travar na saída. O defeito era do original. |
+| Alta | Armadilhas e outros roteiros do chão | Um roteiro que se apaga ao ser pisado quebrava a lista que o jogo estava percorrendo. Podia travar depois, sem ligação aparente. O defeito era do original. |
+| Alta | Armadilha no começo de uma luta | O jogo apagava o autor do dano e depois fazia a conta com ele. Podia travar. O defeito era do original. |
+| Média | Escolha de vantagem | Sem nenhuma vantagem disponível, a tela usava a posição -1 da lista. Agora a escolha fica guardada para o próximo nível. O defeito era do original. |
 | Média | "Perguntar sobre", com Butch, Decker, Loxley e crianças do Hub | "Mercado", "loja", "comerciantes" e outras palavras em português não davam resposta. Só o nome em inglês servia. Agora os dois servem. |
 | Média | Luta com o Gizmo | As seis falas dele ao fugir apareciam em inglês. No arquivo original elas têm `#` na frente e parecem desligadas, mas o jogo lê assim mesmo. |
 | Média | Conversas de quem joga sem nome | "Eu sou None", como no original em inglês. Agora é "Eu sou Viajante", e a revisão da conversa mostra "Você". |

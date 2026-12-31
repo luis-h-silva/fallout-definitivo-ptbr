@@ -19,4 +19,6 @@ cd "$T"
 export SDL_AUDIODRIVER=dummy LIBGL_ALWAYS_SOFTWARE=1
 export ASAN_OPTIONS=halt_on_error=0:detect_leaks=0:log_path="$T/asan" UBSAN_OPTIONS=print_stacktrace=1:log_path="$T/ubsan"
 SELFTEST=$SEMENTE SELFTEST_MAPS=$MAPAS SELFTEST_TALK=1 xvfb-run -a -s "-screen 0 1920x1080x24" "$B/fallout-ce" 2>&1 | tee log | grep --line-buffered SELFTEST || true
-echo "Erros de memória: $(cat asan.* 2>/dev/null | grep -c 'ERROR: AddressSanitizer' || true)"
+# Com os dois verificadores juntos, os erros do ASAN saem no arquivo do UBSAN.
+cat asan.* ubsan.* 2>/dev/null | grep -a 'SUMMARY: AddressSanitizer' | sort | uniq -c || true
+echo "Erros de memória: $(cat asan.* ubsan.* 2>/dev/null | grep -ac 'ERROR: AddressSanitizer' || true)"

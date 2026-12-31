@@ -1644,7 +1644,9 @@ static int anim_set_end(int animationSequenceIndex)
     }
 
     // PT-BR: objects erased below must not be touched afterwards, original code
-    // reads them after they have been freed.
+    // reads them after they have been freed. They are erased in the order of the
+    // sequence: damage from a trap is counted in a callback which needs its
+    // attacker, and the attacker is erased after that.
     Object* erased[ANIMATION_DESCRIPTION_LIST_CAPACITY];
     int erasedLength = 0;
     auto is_erased = [&](Object* object) {
@@ -1664,16 +1666,24 @@ static int anim_set_end(int animationSequenceIndex)
             }
 
             erased[erasedLength++] = animationDescription->owner;
+        }
+    }
+
+    int erasedCount = 0;
+    for (i = 0; i < animationSequence->length; i++) {
+        animationDescription = &(animationSequence->animations[i]);
+        if (erasedCount < erasedLength
+            && animationDescription->kind == ANIM_KIND_HIDE
+            && animationDescription->owner == erased[erasedCount]
+            && ((i < animationSequence->animationIndex) || (animationDescription->extendedFlags & ANIMATION_SEQUENCE_FORCED))) {
+            erasedCount++;
 
             Rect rect;
             int elevation = animationDescription->owner->elevation;
             obj_erase_object(animationDescription->owner, &rect);
             tile_refresh_rect(&rect, elevation);
         }
-    }
 
-    for (i = 0; i < animationSequence->length; i++) {
-        animationDescription = &(animationSequence->animations[i]);
         if (animationDescription->artCacheKey) {
             art_ptr_unlock(animationDescription->artCacheKey);
         }
