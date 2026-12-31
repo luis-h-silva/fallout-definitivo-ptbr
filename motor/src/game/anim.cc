@@ -3126,6 +3126,15 @@ void dude_fidget()
         return;
     }
 
+    // PT-BR: outside of a fight nobody picks up the player, who cannot attack
+    // while on the floor.
+    if ((obj_dude->data.critter.combat.results & (DAM_DEAD | DAM_KNOCKED_OUT | DAM_KNOCKED_DOWN)) == DAM_KNOCKED_DOWN
+        && !anim_busy(obj_dude)
+        && !game_ui_is_disabled()) {
+        dude_standup(obj_dude);
+        return;
+    }
+
     unsigned int now = get_bk_time();
     if (elapsed_tocks(now, last_time) <= next_time) {
         return;

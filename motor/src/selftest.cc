@@ -1238,6 +1238,13 @@ static void selftest_battles(int first, int last, int fights)
             if (map_load_idx(map) == -1) break;
             boost(true);
 
+            // The player gets up without a fight too.
+            obj_dude->data.critter.combat.results |= DAM_KNOCKED_DOWN;
+            frames(60);
+            if (!isInCombat() && (obj_dude->data.critter.combat.results & DAM_KNOCKED_DOWN) != 0) {
+                fprintf(stderr, "SELFTEST FAIL: the player does not get up, %s\n", where);
+            }
+
             std::vector<Object*> list;
             for (Object* obj = obj_find_first(); obj != NULL; obj = obj_find_next()) {
                 if (PID_TYPE(obj->pid) == OBJ_TYPE_CRITTER && obj != obj_dude && !critter_is_dead(obj)) list.push_back(obj);
@@ -1307,7 +1314,7 @@ static void selftest_battles(int first, int last, int fights)
                 if (critter_is_dead(obj)) {
                     bodies++;
                 } else if ((obj->data.critter.combat.results & (DAM_KNOCKED_OUT | DAM_KNOCKED_DOWN)) == DAM_KNOCKED_DOWN) {
-                    fprintf(stderr, "SELFTEST FAIL: %s is still on the floor after %s\n", object_name(obj), where);
+                    fprintf(stderr, "SELFTEST FAIL: %s (%x) is still on the floor after %s\n", object_name(obj), obj->pid, where);
                 }
             }
             dead += bodies;
