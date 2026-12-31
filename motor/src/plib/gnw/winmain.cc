@@ -4,7 +4,9 @@
 
 #include <SDL.h>
 
-#ifndef _WIN32
+#ifdef _WIN32
+#include <tlhelp32.h>
+#else
 #include <unistd.h>
 #endif
 
@@ -30,6 +32,65 @@ HANDLE GNW95_mutex = NULL;
 char GNW95_title[256];
 
 #if _WIN32
+// PT-BR: with `LOG=1` notes when the game was opened and closed. Written directly
+// to the file: other copies can use it too, and this one can be closed by some
+// other program before the usual log is ready.
+static void logProcess(const char* event)
+{
+    if (GetPrivateProfileIntA("OTHER_SETTINGS", "LOG", 0, ".\\fallout-ptbr.ini") == 0) {
+        return;
+    }
+
+    HANDLE file = CreateFileA("registro-ptbr.txt", FILE_APPEND_DATA, FILE_SHARE_READ | FILE_SHARE_WRITE, NULL, OPEN_ALWAYS, FILE_ATTRIBUTE_NORMAL, NULL);
+    if (file == INVALID_HANDLE_VALUE) {
+        return;
+    }
+
+    SYSTEMTIME time;
+    GetLocalTime(&time);
+
+    char text[1024];
+    int length = wsprintfA(text, "\r\n==== %04d-%02d-%02d %02d:%02d:%02d.%03d process %lu: %s\r\n",
+        time.wYear, time.wMonth, time.wDay, time.wHour, time.wMinute, time.wSecond, time.wMilliseconds,
+        GetCurrentProcessId(), event);
+
+    DWORD written;
+    WriteFile(file, text, length, &written, NULL);
+    CloseHandle(file);
+}
+
+// Programs which started this one, from the closest one.
+static void logOpened()
+{
+    WIN32_FILE_ATTRIBUTE_DATA attributes;
+    if (GetFileAttributesExA("registro-ptbr.txt", GetFileExInfoStandard, &attributes) && attributes.nFileSizeLow > 1024 * 1024) {
+        DeleteFileA("registro-ptbr.txt");
+    }
+
+    char event[512];
+    int length = wsprintfA(event, "opened");
+    HANDLE snapshot = CreateToolhelp32Snapshot(TH32CS_SNAPPROCESS, 0);
+    if (snapshot != INVALID_HANDLE_VALUE) {
+        DWORD id = GetCurrentProcessId();
+        for (int depth = 0; depth < 4 && id != 0; depth++) {
+            PROCESSENTRY32W entry;
+            entry.dwSize = sizeof(entry);
+            BOOL found = Process32FirstW(snapshot, &entry);
+            while (found && entry.th32ProcessID != id) {
+                found = Process32NextW(snapshot, &entry);
+            }
+            if (!found) {
+                break;
+            }
+            entry.szExeFile[60] = L'\0';
+            length += wsprintfA(event + length, "%s%ls", depth == 0 ? ", " : " <- ", entry.szExeFile);
+            id = entry.th32ParentProcessID;
+        }
+        CloseHandle(snapshot);
+    }
+    logProcess(event);
+}
+
 // PT-BR: leaves a short report next to the game if it ever crashes.
 static LONG WINAPI writeCrashReport(EXCEPTION_POINTERS* info)
 {
@@ -66,6 +127,7 @@ static LONG WINAPI writeCrashReport(EXCEPTION_POINTERS* info)
 #endif
         CloseHandle(file);
     }
+    logProcess("crashed, see falha-ptbr.txt");
 
 #ifdef FALLOUT_SELFTEST
     // No error window, nobody is going to close it.
@@ -94,6 +156,8 @@ static bool waitForOtherCopy()
     if (gRunningMutex == NULL || GetLastError() != ERROR_ALREADY_EXISTS) {
         return true;
     }
+
+    logProcess("waits for the other copy");
 
     int visible = 0;
     for (DWORD start = GetTickCount(); GetTickCount() - start < 15000;) {
@@ -135,12 +199,6 @@ int main(int argc, char* argv[])
     SetUnhandledExceptionFilter(writeCrashReport);
     SetProcessDPIAware();
 
-    if (!waitForOtherCopy()) {
-        return 0;
-    }
-
-    GNW95_mutex = CreateMutexA(0, TRUE, "GNW95MUTEX");
-
     // PT-BR: always run from the game folder, whatever shortcut started it.
     char* basePath = SDL_GetBasePath();
     if (basePath != NULL) {
@@ -150,6 +208,16 @@ int main(int argc, char* argv[])
         }
         SDL_free(basePath);
     }
+
+    logOpened();
+    if (!waitForOtherCopy()) {
+        logProcess("closed, the other copy is still open");
+        return 0;
+    }
+    // Nothing is written if some other program closes the game.
+    atexit([]() { logProcess("closed"); });
+
+    GNW95_mutex = CreateMutexA(0, TRUE, "GNW95MUTEX");
 #endif
 
 #if __APPLE__ && TARGET_OS_IOS

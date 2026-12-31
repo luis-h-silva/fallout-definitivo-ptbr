@@ -150,7 +150,8 @@ int game_init(const char* windowTitle, bool isMapper, int font, int flags, int a
     modSettingsLoad();
     FMtext_set_clear(gModSettings.clearText);
     if (gModSettings.log) {
-        debug_register_log("registro-ptbr.txt", "wt");
+        // The beginning is written by `logOpened`.
+        debug_register_log("registro-ptbr.txt", "at");
         debug_printf("Fallout: Versao Definitiva PT-BR 1.0\n");
     }
 

@@ -26,6 +26,9 @@
 - Créditos e vídeos sem o HD, ou com placa de vídeo que não aguenta o HD: só o pedaço da imagem que mudou é recalculado. Os créditos ficaram 50% mais rápidos nos testes, com imagem idêntica.
 - O escurecer e clarear entre telas dura sempre o mesmo tempo. Em computador lento, demorava muito mais.
 
+### Registro
+- Com `LOG=1`, o `registro-ptbr.txt` guarda todas as aberturas e fechamentos, com horário e o programa que abriu o jogo. Antes, cada abertura apagava a anterior.
+
 ## 1.0.3
 
 - Jogo salvo com personagem sem nome aparece como "SEM NOME" na tela de carregar, e não mais como "None".
