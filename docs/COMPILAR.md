@@ -60,7 +60,14 @@ O intervalo precisa ser no formato `0-65`. Com outro formato ele para na hora, c
 | `SELFTEST_SHOOT=3` | Três lutas por mapa, atirando como o jogador. Avisa quando um tiro possível não sai. |
 | `SELFTEST_ARMED=1` | Joga com arma na mão e confere se o personagem está com a arma do painel. |
 | `SELFTEST_INTERRUPT=1` | Troca de mão no meio de outros movimentos. |
+| `SELFTEST_TOUR=maps` | Em vez de conversar e lutar, olha e usa cada objeto de cada mapa e tenta as perícias em portas, baús e personagens. |
+| `SELFTEST_TOUR=items` | Põe cada item do jogo no inventário, examina, usa e equipa. |
+| `SELFTEST_TOUR=world` | Viaja pelo mapa-múndi, com encontros e entrada nos lugares. |
+| `SELFTEST_TOUR=endings` | Passa todos os vídeos e finais com combinações ao acaso. |
+| `SELFTEST_TIPS=1` | Mostra as dicas uma atrás da outra, sem esperar a hora de cada uma. |
 | `SCENE="MAPA.MAP Nome"` | Sem robô: abre o mapa já na conversa com o personagem. Com `@death`, abre a tela de morte. Com `@speech`, mostra falas sobrepostas e na borda da tela. |
+
+No fim, leia também o `registro-ptbr.txt` da pasta do teste. O que o robô já achou, e o que é defeito do jogo original, está em [VARREDURA.md](VARREDURA.md).
 
 ## Robô de telas
 

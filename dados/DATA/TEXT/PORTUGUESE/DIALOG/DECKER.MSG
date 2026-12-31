@@ -233,3 +233,19 @@
 {1136}{DECK_65}{Old Town ocupa todo o lado leste. Os skags moram lá.}
 {1137}{DECK_67}{Uma organização irritante. Em breve talvez precisem de uma demonstração sobre como se administra o poder.}
 {1138}{DECK_72}{Saindo pela porta e seguindo para o norte. Você não vai errar.}
+
+# PT-BR: assuntos do Perguntar sobre em portugues (os originais continuam valendo)
+{1039}{}{Mercado}
+{1139}{Deck_63}{Fica no centro da cidade.}
+{1040}{}{Mercadores}
+{1140}{DECK_55}{Eles controlam a água. Vá até o extremo sul do Merchant Market, vai encontrá-los lá.}
+{1041}{}{Comerciantes}
+{1141}{DECK_59}{São os últimos dos comerciantes, e digo isso literalmente. Coisa pequena, na maior parte. Procure a nordeste do Merchant Market.}
+{1042}{}{Loja}
+{1142}{DECK_71}{É um lugarzinho que vende... armas razoáveis. Fica perto dos Far Go Traders.}
+{1043}{}{Armas}
+{1143}{DECK_71}{É um lugarzinho que vende... armas razoáveis. Fica perto dos Far Go Traders.}
+{1044}{}{Casa Noturna}
+{1144}{DECK_51}{Minha mãe, a melhor mulher que já conheci, me deu a ideia deste, o melhor estabelecimento de entretenimento de todo o Hub.}
+{1045}{}{Submundo}
+{1145}{DECK_50}{Poucos pronunciam o nome da minha organização de maneira leviana. Nós controlamos o Hub.}

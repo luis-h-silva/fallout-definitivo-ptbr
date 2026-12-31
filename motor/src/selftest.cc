@@ -43,6 +43,12 @@
 #include "game/textobj.h"
 #include "game/tile.h"
 #include "game/worldmap.h"
+#include "game/skill.h"
+#include "game/protinst.h"
+#include "game/pipboy.h"
+#include "game/palette.h"
+#include "game/gmovie.h"
+#include "game/endgame.h"
 #include "plib/color/color.h"
 #include "plib/gnw/input.h"
 #include "plib/gnw/kb.h"
@@ -377,6 +383,10 @@ static int selftest_choose_input(int keyCode)
         obj_dude->data.critter.combat.results &= ~(DAM_DEAD | DAM_KNOCKED_OUT | DAM_LOSE_TURN);
         obj_dude->data.critter.radiation = 0;
         obj_dude->data.critter.poison = 0;
+        // Death removes the script of the character, a player loads a save then.
+        if (obj_dude->sid == -1) {
+            scr_set_dude_script();
+        }
     }
 
     if (phase == PHASE_IDLE) {
@@ -409,6 +419,20 @@ static int selftest_choose_input(int keyCode)
         combatInputs = 0;
         if (dialog_active()) effectivePhase = PHASE_DIALOG;
         if (effectivePhase == PHASE_COMBAT) effectivePhase = PHASE_UI;
+    }
+
+    if (world_win != -1) {
+        // Clicks on the map and buttons of towns, then leaves it.
+        static long worldInputs = 0;
+        if (++worldInputs % 1500 == 0) {
+            game_user_wants_to_quit = 2;
+            return KEY_ESCAPE;
+        }
+        if (rnd(12) == 0) {
+            mouse_set_position((screenGetWidth() - 640) / 2 + 22 + rnd(450), (screenGetHeight() - 480) / 2 + 21 + rnd(442));
+            mouse_simulate_input(0, 0, 1);
+        }
+        return rnd(60) == 0 ? 500 + rnd(16) : -1;
     }
 
     static const bool isShooting = getenv("SELFTEST_SHOOT") != NULL;
@@ -509,6 +533,15 @@ static const ScreenStep gameSteps[] = {
     { "jogo", KEY_ESCAPE, 2000, 1 },
     { "opcoes", 'o', 2000, 1 },
     { "preferencias", 'p', 2500, 1 },
+    { "opcoes", KEY_ESCAPE, 1500, 1 },
+    { "guia", 'g', 2500, 1 },
+    { "guia-2", KEY_ARROW_DOWN, 1500, 1 },
+    { "guia-3", KEY_ARROW_DOWN, 1500, 1 },
+    { "guia-4", KEY_ARROW_DOWN, 1500, 1 },
+    { "guia-5", KEY_ARROW_DOWN, 1500, 1 },
+    { "guia-6", KEY_ARROW_DOWN, 1500, 1 },
+    { "guia-teclas", KEY_F1, 2500, 1 },
+    { "guia-6", KEY_ESCAPE, 2000, 1 },
     { "opcoes", KEY_ESCAPE, 1500, 1 },
     { "jogo", KEY_ESCAPE, 1500, 1 },
     { "pipboy", 'p', 3000, 1 },
@@ -1068,6 +1101,166 @@ static void selftest_aim(int first, int last)
     fprintf(stderr, "AIM DONE critters %d points %d bad %d outside %d blocked %d\n", critters, points, bad, outside, blocked);
 }
 
+// SELFTEST_TOUR=maps|items|world|endings - everything besides conversations and
+// combat: looks at every object of every map, uses it, tries skills on it, uses
+// every item, travels, plays movies and endings.
+static void tourObject(int map, const Npc& place, int type)
+{
+    static const int scenerySkills[] = { SKILL_LOCKPICK, SKILL_TRAPS, SKILL_SCIENCE, SKILL_REPAIR };
+    static const int critterSkills[] = { SKILL_FIRST_AID, SKILL_DOCTOR, SKILL_STEAL };
+    int actions = type == OBJ_TYPE_SCENERY ? 5 : type == OBJ_TYPE_CRITTER ? 3 : 1;
+    for (int action = 0; action < actions; action++) {
+        Object* obj = findNpc(place);
+        if (obj == NULL) {
+            return;
+        }
+
+        snprintf(where, sizeof(where), "map %d elev %d object %s pid %x tile %d sid %x action %d", map, place.elevation, object_name(obj), obj->pid, obj->tile, obj->sid, action);
+        if (obj->elevation != map_elevation) map_set_elevation(obj->elevation);
+        obj_move_to_tile(obj_dude, tile_num_in_direction(obj->tile, rnd(6), 1), obj->elevation, NULL);
+        boost(rnd(4) != 0);
+        setPhase(PHASE_UI);
+
+        if (action == 0) {
+            obj_look_at(obj_dude, obj);
+            obj_examine(obj_dude, obj);
+        }
+        if (type == OBJ_TYPE_SCENERY) {
+            if (action == 4) {
+                obj_use(obj_dude, obj);
+            } else {
+                obj_use_skill_on(obj_dude, obj, scenerySkills[action]);
+            }
+        } else if (type == OBJ_TYPE_CRITTER) {
+            obj_use_skill_on(obj_dude, obj, critterSkills[action]);
+        } else if (item_get_type(obj) == ITEM_TYPE_CONTAINER) {
+            obj_use_container(obj_dude, obj);
+        } else {
+            obj_pickup(obj_dude, obj);
+        }
+        frames(2);
+        map_check_state();
+        if (map_get_index_number() != map) {
+            // Stairs and exits.
+            setPhase(PHASE_IDLE);
+            map_load_idx(map);
+        }
+    }
+}
+
+static void selftest_tour(const char* kind, int first, int last)
+{
+    if (strcmp(kind, "maps") == 0) {
+        for (int map = first; map <= last; map++) {
+            char name[32] = "";
+            if (map_get_name_idx(name, map) == -1) continue;
+            long start = nowMs();
+            snprintf(where, sizeof(where), "map %d %s load", map, name);
+            setPhase(PHASE_IDLE);
+            if (map_load_idx(map) == -1) {
+                fprintf(stderr, "SELFTEST FAIL map_load %d %s\n", map, name);
+                continue;
+            }
+
+            std::vector<std::pair<Npc, int>> places;
+            std::set<std::pair<int, int>> kinds;
+            for (int elevation = 0; elevation < ELEVATION_COUNT; elevation++) {
+                for (Object* obj = obj_find_first_at(elevation); obj != NULL; obj = obj_find_next_at()) {
+                    int type = PID_TYPE(obj->pid);
+                    if (obj == obj_dude || (type != OBJ_TYPE_ITEM && type != OBJ_TYPE_SCENERY && type != OBJ_TYPE_CRITTER)) continue;
+                    // A few of the same kind are enough.
+                    if (obj->sid == -1 && !kinds.insert({ obj->pid, elevation }).second) continue;
+                    places.push_back({ { obj->id, obj->pid, elevation }, type });
+                }
+            }
+            for (auto& it : places) {
+                tourObject(map, it.first, it.second);
+            }
+
+            snprintf(where, sizeof(where), "map %d %s level up and pipboy", map, name);
+            for (int index = 0; index < 8; index++) {
+                game_set_global_var(rnd(num_game_global_vars), rnd(3));
+            }
+            setPhase(PHASE_UI);
+            stat_pc_add_experience(2000);
+            frames(60);
+            pipboy(rnd(2));
+            frames(10);
+            fprintf(stderr, "SELFTEST ok map %d %s objects %d t %.1fs lines %d\n", map, name, (int)places.size(), (nowMs() - start) / 1000.0, (int)linesSeen.size());
+            fflush(stderr);
+        }
+    } else if (strcmp(kind, "items") == 0) {
+        map_load_idx(0);
+        int count = 0;
+        int max = proto_max_id(OBJ_TYPE_ITEM);
+        for (int pid = 1; pid < max; pid++) {
+            Object* item;
+            if (obj_pid_new(&item, pid) != 0) {
+                fprintf(stderr, "SELFTEST NOITEM %d\n", pid);
+                continue;
+            }
+            count++;
+            snprintf(where, sizeof(where), "item %d %s", pid, object_name(item));
+            fprintf(stderr, "SELFTEST item %d \"%s\" \"%s\"\n", pid, object_name(item), object_description(item));
+            obj_disconnect(item, NULL);
+            setPhase(PHASE_UI);
+            obj_look_at(obj_dude, item);
+            obj_examine(obj_dude, item);
+            item_add_force(obj_dude, item, 1);
+            int type = item_get_type(item);
+            if (type == ITEM_TYPE_WEAPON || type == ITEM_TYPE_ARMOR) {
+                inven_wield(obj_dude, item, rnd(2));
+                intface_update_items(true);
+                frames(30);
+            } else {
+                protinst_use_item(obj_dude, item);
+                frames(6);
+            }
+        }
+        frames(400);
+        fprintf(stderr, "SELFTEST ok items %d\n", count);
+    } else if (strcmp(kind, "world") == 0) {
+        int trips = 0;
+        for (int index = 0; index < 150; index++) {
+            setPhase(PHASE_IDLE);
+            map_load_idx(rnd(MAP_COUNT));
+            snprintf(where, sizeof(where), "world map trip %d", index);
+            setPhase(PHASE_UI);
+            game_user_wants_to_quit = 0;
+            WorldMapContext context;
+            context.state = 0;
+            context.town = 0;
+            context.section = 0;
+            world_map(context);
+            game_user_wants_to_quit = 0;
+            snprintf(where, sizeof(where), "world map trip %d arrived to map %d", index, map_get_index_number());
+            fprintf(stderr, "SELFTEST trip %d map %d\n", index, map_get_index_number());
+            frames(60);
+            trips++;
+        }
+        fprintf(stderr, "SELFTEST ok trips %d\n", trips);
+    } else if (strcmp(kind, "endings") == 0) {
+        for (int movie = 0; movie < MOVIE_COUNT; movie++) {
+            snprintf(where, sizeof(where), "movie %d", movie);
+            setPhase(PHASE_UI);
+            int rc = gmovie_play(movie, GAME_MOVIE_FADE_IN | GAME_MOVIE_FADE_OUT);
+            fprintf(stderr, "SELFTEST movie %d rc %d\n", movie, rc);
+        }
+        loadColorTable("color.pal");
+        palette_set_to(cmap);
+        for (int index = 0; index < 60; index++) {
+            for (int var = 0; var < num_game_global_vars; var++) {
+                game_set_global_var(var, rnd(4) == 0 ? 2 : rnd(2));
+            }
+            snprintf(where, sizeof(where), "ending %d", index);
+            setPhase(PHASE_UI);
+            game_user_wants_to_quit = 0;
+            endgame_slideshow();
+        }
+        fprintf(stderr, "SELFTEST ok endings\n");
+    }
+}
+
 int selftest_main()
 {
     if (getenv("SELFTEST_SOUNDS") != NULL) {
@@ -1098,6 +1291,17 @@ int selftest_main()
     }
 
     std::thread(watchdog).detach();
+    if (getenv("SELFTEST_TOUR") != NULL) {
+        gModSettings.autosave = false;
+        scr_enable();
+        selftest_tour(getenv("SELFTEST_TOUR"), first, last);
+        for (auto& it : linesMissing) {
+            fprintf(stderr, "SELFTEST MISSING list %d num %d (%s)\n", it.first.first, it.first.second, it.second.c_str());
+        }
+        fprintf(stderr, "SELFTEST DONE tour %s seed %d inputs %ld lines %d missing %d\n", getenv("SELFTEST_TOUR"), seed, inputs, (int)linesSeen.size(), (int)linesMissing.size());
+        fflush(stderr);
+        _Exit(0);
+    }
     if (getenv("SELFTEST_INTERRUPT") != NULL) {
         gModSettings.autosave = false;
         scr_enable();

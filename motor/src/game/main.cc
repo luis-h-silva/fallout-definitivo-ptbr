@@ -30,6 +30,7 @@
 #include "game/gmouse.h"
 #include "game/gmovie.h"
 #include "game/gsound.h"
+#include "game/guide.h"
 #include "game/loadsave.h"
 #include "game/anim.h"
 #include "game/combat.h"
@@ -100,6 +101,9 @@ static int main_selfrun_index = 0;
 
 // 0x505A7C
 static bool main_show_death_scene = false;
+
+// PT-BR: shows the first message.
+static bool is_new_game = false;
 
 // 0x614838
 static bool main_death_voiceover_done;
@@ -179,6 +183,7 @@ int gnw_main(int argc, char** argv)
                     gmovie_play(MOVIE_OVRINTRO, GAME_MOVIE_STOP_MUSIC);
                     roll_set_seed(-1);
                     main_load_new(mainMap);
+                    is_new_game = true;
                     main_game_loop();
                     palette_fade_to(white_palette);
 
@@ -434,6 +439,11 @@ static void main_game_loop()
 
     autosave_reset();
 
+    if (is_new_game) {
+        is_new_game = false;
+        guide_tell_new_player();
+    }
+
     while (game_user_wants_to_quit == 0) {
         sharedFpsLimiter.mark();
 
@@ -445,6 +455,8 @@ static void main_game_loop()
         map_check_state();
 
         autosave_process();
+
+        guide_check_tips();
 
         if (main_game_paused != 0) {
             main_game_paused = 0;

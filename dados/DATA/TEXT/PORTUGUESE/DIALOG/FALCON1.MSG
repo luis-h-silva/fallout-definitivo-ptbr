@@ -101,6 +101,6 @@
 {200}{}{(Você recebe o triplo do dinheiro.)}
 {201}{}{(Você não tem dinheiro suficiente.)}
 {202}{}{Você tem no momento }
-{203}{}{ Tampas.   Quantas você quer apostar?}
+{203}{}{ Tampas. Quantas você quer apostar?}
 {204}{}{  Quer jogar de novo?}
 

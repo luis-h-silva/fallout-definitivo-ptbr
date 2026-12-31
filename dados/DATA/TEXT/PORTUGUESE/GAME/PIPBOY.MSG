@@ -1267,7 +1267,7 @@
 {18018}{}{Mensagem enviada: Senhor? Hã... entendi direito, senhor?}
 {18019}{}{Matá-lo? Câmbio.}
 {18020}{}{**END-PAR**}
-{18021}{}{Mensagem recebida: : Afirmativo, Regulator. E quero}
+{18021}{}{Mensagem recebida: Afirmativo, Regulator. E quero}
 {18022}{}{que seja sujo. Empale-o nos postes da guarda lá}
 {18023}{}{na frente, ah, e corte a língua dele para que não}
 {18024}{}{possa falar enquanto "tentamos" salvar o couro dele.}

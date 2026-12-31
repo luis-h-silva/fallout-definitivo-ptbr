@@ -33,6 +33,8 @@ ModSettings gModSettings = {
     true, // autosave
     true, // highlight
     false, // skipIntro
+    true, // tips
+    0, // tipsSeen
     false, // log
 };
 
@@ -85,6 +87,8 @@ void modSettingsLoad()
         readBool(&config, "OTHER_SETTINGS", "AUTOSAVE", &(s->autosave));
         readBool(&config, "OTHER_SETTINGS", "HIGHLIGHT", &(s->highlight));
         readBool(&config, "OTHER_SETTINGS", "SKIP_INTRO", &(s->skipIntro));
+        readBool(&config, "OTHER_SETTINGS", "TIPS", &(s->tips));
+        readInt(&config, "OTHER_SETTINGS", "TIPS_SEEN", 0, 0xFFFF, &(s->tipsSeen));
         readBool(&config, "OTHER_SETTINGS", "LOG", &(s->log));
     }
 
@@ -144,6 +148,10 @@ bool modSettingsSave()
         "HIGHLIGHT=%d\n"
         "; 1 = vai direto para o menu\n"
         "SKIP_INTRO=%d\n"
+        "; 1 = dicas para quem esta comecando, cada uma aparece uma vez\n"
+        "TIPS=%d\n"
+        "; Dicas que ja apareceram, 0 = mostra todas de novo\n"
+        "TIPS_SEEN=%d\n"
         "; 1 = grava registro-ptbr.txt, para descobrir a causa de um problema\n"
         "LOG=%d\n",
         s->monitor,
@@ -164,6 +172,8 @@ bool modSettingsSave()
         s->autosave,
         s->highlight,
         s->skipIntro,
+        s->tips,
+        s->tipsSeen,
         s->log);
 
     bool ok = ferror(stream) == 0;

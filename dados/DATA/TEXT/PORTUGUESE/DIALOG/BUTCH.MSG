@@ -383,3 +383,19 @@
 {1163}{BUTCH99}{Ele lidera a Irmandade. É quase tudo o que eu sei.}
 {1164}{butch109}{Bom, você... uh... você não quer ir lá. Os preços são altíssimos e a qualidade é ruim.}
 {1165}{BUTCH94}{Junktown? É, já fui lá no norte algumas vezes. Tem uma bebida ótima.}
+
+# PT-BR: assuntos do Perguntar sobre em portugues (os originais continuam valendo)
+{1066}{}{Mercado}
+{1166}{BUTCH89}{É onde todo mundo negocia. Bem no meio da cidade.}
+{1067}{}{Mercadores}
+{1167}{BUTCH79}{Aqueles desgraçados. O Daren Hightower acha que é dono do Hub inteiro, só por causa da Torre d'Água.}
+{1068}{}{Caravana}
+{1168}{BUTCH81}{Você os encontra no extremo noroeste de Downtown. Eles controlavam o hospital antes da Prole chegar. Trocar o estranho pelo esquisito, como se diz.}
+{1069}{}{Comerciantes}
+{1169}{BUTCH83}{Você não sabe nem onde estão os seus próprios pés?}
+{1070}{}{Comerciante}
+{1170}{BUTCH83}{Você não sabe nem onde estão os seus próprios pés?}
+{1071}{}{Submundo}
+{1171}{BUTCH74}{Hã, não. Hã, não, a gente não fala disso.}
+{1072}{}{Reservatório}
+{1172}{BUTCH87}{Fica ao sul do Merchant Market. A única fonte de água daqui e de boa parte da região em volta. Os Water Merchants são donos dessa porcaria.}

@@ -258,3 +258,13 @@
 {1132}{LOX_78}{Há uns três anos, um dos comerciantes foi bem para o sul em busca de outras cidades. Voltou com o cabelo e os dentes caindo, balbuciando sobre uma imensa extensão de radiação. Quem sabe, talvez houvesse algo especial lá antes da guerra.}
 {1133}{LOX_79}{A maior parte dos pobres que trabalham para os comerciantes mora aqui, em prédios tão finos que nem bloqueiam o sol. Enquanto isso, aqueles ricaços desgraçados vivem confortáveis nas belas casas de Heights. Me deixa enjoado.}
 {1134}{LOX_79}{A maior parte dos pobres que trabalham para os comerciantes mora aqui, em prédios tão finos que nem bloqueiam o sol. Enquanto isso, aqueles ricaços desgraçados vivem confortáveis nas belas casas de Heights. Me deixa enjoado.}
+
+# PT-BR: assuntos do Perguntar sobre em portugues (os originais continuam valendo)
+{1035}{}{Mercado}
+{1135}{lox_75}{Fica no meio da cidade.}
+{1036}{}{Mercadores}
+{1136}{LOX_71}{Eles. Sentados lá, altivos e poderosos, na sua Torre d'Água ao sul de Downtown, cobrando de todos nós, gente decente, por cada gota de água que brota do chão. Deviam levar um tiro, todos eles, deviam.}
+{1037}{}{Comerciantes}
+{1137}{LOX_73}{A coisa mais próxima de decente entre as três caravanas. Errou por poucas milhas.}
+{1038}{}{Caravana}
+{1138}{LOX_74}{Criminosos. Absolutos criminosos. Estão sugando a vida da cidade. Os Far Go Traders, a Crimson Caravan e o pior do bando, os Water Merchants. Podem ficar com o pacote todo.}

@@ -21,7 +21,9 @@
 {205}{}{Shift destaca itens}
 {206}{}{Salvar ao mudar de mapa}
 {207}{}{Pular abertura}
-{208}{}{Preferências do jogo}
+{208}{}{Dicas durante o jogo}
+{209}{}{Preferências do jogo}
+{210}{}{Guia do jogo}
 {300}{}{Tela cheia sem moldura}
 {301}{}{Janela}
 {302}{}{Janela sem moldura}
@@ -35,5 +37,111 @@
 {505}{}{Segure Shift esquerdo para ver itens, baús e corpos com itens.}
 {506}{}{Usa o espaço 10 e nunca apaga um jogo que você salvou.}
 {507}{}{Vai direto para o menu, sem a Interplay e a introdução.}
-{508}{}{Dificuldade, violência, legendas, som, brilho e mouse.}
+{508}{}{O Vault Boy explica cada coisa na primeira vez. Desligue e ligue para rever.}
+{509}{}{Dificuldade, violência, legendas, som, brilho e mouse.}
+{510}{}{Como lutar, curar, explorar e o que o mod acrescentou.}
 {520}{}{A placa de vídeo deste computador não dá conta da imagem em HD. Só os textos ficam em HD.}
+
+# Guia. Linha que começa com * é título.
+{600}{}{GUIA}
+{601}{}{TECLAS}
+{602}{}{Clique no assunto ou use as setas. TECLAS mostra todos os comandos.}
+{610}{}{Primeiros passos}
+{611}{}{Lutar}
+{612}{}{Vida e nível}
+{613}{}{Perícias e itens}
+{614}{}{Explorar}
+{615}{}{Novidades do mod}
+
+# Dicas durante o jogo: título e texto (| separa os parágrafos). Cada uma aparece uma vez.
+{640}{}{Pouca vida}
+{650}{}{Aperte I e use um Stimpak, ou recue. Nem toda luta precisa ser vencida.}
+{641}{}{Envenenado}
+{651}{}{Você vai perder vida aos poucos. O Antídoto trata o veneno.}
+{642}{}{Sua vez}
+{652}{}{Cada ação gasta Pontos de Ação (PA), as luzes verdes do painel. Aperte Espaço para passar a vez. Os PA voltam no próximo turno.}
+{643}{}{Sem munição}
+{653}{}{Aperte N até aparecer RECARGA e clique na arma.}
+{644}{}{Faltam PA}
+{654}{}{Não dá para atacar agora. Ande com o que sobrou ou aperte Espaço para passar a vez.}
+{645}{}{Novo nível}
+{655}{}{Aperte C e gaste os pontos de perícia.}
+{646}{}{Descansar}
+{656}{}{Aperte Z para descansar e recuperar a vida.}
+{647}{}{Achar itens}
+{657}{}{Segure o Shift esquerdo para destacar itens, baús e corpos em volta.}
+{648}{}{Primeira vez aqui?}
+{658}{}{O guia ensina a andar, lutar, curar e explorar. Ele também fica no menu do Esc.|Dicas como esta aparecem durante o jogo.}
+# Botões.
+{660}{}{VER O GUIA}
+{661}{}{FECHAR}
+{662}{}{SEM DICAS}
+{663}{}{Dicas desligadas. Para ligar de novo, aperte Esc e escolha MOD PT-BR.}
+
+{700}{}{*Andar}
+{701}{}{Clique no chão. Segurando Shift, o personagem corre.}
+{702}{}{*Agir}
+{703}{}{O botão direito troca entre andar e agir. Com a seta, clique em portas, baús e pessoas.}
+{704}{}{*Ver todas as ações}
+{705}{}{Com a seta em cima de algo, segure o clique esquerdo.}
+{706}{}{*Sua missão}
+{707}{}{O Pip-Boy (P) guarda as tarefas e os dias que faltam para achar o chip de água. Viajar e descansar gastam dias.}
+{708}{}{*Salvar}
+{709}{}{F6 salva rápido e F7 carrega. Salve antes de entrar em um lugar novo.}
+
+{720}{}{*Pontos de Ação (PA)}
+{721}{}{São as luzes verdes do painel. Andar gasta 1 por passo. Atacar gasta o número embaixo da arma. Abrir o inventário gasta 4.}
+{722}{}{*Acabaram os PA?}
+{723}{}{Aperte Espaço para passar a vez. Eles voltam no próximo turno. Os que sobram aumentam sua defesa.}
+{724}{}{*Atacar}
+{725}{}{Aperte A para começar a luta. Com a mira no inimigo, o número é a chance de acertar. Mais perto costuma ser melhor.}
+{726}{}{*Trocar de arma}
+{727}{}{B troca a mão. N muda o ataque: normal, mirado, rajada ou recarregar.}
+{728}{}{*Fim da luta}
+{729}{}{Enter encerra quando não há inimigo por perto.}
+{730}{}{*Está perdendo?}
+{731}{}{Recue, use um Stimpak ou carregue o jogo salvo. Nem toda luta precisa ser vencida.}
+
+{740}{}{*Curar}
+{741}{}{Stimpak cura na hora, até no meio da luta. Primeiros Socorros e Médico não gastam item, mas cansam: até 3 usos de cada por dia.}
+{742}{}{*Descansar}
+{743}{}{Aperte Z e escolha o tempo. A vida volta aos poucos.}
+{744}{}{*Subir de nível}
+{745}{}{Quando NÍVEL aparecer no painel, abra a ficha (C) e gaste os pontos de perícia. A cada 3 níveis você também escolhe uma vantagem.}
+{746}{}{*Radiação e veneno}
+{747}{}{RadAway tira a radiação e o Antídoto trata o veneno. Em lugar radioativo, tome Rad-X antes de entrar.}
+
+{760}{}{*Usar uma perícia}
+{761}{}{Aperte S, escolha uma e clique no alvo. Arrombamento abre trancas, Ciência serve para computadores e Consertar, para máquinas.}
+{762}{}{*Perícias marcadas}
+{763}{}{As 3 que você marca ao criar o personagem começam com 20 a mais e sobem em dobro.}
+{764}{}{*Inventário}
+{765}{}{Aperte I. Arraste armas para as mãos e proteção para o espaço da armadura.}
+{766}{}{*Negociar}
+{767}{}{Comércio aqui é troca. Ofereça itens ou tampas de garrafa, que são o dinheiro.}
+
+{780}{}{*Achar coisas}
+{781}{}{Segure o Shift esquerdo para destacar itens, baús e corpos com itens.}
+{782}{}{*Mapa do lugar}
+{783}{}{Tab mostra por onde você já passou.}
+{784}{}{*Sair do lugar}
+{785}{}{Ande até a grade desenhada no chão, na borda do mapa.}
+{786}{}{*Mapa do mundo}
+{787}{}{Clique no destino para viajar. A viagem gasta dias e pode ter encontros no caminho.}
+{788}{}{*Conversar}
+{789}{}{Escolha a resposta com o mouse ou pelo número. Falar com todo mundo rende tarefas e pistas.}
+
+{800}{}{*Destacar itens}
+{801}{}{Segure o Shift esquerdo.}
+{802}{}{*Mover tudo de uma vez}
+{803}{}{Ctrl + clique leva todos os itens iguais ao saquear ou negociar.}
+{804}{}{*Salvamento automático}
+{805}{}{Ao mudar de mapa, o jogo salva no espaço 10. Os outros espaços ficam só para você.}
+{806}{}{*Tela}
+{807}{}{Alt + Enter troca entre tela cheia e janela.}
+{808}{}{*Sim ou não}
+{809}{}{Nas perguntas, S vale como sim.}
+{810}{}{*Ajustes}
+{811}{}{No menu principal, clique em OPÇÕES. No jogo, aperte O e escolha MOD PT-BR.}
+{812}{}{*Dicas}
+{813}{}{Cada uma aparece uma vez. Para desligar, use os ajustes do mod.}

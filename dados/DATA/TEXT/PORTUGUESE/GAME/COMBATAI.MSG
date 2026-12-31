@@ -5439,12 +5439,12 @@
 # 56. Gizmo
 #
 #  running away
-#{6500}{}{Gotta get outta here!}
-#{6501}{}{I'll be back...}
-#{6502}{}{Help!}
-#{6503}{}{Run away!}
-#{6504}{}{You ain't heard the last of me!}
-#{6505}{}{You're getting payback, I promise!}
+#{6500}{}{Tenho que dar o fora daqui!}
+#{6501}{}{Eu volto...}
+#{6502}{}{Socorro!}
+#{6503}{}{Corre!}
+#{6504}{}{Você ainda vai ouvir falar de mim!}
+#{6505}{}{Vai ter troco, eu prometo!}
 #
 # moving in to attack
 #

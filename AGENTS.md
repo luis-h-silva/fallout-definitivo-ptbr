@@ -37,6 +37,7 @@ Partes do motor que são deste mod:
 | `plib/gnw/winmain.cc` | Início do programa: espera a cópia anterior fechar, ou mostra a que já está aberta, e grava o `falha-ptbr.txt` se o jogo cair. |
 | `game/intface.cc` | `intface_fix_hand()` põe na mão do personagem a arma escolhida no painel. Sem isso, o ataque à distância não começa e o jogo não avisa. |
 | `plib/gnw/input.cc` | Digitação com acentos. Vale só enquanto um campo está aberto (`gIsTextInput`). |
+| `game/guide.cc` | Guia do jogo e dicas. Os textos ficam em `MODPTBR.MSG` (600 a 813), e o que já foi mostrado, em `TIPS_SEEN` no `fallout-ptbr.ini`. A dica pausa o jogo e não pode aparecer com outra janela aberta. |
 | `selftest.cc` | Robô de teste. Só entra na compilação com `-DSELFTEST=ON`. |
 
 ## Comandos
@@ -54,7 +55,7 @@ Pré-requisitos e opções do robô estão em [docs/COMPILAR.md](docs/COMPILAR.m
 
 ## Regras
 
-1. **Textos do jogo são `cp1252` com fim de linha do Windows.** Salvar em UTF-8 estraga os acentos. O número em `{número}{}{texto}` é a chave da frase: não mude, não repita. Preserve `%s` e `%d`.
+1. **Textos do jogo são `cp1252` com fim de linha do Windows.** Salvar em UTF-8 estraga os acentos. O número em `{número}{}{texto}` é a chave da frase: não mude, não repita. Preserve `%s` e `%d`. O `#` não é comentário para o jogo: tudo entre chaves é lido, mesmo com `#` na frente. Se o número se repete, vale o último.
 2. **O texto precisa caber na caixa.** Encurte em vez de deixar cortar. A largura é a da fonte do jogo, não a do editor.
 3. **A imagem do jogo é de 8 bits com paleta.** Desenhe nos buffers originais. O HD é aplicado depois, em `svga.cc`.
 4. **Confira limites de memória.** O código de 1997 escreve fora do lugar em vários pontos, e foi essa a causa da maioria dos crashes. Mudança em leitura de arquivo, mapa, combate, conversa ou tela precisa passar no robô sem erro do ASAN.

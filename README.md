@@ -50,6 +50,7 @@ Para remover, use *Configurações do Windows > Aplicativos* ou o `DESINSTALAR.b
 - SHIFT esquerdo destaca itens, baús e corpos com itens.
 - CTRL + clique move a pilha inteira ao saquear e negociar.
 - Salva sozinho ao entrar num mapa novo, sem passar por cima dos seus jogos.
+- Guia do jogo para quem está começando (ESC, depois GUIA) e dicas durante a partida, que pausam o jogo e podem ser desligadas.
 
 **Estabilidade**
 - Mais de dez causas de crash ou travamento corrigidas, listadas no [CHANGELOG](CHANGELOG.md).

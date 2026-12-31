@@ -29,7 +29,7 @@
 {201}{}{A operação e a manutenção de armas realmente grandes.  Miniguns, Lança-Foguetes, Lança-Chamas e coisas do tipo.}
 {202}{}{O cuidado e o manuseio de armas baseadas em energia.  Como armar e operar armas que usam tecnologia laser ou de plasma.}
 {203}{}{Uma combinação de artes marciais, boxe e outras lutas corpo a corpo.  O combate com as mãos e os pés.}
-{204}{}{O uso de armas sem alcance no combate corpo a corpo.  Facas, marretas, lanças, clavas e assim por diante.}
+{204}{}{O uso de armas sem alcance no combate corpo a corpo. Facas, marretas, lanças, clavas e assim por diante.}
 {205}{}{A habilidade com armas de alcance movidas pela força dos músculos.  Arremessar facas, lanças e granadas.}
 {206}{}{Habilidade geral de cura.  Usada para tratar pequenos cortes, arranhões e outros males leves.  No jogo, usar primeiros socorros cura mais pontos de vida ao longo do tempo do que só descansar.}
 {207}{}{O tratamento de ferimentos graves e membros inutilizados.  Sem esta perícia, leva muito mais tempo para recuperar o uso de membros inutilizados.}

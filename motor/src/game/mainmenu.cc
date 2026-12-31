@@ -176,6 +176,27 @@ int main_menu_create()
             MAIN_MENU_WINDOW_WIDTH,
             main_window_buf,
             MAIN_MENU_WINDOW_WIDTH);
+
+        // PT-BR: the original panel has place for 5 buttons only, one more row
+        // is made from the fourth one.
+        if (options_text != NULL) {
+            int x = 398;
+            int width = 220;
+            int last_row = 201;
+            int bottom = 262;
+            buf_to_buf(background_data + MAIN_MENU_WINDOW_WIDTH * last_row + x,
+                width,
+                bottom - last_row,
+                MAIN_MENU_WINDOW_WIDTH,
+                main_window_buf + MAIN_MENU_WINDOW_WIDTH * (last_row + 41) + x,
+                MAIN_MENU_WINDOW_WIDTH);
+            buf_to_buf(background_data + MAIN_MENU_WINDOW_WIDTH * (last_row - 41) + x,
+                width,
+                41,
+                MAIN_MENU_WINDOW_WIDTH,
+                main_window_buf + MAIN_MENU_WINDOW_WIDTH * last_row + x,
+                MAIN_MENU_WINDOW_WIDTH);
+        }
         art_ptr_unlock(background_key);
     }
 

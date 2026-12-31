@@ -1,0 +1,825 @@
+#include "game/guide.h"
+
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+
+#include <algorithm>
+#include <vector>
+
+#include "game/anim.h"
+#include "game/art.h"
+#include "game/combat.h"
+#include "game/critter.h"
+#include "game/cycle.h"
+#include "game/display.h"
+#include "game/game.h"
+#include "game/gdialog.h"
+#include "game/gmouse.h"
+#include "game/graphlib.h"
+#include "game/gsound.h"
+#include "game/intface.h"
+#include "game/item.h"
+#include "game/map.h"
+#include "game/message.h"
+#include "game/modcfg.h"
+#include "game/object.h"
+#include "game/options.h"
+#include "game/stat.h"
+#include "game/tile.h"
+#include "game/wordwrap.h"
+#include "platform_compat.h"
+#include "plib/color/color.h"
+#include "plib/gnw/button.h"
+#include "plib/gnw/debug.h"
+#include "plib/gnw/gnw.h"
+#include "plib/gnw/grbuf.h"
+#include "plib/gnw/input.h"
+#include "plib/gnw/kb.h"
+#include "plib/gnw/svga.h"
+#include "plib/gnw/text.h"
+
+namespace fallout {
+
+#define GUIDE_WINDOW_WIDTH 640
+#define GUIDE_WINDOW_HEIGHT 480
+
+// Text, dark panel on the left.
+#define GUIDE_PANEL_X 48
+#define GUIDE_PANEL_Y 49
+#define GUIDE_PANEL_WIDTH 244
+#define GUIDE_PANEL_HEIGHT 399
+#define GUIDE_TEXT_X 62
+#define GUIDE_TEXT_Y 62
+#define GUIDE_TEXT_WIDTH 218
+#define GUIDE_TEXT_BOTTOM 440
+
+// Subjects, in place of the picture of a saved game.
+#define GUIDE_LIST_X 366
+#define GUIDE_LIST_Y 58
+#define GUIDE_LIST_WIDTH 224
+#define GUIDE_LIST_HEIGHT 133
+#define GUIDE_ROW_HEIGHT 20
+
+#define GUIDE_INFO_X 397
+#define GUIDE_INFO_Y 254
+#define GUIDE_INFO_WIDTH 164
+
+// Window with perks, it's the source of cards.
+#define GUIDE_CARD_FRAME_WIDTH 573
+#define GUIDE_CARD_FRAME_HEIGHT 230
+#define GUIDE_CARD_PICTURE_X 413
+#define GUIDE_CARD_PICTURE_Y 64
+
+// Time without tips after the last one.
+#define GUIDE_TIP_PAUSE 15000
+
+#define GUIDE_CARD_X 10
+#define GUIDE_CARD_Y 10
+#define GUIDE_CARD_TEXT_X 25
+#define GUIDE_CARD_BUTTON_HEIGHT 24
+
+// Messages. Subjects are 610, 611 and so on until the first missing one. Text
+// of a subject starts at 700 + 20 * index, titles begin with `*`.
+#define GUIDE_MAX_PAGES 6
+#define GUIDE_MESSAGE_TITLE 600
+#define GUIDE_MESSAGE_KEYS 601
+#define GUIDE_MESSAGE_INFO 602
+#define GUIDE_MESSAGE_SUBJECT 610
+#define GUIDE_MESSAGE_TIP 640
+#define GUIDE_MESSAGE_TIP_TEXT 650
+#define GUIDE_MESSAGE_BUTTON_GUIDE 660
+#define GUIDE_MESSAGE_BUTTON_CLOSE 661
+#define GUIDE_MESSAGE_BUTTON_NO_TIPS 662
+#define GUIDE_MESSAGE_TIPS_ARE_OFF 663
+#define GUIDE_MESSAGE_TEXT 700
+#define GUIDE_MESSAGES_PER_PAGE 20
+
+// The order is the priority. Shown ones are bits of `TIPS_SEEN`, so do not
+// change numbers.
+typedef enum GuideTip {
+    GUIDE_TIP_WOUNDED,
+    GUIDE_TIP_POISON,
+    GUIDE_TIP_TURN,
+    GUIDE_TIP_NO_AMMO,
+    GUIDE_TIP_NO_POINTS,
+    GUIDE_TIP_LEVEL,
+    GUIDE_TIP_REST,
+    GUIDE_TIP_ITEMS,
+    GUIDE_TIP_NEW_PLAYER,
+    GUIDE_TIP_COUNT,
+} GuideTip;
+
+typedef enum GuideFrm {
+    GUIDE_FRM_BACKGROUND,
+    GUIDE_FRM_BUTTON_UP,
+    GUIDE_FRM_BUTTON_DOWN,
+    GUIDE_FRM_COUNT,
+} GuideFrm;
+
+static MessageList guide_message_file;
+
+// When the last tip was closed.
+static unsigned int tip_time = 0;
+
+static bool load_messages()
+{
+    if (!message_init(&guide_message_file)) {
+        return false;
+    }
+
+    char path[COMPAT_MAX_PATH];
+    snprintf(path, sizeof(path), "%s%s", msg_path, "modptbr.msg");
+    if (!message_load(&guide_message_file, path)) {
+        message_exit(&guide_message_file);
+        return false;
+    }
+
+    return true;
+}
+
+static const char* find_message(int num)
+{
+    MessageListItem message;
+    message.num = num;
+    return message_search(&guide_message_file, &message) ? message.text : NULL;
+}
+
+// Copies one message, it is needed when messages are not loaded.
+static const char* get_text(int num, char* dest, size_t size)
+{
+    if (!load_messages()) {
+        return NULL;
+    }
+
+    const char* text = find_message(num);
+    if (text != NULL) {
+        snprintf(dest, size, "%s", text);
+    }
+    message_exit(&guide_message_file);
+    return text != NULL ? dest : NULL;
+}
+
+const char* guide_button_text()
+{
+    static char text[40];
+    return get_text(GUIDE_MESSAGE_TITLE, text, sizeof(text));
+}
+
+static bool is_tip_needed(int tip)
+{
+    static bool was_in_combat = false;
+    static unsigned int walk_time = 0;
+
+    int hits = critter_get_hits(obj_dude);
+    int max_hits = stat_level(obj_dude, STAT_MAXIMUM_HIT_POINTS);
+    int points = obj_dude->data.critter.combat.ap;
+    bool in_combat = isInCombat();
+
+    Object* item = NULL;
+    int hit_mode;
+    bool aiming;
+
+    switch (tip) {
+    case GUIDE_TIP_WOUNDED:
+        return in_combat && hits * 5 < max_hits * 2;
+    case GUIDE_TIP_POISON:
+        return critter_get_poison(obj_dude) > 0;
+    case GUIDE_TIP_TURN:
+        return in_combat;
+    case GUIDE_TIP_NO_AMMO:
+        return intface_get_current_item(&item) == 0
+            && item != NULL
+            && item_get_type(item) == ITEM_TYPE_WEAPON
+            && item_w_max_ammo(item) > 0
+            && item_w_curr_ammo(item) == 0;
+    case GUIDE_TIP_NO_POINTS:
+        return in_combat
+            && intface_get_attack(&hit_mode, &aiming) == 0
+            && item_w_mp_cost(obj_dude, hit_mode, aiming) > points;
+    case GUIDE_TIP_LEVEL:
+        return is_pc_flag(PC_FLAG_LEVEL_UP_AVAILABLE) && !in_combat;
+    case GUIDE_TIP_REST:
+        if (in_combat) {
+            was_in_combat = true;
+            return false;
+        }
+        return was_in_combat && hits * 5 < max_hits * 3;
+    case GUIDE_TIP_ITEMS:
+        // Let player look around first.
+        if (walk_time == 0) {
+            walk_time = get_time();
+        }
+        return gModSettings.highlight && !in_combat && elapsed_time(walk_time) > 45000;
+    }
+    return false;
+}
+
+// Makes the same card which describes skills in the character editor: paper in a
+// metal frame, with a title, a text and a picture. Everything is from the game,
+// it's cut from the window with perks.
+//
+// Returns window or -1.
+static int open_card(int tip)
+{
+    // skilldex.lst
+    static const int pictures[GUIDE_TIP_COUNT] = {
+        34, // firstaid.frm
+        11, // poisoned.frm
+        19, // actionpt.frm
+        28, // gunsml.frm
+        75, // bonusmve.frm
+        9, // levelnxt.frm
+        25, // healrate.frm
+        112, // scroungr.frm
+        3, // charisma.frm
+    };
+
+    char title[64];
+    char text[512];
+    if (get_text(GUIDE_MESSAGE_TIP + tip, title, sizeof(title)) == NULL
+        || get_text(GUIDE_MESSAGE_TIP_TEXT + tip, text, sizeof(text)) == NULL) {
+        return -1;
+    }
+
+    CacheEntry* frame_handle;
+    int frame_width;
+    int frame_height;
+    // perkwin.frm
+    unsigned char* frame = art_lock(art_id(OBJ_TYPE_INTERFACE, 86, 0, 0, 0), &frame_handle, &frame_width, &frame_height);
+    if (frame == NULL) {
+        return -1;
+    }
+
+    int win = -1;
+    CacheEntry* picture_handle;
+    int picture_width;
+    int picture_height;
+    unsigned char* picture = art_lock(art_id(OBJ_TYPE_SKILLDEX, pictures[tip], 0, 0, 0), &picture_handle, &picture_width, &picture_height);
+    if (picture != NULL
+        && frame_width == GUIDE_CARD_FRAME_WIDTH
+        && frame_height == GUIDE_CARD_FRAME_HEIGHT
+        && GUIDE_CARD_PICTURE_X + picture_width <= frame_width
+        && GUIDE_CARD_PICTURE_Y + picture_height <= frame_height) {
+        // The paper of the picture continues the paper of the window.
+        std::vector<unsigned char> source(frame, frame + frame_width * frame_height);
+        buf_to_buf(picture, picture_width, picture_height, picture_width, source.data() + frame_width * GUIDE_CARD_PICTURE_Y + GUIDE_CARD_PICTURE_X, frame_width);
+
+        // Without the list of perks and with less paper.
+        std::vector<int> columns;
+        std::vector<int> rows;
+        for (int x = 0; x < frame_width; x++) {
+            if (x < 4 || x >= 259) {
+                columns.push_back(x);
+            }
+        }
+        for (int y = 0; y < frame_height; y++) {
+            if (y < 22 || (y >= 58 && y < 184) || y >= 194) {
+                rows.push_back(y);
+            }
+        }
+
+        int width = (int)columns.size();
+        int height = (int)rows.size();
+        win = win_add(GUIDE_CARD_X, GUIDE_CARD_Y, width, height, 256, WINDOW_MODAL | WINDOW_DONT_MOVE_TOP);
+        if (win != -1) {
+            unsigned char* buf = win_get_buf(win);
+            for (int row = 0; row < height; row++) {
+                for (int column = 0; column < width; column++) {
+                    buf[width * row + column] = source[frame_width * rows[row] + columns[column]];
+                }
+            }
+
+            int old_font = text_curr();
+            int color = colorTable[0];
+            int text_x = GUIDE_CARD_TEXT_X;
+            int text_y = 25;
+            text_font(102);
+            text_to_buf(buf + width * text_y + text_x, title, width - text_x - 20, width, color | FONT_ALIGN_LEFT);
+            text_y += text_height() + 1;
+            buf_fill(buf + width * text_y + text_x, 138, 2, width, color);
+            text_y += 9;
+
+            // Empty place on the left side of the picture is used too.
+            int free_width = picture_width;
+            for (int row = 0; row < picture_height; row++) {
+                for (int column = 0; column < free_width; column++) {
+                    if (HighRGB(picture[picture_width * row + column]) < 2) {
+                        free_width = column;
+                    }
+                }
+            }
+            int text_width = 133 + std::max(free_width - 8, 0);
+
+            text_font(101);
+            char* paragraph = text;
+            while (paragraph != NULL) {
+                char* next = strchr(paragraph, '|');
+                if (next != NULL) {
+                    *next++ = '\0';
+                }
+
+                short beginnings[WORD_WRAP_MAX_COUNT];
+                short count;
+                if (word_wrap(paragraph, text_width, beginnings, &count) == 0) {
+                    for (int index = 0; index < count - 1; index++) {
+                        char* ending = paragraph + beginnings[index + 1];
+                        char ch = *ending;
+                        *ending = '\0';
+                        text_to_buf(buf + width * text_y + text_x, paragraph + beginnings[index], text_width, width, color);
+                        *ending = ch;
+                        text_y += text_height() + 1;
+                    }
+                }
+                text_y += 6;
+                paragraph = next;
+            }
+            if (text_y > height - 32) {
+                debug_printf("guide: no space for tip %d\n", tip);
+            }
+            text_font(old_font);
+        }
+    }
+
+    if (picture != NULL) {
+        art_ptr_unlock(picture_handle);
+    }
+    art_ptr_unlock(frame_handle);
+    return win;
+}
+
+// Buttons fill the whole row, place for them has rivets on both sides.
+static void draw_button_place(unsigned char* dest, int pitch, int width, int height, const unsigned char* src, int src_width)
+{
+    int side = std::min(src_width / 2, width / 2);
+    int middle = src_width - side * 2 > 8 ? src_width - side * 2 : src_width / 2;
+    for (int y = 0; y < height; y++) {
+        for (int x = 0; x < width; x++) {
+            int src_x;
+            if (x < side) {
+                src_x = x;
+            } else if (x >= width - side) {
+                src_x = src_width - (width - x);
+            } else {
+                src_x = (src_width - middle) / 2 + (x - side) % middle;
+            }
+            dest[pitch * y + x] = src[src_width * y + src_x];
+        }
+    }
+}
+
+// Shows the card and waits, returns message of the chosen button.
+static int show_card(int tip)
+{
+    static const int graphic_ids[3] = {
+        8, // lilredup.frm - little red button up
+        9, // lilreddn.frm - little red button down
+        209, // donebox.frm - place for a button
+    };
+
+    int button_messages[3];
+    int buttons_count = 0;
+    if (tip == GUIDE_TIP_NEW_PLAYER) {
+        button_messages[buttons_count++] = GUIDE_MESSAGE_BUTTON_GUIDE;
+    }
+    button_messages[buttons_count++] = GUIDE_MESSAGE_BUTTON_CLOSE;
+    button_messages[buttons_count++] = GUIDE_MESSAGE_BUTTON_NO_TIPS;
+
+    CacheEntry* handles[3];
+    unsigned char* graphics[3];
+    Size sizes[3];
+    for (int index = 0; index < 3; index++) {
+        graphics[index] = art_lock(art_id(OBJ_TYPE_INTERFACE, graphic_ids[index], 0, 0, 0), &(handles[index]), &(sizes[index].width), &(sizes[index].height));
+        if (graphics[index] == NULL) {
+            while (--index >= 0) {
+                art_ptr_unlock(handles[index]);
+            }
+            return -1;
+        }
+    }
+
+    int rc = -1;
+    int win = open_card(tip);
+    if (win != -1) {
+        bool bk_was_enabled = map_disable_bk_processes();
+        cycle_disable();
+        bool mouse_3d_was_on = gmouse_3d_is_on();
+        if (mouse_3d_was_on) {
+            gmouse_3d_off();
+        }
+        gmouse_set_cursor(MOUSE_CURSOR_ARROW);
+        ShadeScreen(false);
+
+        int width = win_width(win);
+        int height = win_height(win);
+        int place_height = std::min(sizes[2].height, GUIDE_CARD_BUTTON_HEIGHT);
+        int place_width = (width - 11 - 3 * (buttons_count - 1)) / buttons_count;
+        int y = height - place_height - 4;
+        unsigned char* buf = win_get_buf(win);
+        int old_font = text_curr();
+        text_font(103);
+        for (int index = 0; index < buttons_count; index++) {
+            char label[32];
+            if (get_text(button_messages[index], label, sizeof(label)) == NULL) {
+                continue;
+            }
+
+            int x = 6 + (place_width + 3) * index;
+            draw_button_place(buf + width * y + x, width, place_width, place_height, graphics[2], sizes[2].width);
+            text_to_buf(buf + width * (y + 3) + x + 30, label, place_width - 32, width, colorTable[18979] | FONT_ALIGN_LEFT);
+
+            int btn = win_register_button(win, x + 11, y + 4, sizes[0].width, sizes[0].height, -1, -1, -1, 500 + index, graphics[0], graphics[1], NULL, BUTTON_FLAG_TRANSPARENT);
+            if (btn != -1) {
+                win_button_set_label(btn, place_width - 16);
+                win_register_button_sound_func(btn, gsound_red_butt_press, gsound_red_butt_release);
+            }
+        }
+        text_font(old_font);
+        win_draw(win);
+        gsound_play_sfx_file("isdxxxx1");
+        debug_printf("guide: tip %d\n", tip);
+
+        // Keys which were pressed to skip a movie or to play do not close it.
+        kb_clear();
+        flush_input_buffer();
+        unsigned int start_time = 0;
+        for (int frame = 0; rc == -1; frame++) {
+            sharedFpsLimiter.mark();
+
+            int key_code = get_input();
+            // The first picture can take long.
+            if (frame < 3) {
+                start_time = get_time();
+            }
+            if (elapsed_time(start_time) >= 500) {
+                if (key_code >= 500 && key_code < 500 + buttons_count) {
+                    rc = button_messages[key_code - 500];
+                } else if (key_code == KEY_RETURN) {
+                    rc = button_messages[0];
+                } else if (key_code == KEY_ESCAPE || key_code == KEY_SPACE) {
+                    rc = GUIDE_MESSAGE_BUTTON_CLOSE;
+                }
+            }
+
+            if (key_code == KEY_F12) {
+                dump_screen();
+            }
+            if (game_user_wants_to_quit != 0) {
+                rc = GUIDE_MESSAGE_BUTTON_CLOSE;
+            }
+#ifdef FALLOUT_SELFTEST
+            if (getenv("SELFTEST") != NULL && frame > 3) {
+                rc = GUIDE_MESSAGE_BUTTON_CLOSE;
+            }
+#endif
+
+            renderPresent();
+            sharedFpsLimiter.throttle();
+        }
+
+        win_delete(win);
+        tile_refresh_display();
+        if (mouse_3d_was_on) {
+            gmouse_3d_on();
+        }
+        cycle_enable();
+        if (bk_was_enabled) {
+            map_enable_bk_processes();
+        }
+    }
+
+    for (int index = 0; index < 3; index++) {
+        art_ptr_unlock(handles[index]);
+    }
+    return rc;
+}
+
+static bool is_tip_new(int tip)
+{
+    return gModSettings.tips && (gModSettings.tipsSeen & (1 << tip)) == 0;
+}
+
+static void show_tip(int tip)
+{
+    int button = show_card(tip);
+
+    gModSettings.tipsSeen |= 1 << tip;
+    if (button == GUIDE_MESSAGE_BUTTON_NO_TIPS) {
+        gModSettings.tips = false;
+        char text[128];
+        if (get_text(GUIDE_MESSAGE_TIPS_ARE_OFF, text, sizeof(text)) != NULL) {
+            display_print(text);
+        }
+    }
+    modSettingsSave();
+    tip_time = get_time();
+
+    if (button == GUIDE_MESSAGE_BUTTON_GUIDE) {
+        guide_screen();
+    }
+}
+
+void guide_tell_new_player()
+{
+    if (is_tip_new(GUIDE_TIP_NEW_PLAYER)) {
+        show_tip(GUIDE_TIP_NEW_PLAYER);
+    }
+}
+
+void guide_check_tips()
+{
+    static unsigned int check_time = 0;
+
+    if (!gModSettings.tips || elapsed_time(check_time) < 500) {
+        return;
+    }
+    check_time = get_time();
+
+    // Do not stop the player in the middle of something.
+    if (!intface_is_enabled()
+        || intface_is_hidden()
+        || dialog_active()
+        || critter_is_dead(obj_dude)
+        || anim_busy(obj_dude)
+        || mouse_get_buttons() != 0
+        || game_user_wants_to_quit != 0) {
+        return;
+    }
+
+    bool is_forced = false;
+#ifdef FALLOUT_SELFTEST
+    // Shows all of them for pictures.
+    is_forced = getenv("SELFTEST_TIPS") != NULL;
+#endif
+
+    if (tip_time != 0 && elapsed_time(tip_time) < GUIDE_TIP_PAUSE && !is_forced) {
+        return;
+    }
+
+    for (int tip = 0; tip < GUIDE_TIP_COUNT; tip++) {
+        // Some of them count time, so always ask.
+        bool is_needed = is_tip_needed(tip) || is_forced;
+        if (is_needed && is_tip_new(tip)) {
+            show_tip(tip);
+            break;
+        }
+    }
+}
+
+static void draw_text(unsigned char* buf, int x, int y, int width, const char* text, int color)
+{
+    text_to_buf(buf + GUIDE_WINDOW_WIDTH * y + x, text, width, GUIDE_WINDOW_WIDTH, color);
+}
+
+// Returns `y` of the next line.
+static int draw_paragraph(unsigned char* buf, int x, int y, int width, int bottom, const char* message, int color)
+{
+    char text[512];
+    snprintf(text, sizeof(text), "%s", message);
+
+    short beginnings[WORD_WRAP_MAX_COUNT];
+    short count;
+    if (word_wrap(text, width, beginnings, &count) != 0) {
+        return y;
+    }
+
+    for (int index = 0; index < count - 1; index++) {
+        if (y + text_height() > bottom) {
+            debug_printf("guide: no space for \"%s\"\n", text + beginnings[index]);
+            break;
+        }
+
+        char* ending = text + beginnings[index + 1];
+        char ch = *ending;
+        *ending = '\0';
+        draw_text(buf, x, y, width, text + beginnings[index], color);
+        *ending = ch;
+        y += text_height() + 1;
+    }
+    return y;
+}
+
+static void restore_background(unsigned char* buf, unsigned char* background, int x, int y, int width, int height)
+{
+    int offset = GUIDE_WINDOW_WIDTH * y + x;
+    buf_to_buf(background + offset, width, height, GUIDE_WINDOW_WIDTH, buf + offset, GUIDE_WINDOW_WIDTH);
+}
+
+static void draw_page(int win, unsigned char* background, int page, int pages_count)
+{
+    int title_color = colorTable[29448]; // amber
+    int text_color = colorTable[992]; // bright green
+    int label_color = colorTable[576]; // green
+    int focus_color = colorTable[32747]; // light yellow
+    int focus_background = colorTable[256]; // very dark green
+    int panel_color = background[GUIDE_WINDOW_WIDTH * GUIDE_PANEL_Y + GUIDE_PANEL_X + 8];
+
+    unsigned char* buf = win_get_buf(win);
+    text_font(101);
+
+    restore_background(buf, background, GUIDE_PANEL_X, GUIDE_PANEL_Y, GUIDE_PANEL_WIDTH, GUIDE_PANEL_HEIGHT);
+    int y = GUIDE_TEXT_Y;
+    for (int index = 0; index < GUIDE_MESSAGES_PER_PAGE; index++) {
+        const char* text = find_message(GUIDE_MESSAGE_TEXT + GUIDE_MESSAGES_PER_PAGE * page + index);
+        if (text == NULL) {
+            break;
+        }
+
+        bool is_title = *text == '*';
+        if (is_title && index != 0) {
+            y += 9;
+        }
+        y = draw_paragraph(buf, GUIDE_TEXT_X, y, GUIDE_TEXT_WIDTH, GUIDE_TEXT_BOTTOM, is_title ? text + 1 : text, is_title ? title_color : text_color);
+        if (is_title) {
+            y += 2;
+        }
+    }
+
+    buf_fill(buf + GUIDE_WINDOW_WIDTH * GUIDE_LIST_Y + GUIDE_LIST_X, GUIDE_LIST_WIDTH, GUIDE_LIST_HEIGHT, GUIDE_WINDOW_WIDTH, panel_color);
+    for (int index = 0; index < pages_count; index++) {
+        int row_y = GUIDE_LIST_Y + 6 + GUIDE_ROW_HEIGHT * index;
+        if (index == page) {
+            buf_fill(buf + GUIDE_WINDOW_WIDTH * row_y + GUIDE_LIST_X + 6, GUIDE_LIST_WIDTH - 12, GUIDE_ROW_HEIGHT, GUIDE_WINDOW_WIDTH, focus_background);
+        }
+        draw_text(buf,
+            GUIDE_LIST_X + 14,
+            row_y + (GUIDE_ROW_HEIGHT - text_height()) / 2 + 1,
+            GUIDE_LIST_WIDTH - 28,
+            find_message(GUIDE_MESSAGE_SUBJECT + index),
+            index == page ? focus_color : label_color);
+    }
+
+    win_draw(win);
+}
+
+static int get_page_at(int pages_count, int x, int y)
+{
+    int row = y - GUIDE_LIST_Y - 6;
+    if (x < GUIDE_LIST_X || x >= GUIDE_LIST_X + GUIDE_LIST_WIDTH || row < 0 || row >= GUIDE_ROW_HEIGHT * pages_count) {
+        return -1;
+    }
+    return row / GUIDE_ROW_HEIGHT;
+}
+
+void guide_screen()
+{
+    static const int graphic_ids[GUIDE_FRM_COUNT] = {
+        237, // lsgame.frm - load/save game
+        8, // lilredup.frm - little red button up
+        9, // lilreddn.frm - little red button down
+    };
+
+    if (!load_messages()) {
+        return;
+    }
+
+    int pages_count = 0;
+    while (pages_count < GUIDE_MAX_PAGES && find_message(GUIDE_MESSAGE_SUBJECT + pages_count) != NULL) {
+        pages_count++;
+    }
+
+    const char* title = find_message(GUIDE_MESSAGE_TITLE);
+    const char* info = find_message(GUIDE_MESSAGE_INFO);
+    const char* labels[2] = { find_message(101), find_message(GUIDE_MESSAGE_KEYS) };
+    if (pages_count == 0 || title == NULL || info == NULL || labels[0] == NULL || labels[1] == NULL) {
+        message_exit(&guide_message_file);
+        return;
+    }
+
+    CacheEntry* handles[GUIDE_FRM_COUNT];
+    unsigned char* graphics[GUIDE_FRM_COUNT];
+    Size sizes[GUIDE_FRM_COUNT];
+    for (int index = 0; index < GUIDE_FRM_COUNT; index++) {
+        int fid = art_id(OBJ_TYPE_INTERFACE, graphic_ids[index], 0, 0, 0);
+        graphics[index] = art_lock(fid, &(handles[index]), &(sizes[index].width), &(sizes[index].height));
+        if (graphics[index] == NULL) {
+            while (--index >= 0) {
+                art_ptr_unlock(handles[index]);
+            }
+            message_exit(&guide_message_file);
+            return;
+        }
+    }
+
+    int window_x = (screenGetWidth() - GUIDE_WINDOW_WIDTH) / 2;
+    int window_y = (screenGetHeight() - GUIDE_WINDOW_HEIGHT) / 2;
+    int win = win_add(window_x, window_y, GUIDE_WINDOW_WIDTH, GUIDE_WINDOW_HEIGHT, 256, WINDOW_MODAL | WINDOW_DONT_MOVE_TOP);
+    if (win == -1) {
+        for (int index = 0; index < GUIDE_FRM_COUNT; index++) {
+            art_ptr_unlock(handles[index]);
+        }
+        message_exit(&guide_message_file);
+        return;
+    }
+
+    win_set_fixed_screen(win, GUIDE_WINDOW_HEIGHT);
+
+    int old_font = text_curr();
+    bool cursor_was_hidden = mouse_hidden();
+    if (cursor_was_hidden) {
+        mouse_show();
+    }
+    gmouse_set_cursor(MOUSE_CURSOR_ARROW);
+
+    unsigned char* buf = win_get_buf(win);
+    unsigned char* background = graphics[GUIDE_FRM_BACKGROUND];
+    memcpy(buf, background, GUIDE_WINDOW_WIDTH * GUIDE_WINDOW_HEIGHT);
+
+    text_font(103);
+    draw_text(buf, GUIDE_PANEL_X, 27, GUIDE_PANEL_WIDTH, title, colorTable[18979]);
+    for (int index = 0; index < 2; index++) {
+        int x = index == 0 ? 391 : 495;
+        draw_text(buf, x + 20, 348, 75, labels[index], colorTable[18979]);
+
+        // Done, all keys.
+        int btn = win_register_button(win,
+            x,
+            349,
+            sizes[GUIDE_FRM_BUTTON_DOWN].width,
+            sizes[GUIDE_FRM_BUTTON_DOWN].height,
+            -1,
+            -1,
+            -1,
+            500 + index,
+            graphics[GUIDE_FRM_BUTTON_UP],
+            graphics[GUIDE_FRM_BUTTON_DOWN],
+            NULL,
+            BUTTON_FLAG_TRANSPARENT);
+        if (btn != -1) {
+            win_button_set_label(btn, 82);
+            win_register_button_sound_func(btn, gsound_red_butt_press, gsound_red_butt_release);
+        }
+    }
+
+    text_font(101);
+    draw_paragraph(buf, GUIDE_INFO_X, GUIDE_INFO_Y, GUIDE_INFO_WIDTH, GUIDE_INFO_Y + 60, info, colorTable[992]);
+
+    static int page = 0;
+    page = std::min(page, pages_count - 1);
+    draw_page(win, background, page, pages_count);
+
+    bool done = false;
+    while (!done && game_user_wants_to_quit == 0) {
+        sharedFpsLimiter.mark();
+
+        int key_code = get_input();
+        convertMouseWheelToArrowKey(&key_code);
+
+        int new_page = page;
+        if ((mouse_get_buttons() & (MOUSE_EVENT_LEFT_BUTTON_DOWN | MOUSE_EVENT_LEFT_BUTTON_REPEAT)) == MOUSE_EVENT_LEFT_BUTTON_DOWN) {
+            int mouse_x;
+            int mouse_y;
+            mouse_get_position(&mouse_x, &mouse_y);
+            int page_at = get_page_at(pages_count, mouse_x - window_x, mouse_y - window_y);
+            if (page_at != -1) {
+                new_page = page_at;
+            }
+        }
+
+        switch (key_code) {
+        case 500:
+        case KEY_ESCAPE:
+        case KEY_RETURN:
+            done = true;
+            break;
+        case 501:
+        case KEY_F1:
+            game_help();
+            gmouse_set_cursor(MOUSE_CURSOR_ARROW);
+            break;
+        case KEY_ARROW_UP:
+        case KEY_ARROW_LEFT:
+            new_page = (page + pages_count - 1) % pages_count;
+            break;
+        case KEY_ARROW_DOWN:
+        case KEY_ARROW_RIGHT:
+            new_page = (page + 1) % pages_count;
+            break;
+        case KEY_F12:
+            dump_screen();
+            break;
+        }
+
+        if (new_page != page) {
+            page = new_page;
+            gsound_play_sfx_file("ib1p1xx1");
+            draw_page(win, background, page, pages_count);
+        }
+
+        renderPresent();
+        sharedFpsLimiter.throttle();
+    }
+
+    win_delete(win);
+    text_font(old_font);
+    if (cursor_was_hidden) {
+        mouse_hide();
+    }
+
+    for (int index = 0; index < GUIDE_FRM_COUNT; index++) {
+        art_ptr_unlock(handles[index]);
+    }
+    message_exit(&guide_message_file);
+}
+
+} // namespace fallout

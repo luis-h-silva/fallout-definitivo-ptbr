@@ -15,6 +15,7 @@
 #include "game/gconfig.h"
 #include "game/gmouse.h"
 #include "game/gsound.h"
+#include "game/guide.h"
 #include "game/intface.h"
 #include "game/item.h"
 #include "game/loadsave.h"
@@ -2199,6 +2200,7 @@ static int combat_input()
         } else {
             scripts_check_state_in_combat();
             game_handle_input(input, true);
+            guide_check_tips();
         }
 
         renderPresent();

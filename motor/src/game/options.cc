@@ -15,6 +15,7 @@
 #include "game/gmouse.h"
 #include "game/graphlib.h"
 #include "game/gsound.h"
+#include "game/guide.h"
 #include "game/loadsave.h"
 #include "game/message.h"
 #include "game/modopt.h"
@@ -38,7 +39,7 @@ namespace fallout {
 #define PREFERENCES_WINDOW_WIDTH 640
 #define PREFERENCES_WINDOW_HEIGHT 480
 
-#define OPTIONS_WINDOW_BUTTONS_COUNT 12
+#define OPTIONS_WINDOW_BUTTONS_COUNT 14
 #define PRIMARY_OPTION_VALUE_COUNT 4
 #define SECONDARY_OPTION_VALUE_COUNT 2
 
@@ -135,7 +136,6 @@ typedef struct PreferenceDescription {
 
 static int OptnStart();
 static int OptnEnd();
-static void ShadeScreen(bool a1);
 static int PrefStart();
 static void DoThing(int eventCode);
 static void UpdateThing(int index);
@@ -440,6 +440,8 @@ int do_options()
         if (keyCode == 505) {
             // PT-BR: settings of this version.
             mod_options_screen(false);
+        } else if (keyCode == 506 || keyCode == KEY_UPPERCASE_G || keyCode == KEY_LOWERCASE_G) {
+            guide_screen();
         } else if (showPreferences) {
             do_prefscreen();
         } else {
@@ -519,10 +521,12 @@ static int OptnStart()
         memcpy(opbtns[index], opbmp[cycle + 1], ginfo[OPTIONS_WINDOW_FRM_BUTTON_ON].width * ginfo[OPTIONS_WINDOW_FRM_BUTTON_ON].height);
     }
 
-    // PT-BR: one more button, background is extended with its own middle part.
+    // PT-BR: more buttons, background is extended with its own middle part.
     const char* modButtonText = mod_options_button_text(false);
+    const char* guideButtonText = guide_button_text();
+    int extraButtons = (modButtonText != NULL ? 1 : 0) + (guideButtonText != NULL ? 1 : 0);
     int buttonStep = ginfo[OPTIONS_WINDOW_FRM_BUTTON_ON].height + 3;
-    int windowHeight = ginfo[OPTIONS_WINDOW_FRM_BACKGROUND].height + (modButtonText != NULL ? buttonStep : 0);
+    int windowHeight = ginfo[OPTIONS_WINDOW_FRM_BACKGROUND].height + extraButtons * buttonStep;
 
     int optionsWindowX = (screenGetWidth() - ginfo[OPTIONS_WINDOW_FRM_BACKGROUND].width) / 2;
     int optionsWindowY = std::max((screenGetHeight() - windowHeight) / 2 - 60, 0);
@@ -557,34 +561,35 @@ static int OptnStart()
     gmouse_set_cursor(MOUSE_CURSOR_ARROW);
 
     winbuf = win_get_buf(optnwin);
-    if (modButtonText != NULL) {
-        int width = ginfo[OPTIONS_WINDOW_FRM_BACKGROUND].width;
-        int split = 128;
-        memcpy(winbuf, opbmp[OPTIONS_WINDOW_FRM_BACKGROUND], width * split);
-        memcpy(winbuf + width * split,
+    int width = ginfo[OPTIONS_WINDOW_FRM_BACKGROUND].width;
+    int split = 128;
+    memcpy(winbuf, opbmp[OPTIONS_WINDOW_FRM_BACKGROUND], width * split);
+    for (int index = 0; index < extraButtons; index++) {
+        memcpy(winbuf + width * (split + buttonStep * index),
             opbmp[OPTIONS_WINDOW_FRM_BACKGROUND] + width * (split - buttonStep),
-            width * (ginfo[OPTIONS_WINDOW_FRM_BACKGROUND].height - split + buttonStep));
-    } else {
-        memcpy(winbuf, opbmp[OPTIONS_WINDOW_FRM_BACKGROUND], ginfo[OPTIONS_WINDOW_FRM_BACKGROUND].width * ginfo[OPTIONS_WINDOW_FRM_BACKGROUND].height);
+            width * buttonStep);
     }
+    memcpy(winbuf + width * (split + buttonStep * extraButtons),
+        opbmp[OPTIONS_WINDOW_FRM_BACKGROUND] + width * split,
+        width * (ginfo[OPTIONS_WINDOW_FRM_BACKGROUND].height - split));
 
     text_font(103);
 
     int textY = (ginfo[OPTIONS_WINDOW_FRM_BUTTON_ON].height - text_height()) / 2 + 1;
     int buttonY = 17;
 
-    // Save, load, preferences, mod, exit, done.
-    static const int buttonKeyCodes[] = { 500, 501, 502, 505, 503, 504 };
+    // Save, load, preferences, mod, guide, exit, done.
+    static const int buttonKeyCodes[] = { 500, 501, 502, 505, 506, 503, 504 };
 
     for (int index = 0; index < OPTIONS_WINDOW_BUTTONS_COUNT; index += 2) {
         char text[128];
 
         int keyCode = buttonKeyCodes[index / 2];
-        if (keyCode == 505 && modButtonText == NULL) {
+        if ((keyCode == 505 && modButtonText == NULL) || (keyCode == 506 && guideButtonText == NULL)) {
             continue;
         }
 
-        const char* msg = keyCode == 505 ? modButtonText : getmsg(&optn_msgfl, &optnmesg, keyCode - 500);
+        const char* msg = keyCode == 505 ? modButtonText : keyCode == 506 ? guideButtonText : getmsg(&optn_msgfl, &optnmesg, keyCode - 500);
         strcpy(text, msg);
 
         int textX = (ginfo[OPTIONS_WINDOW_FRM_BUTTON_ON].width - text_width(text)) / 2;
@@ -833,7 +838,7 @@ int PauseWindow(bool is_world_map)
 }
 
 // 0x481E0C
-static void ShadeScreen(bool is_world_map)
+void ShadeScreen(bool is_world_map)
 {
     if (is_world_map) {
         mouse_hide();
@@ -843,7 +848,8 @@ static void ShadeScreen(bool is_world_map)
         mouse_hide();
         tile_refresh_display();
 
-        int windowWidth = 640;
+        // PT-BR: the map can be wider than the original.
+        int windowWidth = win_width(display_win);
         int windowHeight = win_height(display_win);
         unsigned char* windowBuffer = win_get_buf(display_win);
         grey_buf(windowBuffer, windowWidth, windowHeight, windowWidth);

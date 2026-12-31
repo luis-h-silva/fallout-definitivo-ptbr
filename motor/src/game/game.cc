@@ -70,7 +70,6 @@ namespace fallout {
 
 static int game_screendump(int width, int height, unsigned char* buffer, unsigned char* palette);
 static void game_unload_info();
-static void game_help();
 static int game_init_databases();
 static void game_splash_screen();
 
@@ -1101,9 +1100,12 @@ static void game_unload_info()
 }
 
 // 0x43D130
-static void game_help()
+void game_help()
 {
     bool isoWasEnabled = map_disable_bk_processes();
+
+    // PT-BR: can be opened from the guide too.
+    bool mouse3dWasOn = gmouse_3d_is_on();
     gmouse_3d_off();
 
     gmouse_set_cursor(MOUSE_CURSOR_NONE);
@@ -1173,7 +1175,9 @@ static void game_help()
         cycle_enable();
     }
 
-    gmouse_3d_on();
+    if (mouse3dWasOn) {
+        gmouse_3d_on();
+    }
 
     if (isoWasEnabled) {
         map_enable_bk_processes();

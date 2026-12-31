@@ -26,6 +26,8 @@ typedef struct ModSettings {
     bool autosave;
     bool highlight;
     bool skipIntro;
+    bool tips;
+    int tipsSeen;
     bool log;
 } ModSettings;
 

@@ -15,6 +15,7 @@
 #include "game/game.h"
 #include "game/gmouse.h"
 #include "game/gsound.h"
+#include "game/guide.h"
 #include "game/loadsave.h"
 #include "game/map.h"
 #include "game/message.h"
@@ -65,7 +66,9 @@ typedef enum ModOption {
     MOD_OPTION_HIGHLIGHT,
     MOD_OPTION_AUTOSAVE,
     MOD_OPTION_SKIP_INTRO,
+    MOD_OPTION_TIPS,
     MOD_OPTION_PREFERENCES,
+    MOD_OPTION_GUIDE,
     MOD_OPTION_COUNT,
 } ModOption;
 
@@ -166,6 +169,8 @@ static bool* get_flag(int option)
         return &(gModSettings.autosave);
     case MOD_OPTION_SKIP_INTRO:
         return &(gModSettings.skipIntro);
+    case MOD_OPTION_TIPS:
+        return &(gModSettings.tips);
     }
     return NULL;
 }
@@ -293,7 +298,7 @@ static void place_controls(Control* controls, int titles[2])
     int y = MOD_OPTIONS_TOP;
     for (int option = 0; option < MOD_OPTION_COUNT; option++) {
         Control* control = &(controls[option]);
-        control->type = option <= MOD_OPTION_SCALE ? CONTROL_LIST : (option == MOD_OPTION_PREFERENCES ? CONTROL_LINK : CONTROL_CHECK);
+        control->type = option <= MOD_OPTION_SCALE ? CONTROL_LIST : (option >= MOD_OPTION_PREFERENCES ? CONTROL_LINK : CONTROL_CHECK);
         control->visible = option != MOD_OPTION_MONITOR || get_choices_count(option) > 1;
         if (!control->visible) {
             continue;
@@ -326,7 +331,7 @@ static void place_controls(Control* controls, int titles[2])
         case CONTROL_LINK:
             set_rect(&(control->area), MOD_OPTIONS_LEFT, y, MOD_OPTIONS_WIDTH, MOD_OPTIONS_BOX_HEIGHT);
             control->box = control->area;
-            y += MOD_OPTIONS_BOX_HEIGHT;
+            y += MOD_OPTIONS_BOX_HEIGHT + 6;
             break;
         }
     }
@@ -776,9 +781,17 @@ void mod_options_screen(bool from_main_menu)
             } else if (controls[selected].type == CONTROL_CHECK) {
                 bool* flag = get_flag(selected);
                 *flag = !*flag;
+                if (selected == MOD_OPTION_TIPS && *flag) {
+                    // Show all of them again.
+                    gModSettings.tipsSeen = 0;
+                }
                 apply_settings();
             } else {
-                show_preferences(from_main_menu);
+                if (selected == MOD_OPTION_GUIDE) {
+                    guide_screen();
+                } else {
+                    show_preferences(from_main_menu);
+                }
                 gmouse_set_cursor(MOUSE_CURSOR_ARROW);
             }
             redraw = true;

@@ -2,6 +2,11 @@
 
 ## Próxima versão
 
+### Guia e dicas
+- Guia do jogo com seis páginas: primeiros passos, botões e teclas, luta, personagem, viagem e o que o mod acrescenta. Fica no menu do ESC, nas opções do mod e no convite que aparece em jogo novo.
+- Dicas durante a partida, no papel com o desenho do Vault Boy do próprio jogo. Cada uma aparece uma vez, na primeira hora em que serve: item no chão, luta, nível novo, vida baixa e outras.
+- A dica pausa o jogo, fica no canto de cima, à esquerda, e fecha no botão ou com ENTER, ESC ou ESPAÇO. Dá para desligar na própria dica ou nas opções do mod.
+
 ### Luta
 - O personagem podia ficar sem a arma na mão depois de trocar de mão (B) no meio de um tiro, desvio ou queda. O clique para atirar não fazia nada, e só golpe corpo a corpo funcionava. Agora o jogo confere a mão antes de cada ataque e corrige sozinho.
 
@@ -21,6 +26,13 @@
 - O salvamento automático aparece na lista como "SALVAMENTO AUTOMÁTICO", e quem joga sem escolher nome aparece como "Sem nome".
 - "IMPRIMIR", na ficha do personagem, agora é "EXPORTAR", e a lista não mostra mais os arquivos do mod.
 - Milhar com ponto na ficha: "1.000".
+- "Perguntar sobre" também aceita em português os assuntos que só existiam em inglês com quatro personagens do Hub: mercado, mercadores, comerciantes, caravana, loja, casa noturna, submundo. Os nomes originais continuam valendo.
+- As seis falas do Gizmo ao fugir de uma luta apareciam em inglês.
+- Sem o HD, o painel mostra "PA" (pontos de ação), e não mais "AP".
+
+### Telas
+- A pausa (CTRL+P) e o menu do ESC escurecem o mapa inteiro. Antes, só os primeiros 640 pontos da largura.
+- Sem a arte em alta resolução, o botão SAIR do menu principal ficava fora da placa.
 
 ### Desempenho
 - Créditos e vídeos sem o HD, ou com placa de vídeo que não aguenta o HD: só o pedaço da imagem que mudou é recalculado. Os créditos ficaram 50% mais rápidos nos testes, com imagem idêntica.

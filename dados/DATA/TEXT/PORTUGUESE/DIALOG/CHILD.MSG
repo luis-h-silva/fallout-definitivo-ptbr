@@ -69,3 +69,7 @@
 {1123}{}{O papai fica falando pra gente brincar lá.}
 {1124}{}{Área de gente grande.}
 {1125}{}{Área de gente grande.}
+
+# PT-BR: assuntos do Perguntar sobre em portugues (os originais continuam valendo)
+{1026}{}{Centro}
+{1126}{}{Área de gente grande.}

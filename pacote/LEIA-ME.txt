@@ -37,7 +37,7 @@ Tudo fica numa tela só, dentro do jogo:
  - durante a partida, tecla O (ou ESC) e depois MOD PT-BR.
 Modo de tela (tela cheia sem moldura, janela sem moldura ou janela), monitor,
 tamanho da imagem, imagem em HD, textos realçados, destaque de itens,
-salvamento automático, abertura e as preferências normais do jogo.
+salvamento automático, dicas, abertura e as preferências normais do jogo.
 
 Alt+Enter troca entre tela cheia e janela a qualquer momento.
 
@@ -81,6 +81,10 @@ Conforto
  - Salva sozinho no espaço 10 ao entrar num mapa novo. Nunca sobrescreve
    um jogo que você salvou.
  - F6 salva rápido, F7 carrega rápido (já existiam no original).
+ - Guia do jogo para quem está começando: ESC, depois GUIA (ou tecla G no
+   mesmo menu).
+ - Dicas durante a partida. O jogo pausa enquanto a dica está na tela. Para
+   desligar: botão SEM DICAS, ou Dicas durante o jogo nos ajustes do mod.
 
 Som
  - Volta a tocar em placas e fones 5.1, onde a versão comunitária ficava muda.

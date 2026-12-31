@@ -41,8 +41,9 @@ if __name__=='__main__':
             chars.update(open(p[k],'rb').read()); continue
         E,ee=parse(e[k]); P,pe=parse(p[k])
         if pe: print('ERRO',k,pe[:3]); st['erro']+=1
-        dE=collections.OrderedDict(); [dE.setdefault(int(re.sub(rb'\D',b'',a[0]) or -1),a) for a in E]
-        dP=collections.OrderedDict(); [dP.setdefault(int(re.sub(rb'\D',b'',a[0]) or -1),a) for a in P]
+        # número repetido: vale o último, como no jogo. "#" na frente não esconde a linha
+        dE={int(re.sub(rb'\D',b'',a[0]) or -1):a for a in E}
+        dP={int(re.sub(rb'\D',b'',a[0]) or -1):a for a in P}
         m=[x for x in dE if x not in dP]; s=[x for x in dP if x not in dE]
         if m or s: print('CHAVES',k,'faltam',m[:15],'sobram',s[:15]); st['chaves']+=1
         for n in dP:
@@ -52,5 +53,6 @@ if __name__=='__main__':
                 if dE[n][1].upper()!=dP[n][1].upper(): print('SOM',k,n,dE[n][1],dP[n][1]); st['som']+=1
                 a,b=ph.findall(dE[n][2]),ph.findall(t)
                 if a!=b: print('MARCADOR',k,n,a,b,dE[n][2][:70],'|',t[:70].decode('cp1252')); st['marc']+=1
+                if t.strip() and t==dE[n][2] and len(re.findall(rb'[A-Za-z]{3,}',t))>2: print('INGLES',k,n,t[:70].decode('cp1252')); st['ingles']+=1
                 if dE[n][2].strip() and not t.strip(): print('VAZIO',k,n,dE[n][2][:60]); st['vazio']+=1
     print(dict(st)); hi=''.join(sorted(bytes([c]).decode('cp1252','replace') for c in chars if c>=0x80)); print('nao-ascii usados:',hi)
