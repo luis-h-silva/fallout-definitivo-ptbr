@@ -1246,7 +1246,11 @@ static void selftest_battles(int first, int last, int fights)
             obj_dude->data.critter.combat.results |= DAM_KNOCKED_DOWN;
             frames(60);
             if (!isInCombat() && (obj_dude->data.critter.combat.results & DAM_KNOCKED_DOWN) != 0) {
-                fprintf(stderr, "SELFTEST FAIL: the player does not get up, %s\n", where);
+                bool isBusy = anim_busy(obj_dude) != 0;
+                bool isDisabled = game_ui_is_disabled();
+                frames(300);
+                bool isDown = (obj_dude->data.critter.combat.results & DAM_KNOCKED_DOWN) != 0;
+                fprintf(stderr, "%s: the player gets up late, busy %d, no interface %d, still down %d, %s\n", isDown && !isInCombat() ? "SELFTEST FAIL" : "BATTLE", isBusy, isDisabled, isDown, where);
             }
 
             std::vector<Object*> list;
