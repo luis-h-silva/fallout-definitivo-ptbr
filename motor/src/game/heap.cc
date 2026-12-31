@@ -6,6 +6,7 @@
 
 #include "plib/gnw/debug.h"
 #include "plib/gnw/memory.h"
+#include "plib/gnw/textmap.h"
 
 namespace fallout {
 
@@ -1062,6 +1063,8 @@ static bool heap_find_free_block(Heap* heap, int size, void** blockPtr, int a4)
         int freeBlockSize = freeBlockHeader->size;
 
         memcpy(freeBlock, moveableBlock, moveableBlockSize + HEAP_BLOCK_OVERHEAD_SIZE);
+        textMapForget(freeBlock, moveableBlockSize + HEAP_BLOCK_OVERHEAD_SIZE);
+        textMapForget(moveableBlock, moveableBlockSize + HEAP_BLOCK_OVERHEAD_SIZE);
         heap->handles[freeBlockHeader->handle_index].data = freeBlock;
 
         // Calculate remaining size of the free block after moving.

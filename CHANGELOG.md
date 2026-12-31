@@ -14,6 +14,7 @@
 
 ### Textos em HD
 - Ao trocar de mão (B) ou de ataque (N), o nome do ataque anterior ficava por baixo do novo, e "DESARMADO" aparecia embaralhado. O mesmo podia acontecer em outras telas que trocam de imagem.
+- Quando o jogo descarregava uma imagem da memória, as letras dela podiam aparecer misturadas em outra.
 - Com o botão da arma apertado, o nome e o custo do ataque voltavam para a letra antiga.
 - Um pontinho amarelo ao lado do custo em pontos de ação era um pedaço do número vizinho. O defeito era do original.
 - Números e letras que mudam na tela não se misturam mais com os antigos: idade, atributos, pontos de perícia e contadores.

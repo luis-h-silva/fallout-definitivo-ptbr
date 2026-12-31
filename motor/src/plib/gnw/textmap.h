@@ -105,6 +105,10 @@ void textMapCopy(const unsigned char* src, int srcPitch, int width, int height, 
 // Should be called when everything in the area is erased.
 void textMapErase(const unsigned char* buf, int width, int height, int pitch);
 
+// Should be called when these bytes are used for something else: texts of the
+// old picture would be copied together with the new one.
+void textMapForget(const void* data, size_t size);
+
 // Should be called after the outline is drawn around everything in the buffer.
 void textMapOutline(const unsigned char* buf, int width, int height, int pitch);
 

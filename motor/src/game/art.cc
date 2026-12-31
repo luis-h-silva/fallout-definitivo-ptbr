@@ -19,6 +19,7 @@
 #include "plib/gnw/debug.h"
 #include "plib/gnw/grbuf.h"
 #include "plib/gnw/memory.h"
+#include "plib/gnw/textmap.h"
 #ifdef FALLOUT_SELFTEST
 #include "selftest.h"
 #endif
@@ -985,6 +986,7 @@ int art_data_load(int fid, int* sizePtr, unsigned char* data)
 
     char* artFileName = art_get_name(fid);
     if (artFileName != NULL) {
+        textMapForget(data, *sizePtr);
         if (load_frame_into(artFileName, data) == 0) {
             *sizePtr = artGetDataSize((Art*)data);
             result = 0;

@@ -30,6 +30,7 @@ O robô roda com verificação de memória. Resultado: nenhum crash, nenhum trav
 | Média | Conversas de quem joga sem nome | "Eu sou None", como no original em inglês. Agora é "Eu sou Viajante", e a revisão da conversa mostra "Você". |
 | Média | Painel sem o HD | "AP", em inglês, em vez de "PA". |
 | Média | Painel, ao trocar de mão (B) ou de ataque (N) | O nome do ataque anterior ficava por baixo do novo, e "DESARMADO" aparecia embaralhado. O robô não via isso, foi achado jogando. Agora ele conta as letras do painel a cada passo. |
+| Baixa | Letras em HD de imagens descarregadas | A marca da letra continuava na memória e passava para a imagem que ocupasse o lugar. Achado pela conferência nova do painel. |
 | Baixa | Paredes perto da luz | Cada pedaço de parede tinha uma luz só, e um trecho iluminado virava um quadrado claro. Achado jogando. O defeito era do original. |
 | Baixa | Custo do ataque no painel | Um pontinho amarelo ao lado do número. O defeito era do original. |
 | Baixa | Pausa (CTRL+P) e menu do ESC | Em telas largas, só parte do mapa escurecia. |

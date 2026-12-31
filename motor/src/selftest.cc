@@ -75,6 +75,9 @@ static char where[256] = "start";
 static long inputs = 0;
 // See `textMapGetPile`.
 static int worstPile = 0;
+// See `intface_get_texts_count`.
+static const int maxPanelTexts = 3;
+static int worstPanelTexts = 0;
 static long phaseInputs = 0;
 static std::set<std::pair<int, int>> linesSeen;
 static std::map<std::pair<int, int>, std::string> linesMissing;
@@ -388,11 +391,10 @@ static int selftest_choose_input(int keyCode)
     }
     // Names of old attacks stay under the new one when the button is cleaned in
     // a wrong way.
-    static int worstTexts = 3;
-    int texts = intface_get_texts_count();
-    if (texts > worstTexts) {
-        fprintf(stderr, "SELFTEST FAIL %d texts on the item button, %s\n", texts, where);
-        worstTexts = texts;
+    int panelTexts = intface_get_texts_count();
+    if (panelTexts > worstPanelTexts) {
+        worstPanelTexts = panelTexts;
+        if (panelTexts > maxPanelTexts) fprintf(stderr, "SELFTEST FAIL %d texts on the item button, %s\n", panelTexts, where);
     }
     phaseInputs++;
 
@@ -1319,7 +1321,7 @@ int selftest_main()
         }
         fprintf(stderr, "SELFTEST DONE tour %s seed %d inputs %ld lines %d missing %d\n", getenv("SELFTEST_TOUR"), seed, inputs, (int)linesSeen.size(), (int)linesMissing.size());
         fflush(stderr);
-        _Exit(0);
+        _Exit(worstPile <= 50 && worstPanelTexts <= maxPanelTexts ? 0 : 1);
     }
     if (getenv("SELFTEST_INTERRUPT") != NULL) {
         gModSettings.autosave = false;
@@ -1443,7 +1445,7 @@ int selftest_main()
     fprintf(stderr, "HAND errors %d\n", handErrors);
     fprintf(stderr, "SELFTEST DONE seed %d maps %d failures %d conversations %d saves %d inputs %ld lines %d missing %d\n", seed, tested, failures, conversations, saves, inputs, (int)linesSeen.size(), (int)linesMissing.size());
     fflush(stderr);
-    _Exit(tested > 0 && failures == 0 && handErrors == 0 && worstPile <= 50 ? 0 : 1);
+    _Exit(tested > 0 && failures == 0 && handErrors == 0 && worstPile <= 50 && worstPanelTexts <= maxPanelTexts ? 0 : 1);
 }
 
 } // namespace fallout

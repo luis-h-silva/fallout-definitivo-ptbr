@@ -702,6 +702,12 @@ void textMapErase(const unsigned char* buf, int width, int height, int pitch)
     }
 }
 
+void textMapForget(const void* data, size_t size)
+{
+    uintptr_t area = (uintptr_t)data;
+    gTextMap.erase(gTextMap.lower_bound(area), gTextMap.lower_bound(area + size));
+}
+
 void textMapOutline(const unsigned char* buf, int width, int height, int pitch)
 {
     if (gTextMap.empty()) {
