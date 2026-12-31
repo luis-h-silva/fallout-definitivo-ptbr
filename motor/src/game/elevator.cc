@@ -478,7 +478,12 @@ static int elevator_start(int elevator)
     }
 
     win_buf = win_get_buf(elev_win);
-    memcpy(win_buf, (unsigned char*)grphbmp[ELEVATOR_FRM_BACKGROUND], GInfo[ELEVATOR_FRM_BACKGROUND].width * GInfo[ELEVATOR_FRM_BACKGROUND].height);
+    buf_to_buf((unsigned char*)grphbmp[ELEVATOR_FRM_BACKGROUND],
+        GInfo[ELEVATOR_FRM_BACKGROUND].width,
+        GInfo[ELEVATOR_FRM_BACKGROUND].height,
+        GInfo[ELEVATOR_FRM_BACKGROUND].width,
+        win_buf,
+        GInfo[ELEVATOR_FRM_BACKGROUND].width);
 
     if (grphbmp[ELEVATOR_FRM_PANEL] != ELEVATOR_BACKGROUND_NULL) {
         buf_to_buf((unsigned char*)grphbmp[ELEVATOR_FRM_PANEL],

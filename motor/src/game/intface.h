@@ -60,6 +60,19 @@ int intface_toggle_item_state();
 void intface_use_item();
 int intface_is_item_right_hand();
 int intface_get_current_item(Object** itemPtr);
+
+// Parts of the panel, see `intface_mark`.
+#define INTERFACE_MARK_INVENTORY 0x01
+#define INTERFACE_MARK_POINTS 0x02
+#define INTERFACE_MARK_ITEM 0x04
+#define INTERFACE_MARK_CHARACTER 0x08
+
+// Draws bright frames around parts of the panel or removes them.
+void intface_mark(int parts, bool on);
+
+// The number of HD texts on the item button, there are three at most: the name
+// of the attack, `PA` and its cost.
+int intface_get_texts_count();
 int intface_update_ammo_lights();
 void intface_end_window_open(bool animated);
 void intface_end_window_close(bool animated);

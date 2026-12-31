@@ -3,6 +3,8 @@
 #include <stdio.h>
 #include <string.h>
 
+#include <vector>
+
 #include <algorithm>
 
 #include "game/anim.h"
@@ -637,8 +639,8 @@ int intface_init()
         return intface_fatal_error(-1);
     }
 
-    memcpy(itemButtonUp, itemButtonUpBlank, sizeof(itemButtonUp));
-    memcpy(itemButtonDown, itemButtonDownBlank, sizeof(itemButtonDown));
+    buf_to_buf(itemButtonUpBlank, 188, 67, 188, itemButtonUp, 188);
+    buf_to_buf(itemButtonDownBlank, 188, 67, 188, itemButtonDown, 188);
 
     itemButton = win_register_button(interfaceWindow, 267 + gInterfaceBarContentOffset, 26, 188, 67, -1, -1, -1, -20, itemButtonUp, itemButtonDown, NULL, BUTTON_FLAG_TRANSPARENT);
     if (itemButton == -1) {
@@ -1542,6 +1544,60 @@ int intface_is_item_right_hand()
     return itemCurrentItem;
 }
 
+int intface_get_texts_count()
+{
+    return std::max(textMapGetCount(itemButtonUp, sizeof(itemButtonUp)), textMapGetCount(itemButtonDown, sizeof(itemButtonDown)));
+}
+
+void intface_mark(int parts, bool on)
+{
+    static const int areas[4][4] = {
+        { 211, 41, 32, 21 }, // inventory button
+        { 314, 12, 94, 9 }, // action points
+        { 267, 26, 188, 67 }, // item
+        { 526, 59, 41, 19 }, // character button
+    };
+    // Four thin windows around a part, buttons can not cover them.
+    static int windows[4][4];
+    static bool shown[4];
+
+    if (interfaceWindow == -1) {
+        return;
+    }
+
+    Rect bar;
+    win_get_rect(interfaceWindow, &bar);
+
+    for (int index = 0; index < 4; index++) {
+        if ((parts & (1 << index)) == 0 || on == shown[index]) {
+            continue;
+        }
+
+        shown[index] = on;
+        if (!on) {
+            for (int side = 0; side < 4; side++) {
+                win_delete(windows[index][side]);
+            }
+            continue;
+        }
+
+        int x = bar.ulx + areas[index][0] + gInterfaceBarContentOffset - 2;
+        int y = bar.uly + areas[index][1] - 2;
+        int width = areas[index][2] + 4;
+        int height = areas[index][3] + 4;
+        int sides[4][4] = {
+            { x, y, width, 2 },
+            { x, y + height - 2, width, 2 },
+            { x, y + 2, 2, height - 4 },
+            { x + width - 2, y + 2, 2, height - 4 },
+        };
+        for (int side = 0; side < 4; side++) {
+            windows[index][side] = win_add(sides[side][0], sides[side][1], sides[side][2], sides[side][3], colorTable[32747], WINDOW_MOVE_ON_TOP);
+            win_draw(windows[index][side]);
+        }
+    }
+}
+
 // 0x454F1C
 int intface_get_current_item(Object** itemPtr)
 {
@@ -1759,6 +1815,26 @@ static int intface_init_items()
     return 0;
 }
 
+// PT-BR: same as `dark_trans_buf_to_buf` for a part of the picture `data`, but
+// HD texts are copied too: names had old letters while the button was pressed.
+static void drawPressedLabel(unsigned char* data, int width, int height, int x, int partWidth, int partHeight, unsigned char* dest, int destX, int destY, int destPitch, int light)
+{
+    unsigned char colors[256];
+    colors[0] = 0;
+    for (int color = 1; color < 256; color++) {
+        colors[color] = color < 0xE5 ? intensityColorTable[color][light >> 9] : color;
+    }
+
+    std::vector<unsigned char> pressed(width * height);
+    for (int index = 0; index < width * height; index++) {
+        pressed[index] = colors[data[index]];
+    }
+
+    textMapRecolor(data, width, width, height, pressed.data(), colors);
+    trans_buf_to_buf(pressed.data() + x, partWidth, partHeight, width, dest + destPitch * destY + destX, destPitch);
+    textMapErase(pressed.data(), width, height, width);
+}
+
 // 0x455470
 static int intface_redraw_items()
 {
@@ -1772,8 +1848,10 @@ static int intface_redraw_items()
     int actionPoints = -1;
 
     if (itemState->isDisabled == 0) {
-        memcpy(itemButtonUp, itemButtonUpBlank, sizeof(itemButtonUp));
-        memcpy(itemButtonDown, itemButtonDownBlank, sizeof(itemButtonDown));
+        // PT-BR: these used to be `memcpy`, the names of the other hand and of
+        // the other attack stayed in the list of HD texts.
+        buf_to_buf(itemButtonUpBlank, 188, 67, 188, itemButtonUp, 188);
+        buf_to_buf(itemButtonDownBlank, 188, 67, 188, itemButtonDown, 188);
 
         if (itemState->isWeapon == 0) {
             int fid;
@@ -1795,7 +1873,7 @@ static int intface_redraw_items()
                     int height = art_frame_length(useTextFrm, 0, 0);
                     unsigned char* data = art_frame_data(useTextFrm, 0, 0);
                     trans_buf_to_buf(data, width, height, width, itemButtonUp + 188 * 7 + 181 - width, 188);
-                    dark_trans_buf_to_buf(data, width, height, width, itemButtonDown, 181 - width + 1, 5, 188, 59641);
+                    drawPressedLabel(data, width, height, 0, width, height, itemButtonDown, 181 - width + 1, 5, 188, 59641);
                     art_ptr_unlock(useTextFrmHandle);
                 }
 
@@ -1886,7 +1964,7 @@ static int intface_redraw_items()
                     int height = art_frame_length(primaryFrm, 0, 0);
                     unsigned char* data = art_frame_data(primaryFrm, 0, 0);
                     trans_buf_to_buf(data, width, height, width, itemButtonUp + 188 * 7 + 181 - width, 188);
-                    dark_trans_buf_to_buf(data, width, height, width, itemButtonDown, 181 - width + 1, 5, 188, 59641);
+                    drawPressedLabel(data, width, height, 0, width, height, itemButtonDown, 181 - width + 1, 5, 188, 59641);
                     art_ptr_unlock(primaryFrmHandle);
                 }
             }
@@ -1912,7 +1990,7 @@ static int intface_redraw_items()
                 height -= 2;
             }
 
-            dark_trans_buf_to_buf(data, width, height, width, itemButtonDown, 7 + 1, v29, 188, 59641);
+            drawPressedLabel(data, width, art_frame_length(art, 0, 0), 0, width, height, itemButtonDown, 7 + 1, v29, 188, 59641);
             art_ptr_unlock(handle);
 
             int offset = width + 7;
@@ -1925,21 +2003,22 @@ static int intface_redraw_items()
                 height = art_frame_length(art, 0, 0);
                 data = art_frame_data(art, 0, 0);
 
-                trans_buf_to_buf(data + actionPoints * 10, 10, height, width, itemButtonUp + 188 * (60 - height) + 7 + offset, 188);
+                // PT-BR: was 10 pixels wide, the last one is from the next number.
+                trans_buf_to_buf(data + actionPoints * 10, 9, height, width, itemButtonUp + 188 * (60 - height) + 7 + offset, 188);
 
                 int v40 = 60 - height - 2;
                 if (v40 < 0) {
                     v40 = 0;
                     height -= 2;
                 }
-                dark_trans_buf_to_buf(data + actionPoints * 10, 10, height, width, itemButtonDown, offset + 7 + 1, v40, 188, 59641);
+                drawPressedLabel(data, width, art_frame_length(art, 0, 0), actionPoints * 10, 9, height, itemButtonDown, offset + 7 + 1, v40, 188, 59641);
 
                 art_ptr_unlock(handle);
             }
         }
     } else {
-        memcpy(itemButtonUp, itemButtonDisabled, sizeof(itemButtonUp));
-        memcpy(itemButtonDown, itemButtonDisabled, sizeof(itemButtonDown));
+        buf_to_buf(itemButtonDisabled, 188, 67, 188, itemButtonUp, 188);
+        buf_to_buf(itemButtonDisabled, 188, 67, 188, itemButtonDown, 188);
     }
 
     if (itemState->itemFid != -1) {
@@ -2486,7 +2565,7 @@ static int construct_box_bar_win()
 
         int color = indicator->isBad ? colorTable[31744] : colorTable[992];
 
-        memcpy(indicator->data, indicatorBoxFrmData, INDICATOR_BOX_WIDTH * INDICATOR_BOX_HEIGHT);
+        buf_to_buf(indicatorBoxFrmData, INDICATOR_BOX_WIDTH, INDICATOR_BOX_HEIGHT, INDICATOR_BOX_WIDTH, indicator->data, INDICATOR_BOX_WIDTH);
 
         // NOTE: For unknown reason it uses 24 as a height of the box to center
         // the title. One explanation is that these boxes were redesigned, but

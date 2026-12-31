@@ -563,15 +563,21 @@ static int OptnStart()
     winbuf = win_get_buf(optnwin);
     int width = ginfo[OPTIONS_WINDOW_FRM_BACKGROUND].width;
     int split = 128;
-    memcpy(winbuf, opbmp[OPTIONS_WINDOW_FRM_BACKGROUND], width * split);
+    buf_to_buf(opbmp[OPTIONS_WINDOW_FRM_BACKGROUND], width, split, width, winbuf, width);
     for (int index = 0; index < extraButtons; index++) {
-        memcpy(winbuf + width * (split + buttonStep * index),
-            opbmp[OPTIONS_WINDOW_FRM_BACKGROUND] + width * (split - buttonStep),
-            width * buttonStep);
+        buf_to_buf(opbmp[OPTIONS_WINDOW_FRM_BACKGROUND] + width * (split - buttonStep),
+            width,
+            buttonStep,
+            width,
+            winbuf + width * (split + buttonStep * index),
+            width);
     }
-    memcpy(winbuf + width * (split + buttonStep * extraButtons),
-        opbmp[OPTIONS_WINDOW_FRM_BACKGROUND] + width * split,
-        width * (ginfo[OPTIONS_WINDOW_FRM_BACKGROUND].height - split));
+    buf_to_buf(opbmp[OPTIONS_WINDOW_FRM_BACKGROUND] + width * split,
+        width,
+        ginfo[OPTIONS_WINDOW_FRM_BACKGROUND].height - split,
+        width,
+        winbuf + width * (split + buttonStep * extraButtons),
+        width);
 
     text_font(103);
 
@@ -723,9 +729,12 @@ int PauseWindow(bool is_world_map)
     }
 
     unsigned char* windowBuffer = win_get_buf(window);
-    memcpy(windowBuffer,
-        frmData[PAUSE_WINDOW_FRM_BACKGROUND],
-        frmSizes[PAUSE_WINDOW_FRM_BACKGROUND].width * frmSizes[PAUSE_WINDOW_FRM_BACKGROUND].height);
+    buf_to_buf(frmData[PAUSE_WINDOW_FRM_BACKGROUND],
+        frmSizes[PAUSE_WINDOW_FRM_BACKGROUND].width,
+        frmSizes[PAUSE_WINDOW_FRM_BACKGROUND].height,
+        frmSizes[PAUSE_WINDOW_FRM_BACKGROUND].width,
+        windowBuffer,
+        frmSizes[PAUSE_WINDOW_FRM_BACKGROUND].width);
 
     trans_buf_to_buf(frmData[PAUSE_WINDOW_FRM_DONE_BOX],
         frmSizes[PAUSE_WINDOW_FRM_DONE_BOX].width,
@@ -994,9 +1003,12 @@ static int PrefStart()
     win_set_fixed_screen(prfwin, PREFERENCES_WINDOW_HEIGHT);
 
     prefbuf = win_get_buf(prfwin);
-    memcpy(prefbuf,
-        prfbmp[PREFERENCES_WINDOW_FRM_BACKGROUND],
-        ginfo2[PREFERENCES_WINDOW_FRM_BACKGROUND].width * ginfo2[PREFERENCES_WINDOW_FRM_BACKGROUND].height);
+    buf_to_buf(prfbmp[PREFERENCES_WINDOW_FRM_BACKGROUND],
+        ginfo2[PREFERENCES_WINDOW_FRM_BACKGROUND].width,
+        ginfo2[PREFERENCES_WINDOW_FRM_BACKGROUND].height,
+        ginfo2[PREFERENCES_WINDOW_FRM_BACKGROUND].width,
+        prefbuf,
+        ginfo2[PREFERENCES_WINDOW_FRM_BACKGROUND].width);
 
     text_font(104);
 

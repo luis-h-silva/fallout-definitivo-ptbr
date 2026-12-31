@@ -1444,7 +1444,7 @@ static int LSGameStart(int windowType)
     win_set_fixed_screen(lsgwin, LS_WINDOW_HEIGHT);
 
     lsgbuf = win_get_buf(lsgwin);
-    memcpy(lsgbuf, lsbmp[LOAD_SAVE_FRM_BACKGROUND], LS_WINDOW_WIDTH * LS_WINDOW_HEIGHT);
+    buf_to_buf(lsbmp[LOAD_SAVE_FRM_BACKGROUND], LS_WINDOW_WIDTH, LS_WINDOW_HEIGHT, LS_WINDOW_WIDTH, lsgbuf, LS_WINDOW_WIDTH);
 
     int messageId;
     switch (windowType) {
@@ -2163,9 +2163,12 @@ static int GetComment(int a1)
     }
 
     unsigned char* windowBuffer = win_get_buf(window);
-    memcpy(windowBuffer,
-        lsbmp[LOAD_SAVE_FRM_BOX],
-        ginfo[LOAD_SAVE_FRM_BOX].height * ginfo[LOAD_SAVE_FRM_BOX].width);
+    buf_to_buf(lsbmp[LOAD_SAVE_FRM_BOX],
+        ginfo[LOAD_SAVE_FRM_BOX].width,
+        ginfo[LOAD_SAVE_FRM_BOX].height,
+        ginfo[LOAD_SAVE_FRM_BOX].width,
+        windowBuffer,
+        ginfo[LOAD_SAVE_FRM_BOX].width);
 
     text_font(103);
 

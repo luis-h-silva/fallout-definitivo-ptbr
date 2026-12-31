@@ -53,25 +53,30 @@
 {614}{}{Explorar}
 {615}{}{Novidades do mod}
 
-# Dicas durante o jogo: título e texto (| separa os parágrafos). Cada uma aparece uma vez.
+# Dicas durante o jogo: título e texto (| separa os parágrafos, "1. " é um passo). Cada uma aparece uma vez.
 {640}{}{Pouca vida}
-{650}{}{Aperte I e use um Stimpak, ou recue. Nem toda luta precisa ser vencida.}
+{650}{}{1. Aperte I para abrir o inventário.|2. Clique com o botão direito: a mão vira seta.|3. Segure o clique no Stimpak, desça até a primeira mão e solte.}
 {641}{}{Envenenado}
-{651}{}{Você vai perder vida aos poucos. O Antídoto trata o veneno.}
+{651}{}{Você perde vida aos poucos.|1. Aperte I para abrir o inventário.|2. Clique com o botão direito: a mão vira seta.|3. Segure o clique no Antídoto, desça até a primeira mão e solte.}
 {642}{}{Sua vez}
-{652}{}{Cada ação gasta Pontos de Ação (PA), as luzes verdes do painel. Aperte Espaço para passar a vez. Os PA voltam no próximo turno.}
+{652}{}{As luzes verdes são seus Pontos de Ação (PA).|1. Clique na sua arma, no painel, e depois no inimigo.|2. Quando os PA acabarem, aperte Espaço para passar a vez.|Andar gasta 1 PA por passo.}
 {643}{}{Sem munição}
-{653}{}{Aperte N até aparecer RECARGA e clique na arma.}
+{653}{}{1. Aperte N até aparecer RECARGA no quadro da arma.|2. Clique no quadro para recarregar.}
 {644}{}{Faltam PA}
-{654}{}{Não dá para atacar agora. Ande com o que sobrou ou aperte Espaço para passar a vez.}
+{654}{}{Este ataque custa mais PA do que as luzes verdes que sobraram.|Aperte Espaço para passar a vez. Os PA voltam no próximo turno.}
 {645}{}{Novo nível}
-{655}{}{Aperte C e gaste os pontos de perícia.}
+{655}{}{1. Aperte C para abrir a ficha.|2. Clique em uma perícia e use o + para subir.|3. Clique em PRONTO.}
 {646}{}{Descansar}
-{656}{}{Aperte Z para descansar e recuperar a vida.}
+{656}{}{1. Aperte Z.|2. Escolha Descansar até se curar.|O tempo passa no jogo, então fique de olho no prazo da água.}
 {647}{}{Achar itens}
-{657}{}{Segure o Shift esquerdo para destacar itens, baús e corpos em volta.}
+{657}{}{Segure o Shift esquerdo: itens, baús e corpos ganham contorno.|Para pegar ou abrir, clique com o botão direito até o cursor virar seta e clique neles.}
 {648}{}{Primeira vez aqui?}
-{658}{}{O guia ensina a andar, lutar, curar e explorar. Ele também fica no menu do Esc.|Dicas como esta aparecem durante o jogo.}
+{658}{}{O botão direito troca o cursor.|Hexágono: clique no chão para andar.|Seta: clique em pessoas, portas e baús.|Aperte Esc para abrir o menu. O guia completo fica lá.}
+{649}{}{Sua arma}
+{659}{}{1. Clique no quadro da arma: o cursor vira mira.|2. Clique no alvo para atacar.|N troca o tipo de ataque. B troca de mão.}
+# Sem o item da dica.
+{670}{}{Você está sem Stimpak. Afaste-se do inimigo ou fuja até a borda do mapa.|Depois da luta, aperte Z para descansar.}
+{671}{}{Você perde vida aos poucos até o veneno passar.|Procure um médico ou compre um Antídoto.}
 # Botões.
 {660}{}{VER O GUIA}
 {661}{}{FECHAR}
@@ -94,16 +99,18 @@
 {722}{}{*Acabaram os PA?}
 {723}{}{Aperte Espaço para passar a vez. Eles voltam no próximo turno. Os que sobram aumentam sua defesa.}
 {724}{}{*Atacar}
-{725}{}{Aperte A para começar a luta. Com a mira no inimigo, o número é a chance de acertar. Mais perto costuma ser melhor.}
+{725}{}{Clique no quadro da arma e depois no inimigo. O número na mira é a chance de acertar. Mais perto costuma ser melhor.}
 {726}{}{*Trocar de arma}
-{727}{}{B troca a mão. N muda o ataque: normal, mirado, rajada ou recarregar.}
-{728}{}{*Fim da luta}
-{729}{}{Enter encerra quando não há inimigo por perto.}
-{730}{}{*Está perdendo?}
-{731}{}{Recue, use um Stimpak ou carregue o jogo salvo. Nem toda luta precisa ser vencida.}
+{727}{}{B troca a mão. N muda o ataque: normal, mirado ou rajada.}
+{728}{}{*Recarregar}
+{729}{}{Aperte N até aparecer RECARGA e clique no quadro da arma.}
+{730}{}{*Fim da luta}
+{731}{}{Enter encerra quando não há inimigo por perto.}
+{732}{}{*Está perdendo?}
+{733}{}{Recue, use um Stimpak ou carregue o jogo salvo. Nem toda luta precisa ser vencida.}
 
 {740}{}{*Curar}
-{741}{}{Stimpak cura na hora, até no meio da luta. Primeiros Socorros e Médico não gastam item, mas cansam: até 3 usos de cada por dia.}
+{741}{}{Aperte I e clique com o botão direito: a mão vira seta. Segure o clique no Stimpak, desça até a primeira mão e solte. A segunda mão larga o item no chão.}
 {742}{}{*Descansar}
 {743}{}{Aperte Z e escolha o tempo. A vida volta aos poucos.}
 {744}{}{*Subir de nível}

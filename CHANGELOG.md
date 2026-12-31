@@ -5,12 +5,17 @@
 ### Guia e dicas
 - Guia do jogo com seis páginas: primeiros passos, botões e teclas, luta, personagem, viagem e o que o mod acrescenta. Fica no menu do ESC, nas opções do mod e no convite que aparece em jogo novo.
 - Dicas durante a partida, no papel com o desenho do Vault Boy do próprio jogo. Cada uma aparece uma vez, na primeira hora em que serve: item no chão, luta, nível novo, vida baixa e outras.
+- As dicas dizem o que fazer passo a passo, com a tecla certa, e a parte do painel de que elas falam pisca: o inventário, a arma, os pontos de ação ou a ficha.
+- A dica muda conforme o que você tem. Sem Stimpak, ela ensina a fugir e descansar. A de recarregar só aparece quando há munição na mochila.
 - A dica pausa o jogo, fica no canto de cima, à esquerda, e fecha no botão ou com ENTER, ESC ou ESPAÇO. Dá para desligar na própria dica ou nas opções do mod.
 
 ### Luta
 - O personagem podia ficar sem a arma na mão depois de trocar de mão (B) no meio de um tiro, desvio ou queda. O clique para atirar não fazia nada, e só golpe corpo a corpo funcionava. Agora o jogo confere a mão antes de cada ataque e corrige sozinho.
 
 ### Textos em HD
+- Ao trocar de mão (B) ou de ataque (N), o nome do ataque anterior ficava por baixo do novo, e "DESARMADO" aparecia embaralhado. O mesmo podia acontecer em outras telas que trocam de imagem.
+- Com o botão da arma apertado, o nome e o custo do ataque voltavam para a letra antiga.
+- Um pontinho amarelo ao lado do custo em pontos de ação era um pedaço do número vizinho. O defeito era do original.
 - Números e letras que mudam na tela não se misturam mais com os antigos: idade, atributos, pontos de perícia e contadores.
 - Ao digitar, as letras ficam paradas no lugar, e apagar não deixa restos.
 - Falas em cima dos personagens não voltam para a letra antiga quando passam da borda da tela, ficam atrás de uma janela ou de outra fala, ou têm a mira por cima.
@@ -33,6 +38,7 @@
 - Sem o HD, o painel mostra "PA" (pontos de ação), e não mais "AP".
 
 ### Telas
+- Com o HD ligado, a luz passa aos poucos de um pedaço de parede para o outro. No original, cada pedaço tem uma luz só, e um trecho iluminado parecia um quadrado claro no meio do muro.
 - A pausa (CTRL+P) e o menu do ESC escurecem o mapa inteiro. Antes, só os primeiros 640 pontos da largura.
 - Sem a arte em alta resolução, o botão SAIR do menu principal ficava fora da placa.
 

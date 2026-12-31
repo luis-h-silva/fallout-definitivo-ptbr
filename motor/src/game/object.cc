@@ -1,6 +1,7 @@
 #include "game/object.h"
 
 #include <assert.h>
+#include <stdlib.h>
 #include <string.h>
 
 #include <algorithm>
@@ -15,6 +16,7 @@
 #include "game/item.h"
 #include "game/light.h"
 #include "game/map.h"
+#include "game/modcfg.h"
 #include "game/party.h"
 #include "game/protinst.h"
 #include "game/proto.h"
@@ -4396,9 +4398,139 @@ static int obj_adjust_light(Object* obj, int a2, Rect* rect)
 
         rectOffset(rect, x, y);
         rect_min_bound(rect, &objectRect, rect);
+
+        // PT-BR: light of a wall depends on the next ones too, see `WallLight`.
+        if (gModSettings.hd) {
+            rect->ulx -= 48;
+            rect->uly -= 12;
+            rect->lrx += 48;
+            rect->lry += 12;
+        }
     }
 
     return 0;
+}
+
+// PT-BR: a wall is made of narrow pieces and the light was the same in a whole
+// piece, so the lit one looked like a bright square between dark ones. Now it
+// goes smoothly from the middle of a piece to the middle of the next one.
+typedef struct WallLight {
+    // Previous piece on the screen, this one and the next one.
+    int x[3];
+    int light[3];
+} WallLight;
+
+// Returns false when the light is the same everywhere.
+static bool wall_light_init(WallLight* wall_light, Object* object, int light)
+{
+    int ambient = light_get_ambient();
+
+    Rect rect;
+    obj_bound(object, &rect);
+
+    int tile_x;
+    int tile_y;
+    tile_coord(object->tile, &tile_x, &tile_y, object->elevation);
+
+    for (int index = 0; index < 3; index++) {
+        wall_light->light[index] = light;
+    }
+    wall_light->x[1] = (rect.ulx + rect.lrx) / 2;
+    wall_light->x[0] = wall_light->x[1] - 16;
+    wall_light->x[2] = wall_light->x[1] + 16;
+
+    // The next piece is the one which begins where this one ends, there are two
+    // tiles between them at most.
+    int distances[3] = { 24, 0, 24 };
+    for (int row = -2; row <= 2; row++) {
+        for (int column = -2; column <= 2; column++) {
+            int tile = object->tile + HEX_GRID_WIDTH * row + column;
+            if (tile == object->tile || !hexGridTileIsValid(tile)) {
+                continue;
+            }
+
+            int tile_light = std::max(ambient, light_get_tile(object->elevation, tile));
+            if (tile_light == light) {
+                continue;
+            }
+
+            for (ObjectListNode* node = objectTable[tile]; node != NULL; node = node->next) {
+                if (node->obj->elevation != object->elevation
+                    || FID_TYPE(node->obj->fid) != OBJ_TYPE_WALL
+                    || (node->obj->flags & OBJECT_HIDDEN) != 0) {
+                    continue;
+                }
+
+                Rect other;
+                obj_bound(node->obj, &other);
+
+                // Tiles are closed with invisible walls sometimes.
+                if (other.lrx - other.ulx < 4) {
+                    continue;
+                }
+
+                int index;
+                if (abs(other.lrx + 1 - rect.ulx) <= 2) {
+                    index = 0;
+                } else if (abs(rect.lrx + 1 - other.ulx) <= 2) {
+                    index = 2;
+                } else {
+                    continue;
+                }
+
+                int other_x;
+                int other_y;
+                tile_coord(tile, &other_x, &other_y, object->elevation);
+                int distance = abs(other_y - tile_y);
+                if (distance < distances[index]) {
+                    distances[index] = distance;
+                    wall_light->x[index] = (other.ulx + other.lrx) / 2;
+                    wall_light->light[index] = tile_light;
+                }
+            }
+        }
+    }
+
+    return wall_light->light[0] != light || wall_light->light[2] != light;
+}
+
+static int wall_light_get(const WallLight* wall_light, int x)
+{
+    if (x <= wall_light->x[0]) {
+        return wall_light->light[0];
+    }
+
+    if (x >= wall_light->x[2]) {
+        return wall_light->light[2];
+    }
+
+    int index = x < wall_light->x[1] ? 0 : 1;
+    int distance = wall_light->x[index + 1] - wall_light->x[index];
+    return wall_light->light[index]
+        + (wall_light->light[index + 1] - wall_light->light[index]) * (x - wall_light->x[index]) / distance;
+}
+
+// Draws a part of an object, `mask` is optional. Without `wall_light` the light
+// is the same everywhere.
+static void draw_with_light(unsigned char* src, int width, int height, int pitch, int x, int y, const unsigned char* mask, int mask_pitch, int light, const WallLight* wall_light)
+{
+    for (int column = 0; column < width;) {
+        int end = width;
+        if (wall_light != NULL) {
+            light = wall_light_get(wall_light, x + column);
+            end = column + 1;
+            while (end < width && wall_light_get(wall_light, x + end) >> 9 == light >> 9) {
+                end++;
+            }
+        }
+
+        if (mask != NULL) {
+            intensity_mask_buf_to_buf(src + column, end - column, height, pitch, back_buf + buf_full * y + x + column, buf_full, (unsigned char*)mask + column, mask_pitch, light);
+        } else {
+            dark_trans_buf_to_buf(src + column, end - column, height, pitch, back_buf, x + column, y, buf_full, light);
+        }
+        column = end;
+    }
 }
 
 // 0x4801A0
@@ -4717,6 +4849,15 @@ static void obj_render_object(Object* object, Rect* rect, int light)
         return;
     }
 
+    WallLight wall_light_data;
+    const WallLight* wall_light = NULL;
+    if (type == OBJ_TYPE_WALL
+        && gModSettings.hd
+        && hexGridTileIsValid(object->tile)
+        && wall_light_init(&wall_light_data, object, light)) {
+        wall_light = &wall_light_data;
+    }
+
     if (type == 2 || type == 3) {
         if ((obj_dude->flags & OBJECT_HIDDEN) == 0 && (object->flags & OBJECT_FLAG_0xFC000) == 0) {
             Proto* proto;
@@ -4810,21 +4951,22 @@ static void obj_render_object(Object* object, Rect* rect, int light)
                         Rect* v21 = &(rects[i]);
                         if (v21->ulx <= v21->lrx && v21->uly <= v21->lry) {
                             unsigned char* sp = src + frameWidth * (v21->uly - objectRect.uly) + (v21->ulx - objectRect.ulx);
-                            dark_trans_buf_to_buf(sp, v21->lrx - v21->ulx + 1, v21->lry - v21->uly + 1, frameWidth, back_buf, v21->ulx, v21->uly, buf_full, light);
+                            draw_with_light(sp, v21->lrx - v21->ulx + 1, v21->lry - v21->uly + 1, frameWidth, v21->ulx, v21->uly, NULL, 0, light, wall_light);
                         }
                     }
 
                     unsigned char* mask = art_frame_data(egg, 0, 0);
-                    intensity_mask_buf_to_buf(
+                    draw_with_light(
                         src + frameWidth * (updatedEggRect.uly - objectRect.uly) + (updatedEggRect.ulx - objectRect.ulx),
                         updatedEggRect.lrx - updatedEggRect.ulx + 1,
                         updatedEggRect.lry - updatedEggRect.uly + 1,
                         frameWidth,
-                        back_buf + buf_full * updatedEggRect.uly + updatedEggRect.ulx,
-                        buf_full,
+                        updatedEggRect.ulx,
+                        updatedEggRect.uly,
                         mask + eggWidth * (updatedEggRect.uly - eggRect.uly) + (updatedEggRect.ulx - eggRect.ulx),
                         eggWidth,
-                        light);
+                        light,
+                        wall_light);
                     art_ptr_unlock(eggHandle);
                     art_ptr_unlock(cacheEntry);
                     return;
@@ -4852,7 +4994,7 @@ static void obj_render_object(Object* object, Rect* rect, int light)
         dark_translucent_trans_buf_to_buf(src, objectWidth, objectHeight, frameWidth, back_buf, objectRect.ulx, objectRect.uly, buf_full, light, energyBlendTable, commonGrayTable);
         break;
     default:
-        dark_trans_buf_to_buf(src, objectWidth, objectHeight, frameWidth, back_buf, objectRect.ulx, objectRect.uly, buf_full, light);
+        draw_with_light(src, objectWidth, objectHeight, frameWidth, objectRect.ulx, objectRect.uly, NULL, 0, light, wall_light);
         break;
     }
 

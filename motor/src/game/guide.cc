@@ -19,12 +19,14 @@
 #include "game/graphlib.h"
 #include "game/gsound.h"
 #include "game/intface.h"
+#include "game/inventry.h"
 #include "game/item.h"
 #include "game/map.h"
 #include "game/message.h"
 #include "game/modcfg.h"
 #include "game/object.h"
 #include "game/options.h"
+#include "game/proto_types.h"
 #include "game/stat.h"
 #include "game/tile.h"
 #include "game/wordwrap.h"
@@ -88,6 +90,9 @@ namespace fallout {
 #define GUIDE_MESSAGE_SUBJECT 610
 #define GUIDE_MESSAGE_TIP 640
 #define GUIDE_MESSAGE_TIP_TEXT 650
+// Replace the text when the player does not have the item from it.
+#define GUIDE_MESSAGE_TIP_NO_STIMPAK 670
+#define GUIDE_MESSAGE_TIP_NO_ANTIDOTE 671
 #define GUIDE_MESSAGE_BUTTON_GUIDE 660
 #define GUIDE_MESSAGE_BUTTON_CLOSE 661
 #define GUIDE_MESSAGE_BUTTON_NO_TIPS 662
@@ -107,6 +112,7 @@ typedef enum GuideTip {
     GUIDE_TIP_REST,
     GUIDE_TIP_ITEMS,
     GUIDE_TIP_NEW_PLAYER,
+    GUIDE_TIP_WEAPON,
     GUIDE_TIP_COUNT,
 } GuideTip;
 
@@ -166,6 +172,17 @@ const char* guide_button_text()
     return get_text(GUIDE_MESSAGE_TITLE, text, sizeof(text));
 }
 
+static bool has_ammo(Object* weapon)
+{
+    Inventory* inventory = &(obj_dude->data.inventory);
+    for (int index = 0; index < inventory->length; index++) {
+        if (item_w_can_reload(weapon, inventory->items[index].item)) {
+            return true;
+        }
+    }
+    return false;
+}
+
 static bool is_tip_needed(int tip)
 {
     static bool was_in_combat = false;
@@ -192,7 +209,8 @@ static bool is_tip_needed(int tip)
             && item != NULL
             && item_get_type(item) == ITEM_TYPE_WEAPON
             && item_w_max_ammo(item) > 0
-            && item_w_curr_ammo(item) == 0;
+            && item_w_curr_ammo(item) == 0
+            && has_ammo(item);
     case GUIDE_TIP_NO_POINTS:
         return in_combat
             && intface_get_attack(&hit_mode, &aiming) == 0
@@ -204,15 +222,110 @@ static bool is_tip_needed(int tip)
             was_in_combat = true;
             return false;
         }
-        return was_in_combat && hits * 5 < max_hits * 3;
+        return was_in_combat && hits * 5 < max_hits * 3 && critter_can_obj_dude_rest();
     case GUIDE_TIP_ITEMS:
         // Let player look around first.
         if (walk_time == 0) {
             walk_time = get_time();
         }
         return gModSettings.highlight && !in_combat && elapsed_time(walk_time) > 45000;
+    case GUIDE_TIP_WEAPON:
+        return !in_combat
+            && intface_get_current_item(&item) == 0
+            && item != NULL
+            && item_get_type(item) == ITEM_TYPE_WEAPON;
     }
     return false;
+}
+
+static bool has_stimpak()
+{
+    return inven_pid_quantity_carried(obj_dude, PROTO_ID_STIMPACK) > 0
+        || inven_pid_quantity_carried(obj_dude, PROTO_ID_SUPER_STIMPACK) > 0;
+}
+
+// Parts of the panel which blink while the card is open.
+static int get_tip_marks(int tip)
+{
+    switch (tip) {
+    case GUIDE_TIP_WOUNDED:
+        return has_stimpak() ? INTERFACE_MARK_INVENTORY : 0;
+    case GUIDE_TIP_POISON:
+        return inven_pid_quantity_carried(obj_dude, PROTO_ID_ANTIDOTE) > 0 ? INTERFACE_MARK_INVENTORY : 0;
+    case GUIDE_TIP_TURN:
+    case GUIDE_TIP_NO_POINTS:
+        return INTERFACE_MARK_POINTS;
+    case GUIDE_TIP_NO_AMMO:
+    case GUIDE_TIP_WEAPON:
+        return INTERFACE_MARK_ITEM;
+    case GUIDE_TIP_LEVEL:
+        return INTERFACE_MARK_CHARACTER;
+    }
+    return 0;
+}
+
+static int get_tip_message(int tip)
+{
+    switch (tip) {
+    case GUIDE_TIP_WOUNDED:
+        if (!has_stimpak()) {
+            return GUIDE_MESSAGE_TIP_NO_STIMPAK;
+        }
+        break;
+    case GUIDE_TIP_POISON:
+        if (inven_pid_quantity_carried(obj_dude, PROTO_ID_ANTIDOTE) == 0) {
+            return GUIDE_MESSAGE_TIP_NO_ANTIDOTE;
+        }
+        break;
+    }
+    return GUIDE_MESSAGE_TIP_TEXT + tip;
+}
+
+// Draws text of a card, `|` separates paragraphs. Steps ("1. ...") have numbers
+// on the left. Without `dest` only measures.
+//
+// Returns height.
+static int draw_card_text(unsigned char* dest, int pitch, const char* message, int width, int color)
+{
+    char text[512];
+    snprintf(text, sizeof(text), "%s", message);
+
+    int y = 0;
+    char* paragraph = text;
+    while (paragraph != NULL) {
+        char* next = strchr(paragraph, '|');
+        if (next != NULL) {
+            *next++ = '\0';
+        }
+
+        int indent = 0;
+        if (paragraph[0] >= '1' && paragraph[0] <= '9' && paragraph[1] == '.' && paragraph[2] == ' ') {
+            indent = 13;
+            paragraph[2] = '\0';
+            if (dest != NULL) {
+                text_to_buf(dest + pitch * y, paragraph, indent, pitch, color);
+            }
+            paragraph += 3;
+        }
+
+        short beginnings[WORD_WRAP_MAX_COUNT];
+        short count;
+        if (word_wrap(paragraph, width - indent, beginnings, &count) == 0) {
+            for (int index = 0; index < count - 1; index++) {
+                char* ending = paragraph + beginnings[index + 1];
+                char ch = *ending;
+                *ending = '\0';
+                if (dest != NULL) {
+                    text_to_buf(dest + pitch * y + indent, paragraph + beginnings[index], width - indent, pitch, color);
+                }
+                *ending = ch;
+                y += text_height() + 1;
+            }
+        }
+        y += 5;
+        paragraph = next;
+    }
+    return y - 5;
 }
 
 // Makes the same card which describes skills in the character editor: paper in a
@@ -233,12 +346,13 @@ static int open_card(int tip)
         25, // healrate.frm
         112, // scroungr.frm
         3, // charisma.frm
+        86, // sharpsht.frm
     };
 
     char title[64];
     char text[512];
     if (get_text(GUIDE_MESSAGE_TIP + tip, title, sizeof(title)) == NULL
-        || get_text(GUIDE_MESSAGE_TIP_TEXT + tip, text, sizeof(text)) == NULL) {
+        || get_text(get_tip_message(tip), text, sizeof(text)) == NULL) {
         return -1;
     }
 
@@ -265,7 +379,27 @@ static int open_card(int tip)
         std::vector<unsigned char> source(frame, frame + frame_width * frame_height);
         buf_to_buf(picture, picture_width, picture_height, picture_width, source.data() + frame_width * GUIDE_CARD_PICTURE_Y + GUIDE_CARD_PICTURE_X, frame_width);
 
-        // Without the list of perks and with less paper.
+        // Empty place on the left side of the picture is used too.
+        int free_width = picture_width;
+        for (int row = 0; row < picture_height; row++) {
+            for (int column = 0; column < free_width; column++) {
+                if (HighRGB(picture[picture_width * row + column]) < 2) {
+                    free_width = column;
+                }
+            }
+        }
+
+        int old_font = text_curr();
+        text_font(102);
+        int line_y = 25 + text_height() + 1;
+        int text_y = line_y + 9;
+
+        text_font(101);
+        int text_width = 133 + std::max(free_width - 8, 0);
+        int text_bottom = text_y + draw_card_text(NULL, 0, text, text_width, 0);
+
+        // Without the list of perks and with less paper. Long texts need more of
+        // it: the last rows go up and then down again, so there is no seam.
         std::vector<int> columns;
         std::vector<int> rows;
         for (int x = 0; x < frame_width; x++) {
@@ -273,10 +407,20 @@ static int open_card(int tip)
                 columns.push_back(x);
             }
         }
-        for (int y = 0; y < frame_height; y++) {
-            if (y < 22 || (y >= 58 && y < 184) || y >= 194) {
+        for (int y = 0; y < 184; y++) {
+            if (y < 22 || y >= 58) {
                 rows.push_back(y);
             }
+        }
+        int more = std::max(text_bottom + 40 - (int)rows.size() - (frame_height - 194), 0) / 2;
+        for (int y = 183; y > 183 - more; y--) {
+            rows.push_back(y);
+        }
+        for (int y = 184 - more; y < 184; y++) {
+            rows.push_back(y);
+        }
+        for (int y = 194; y < frame_height; y++) {
+            rows.push_back(y);
         }
 
         int width = (int)columns.size();
@@ -285,60 +429,22 @@ static int open_card(int tip)
         if (win != -1) {
             unsigned char* buf = win_get_buf(win);
             for (int row = 0; row < height; row++) {
+                // The picture is only in its own place.
+                const unsigned char* data = row < 148 ? source.data() : frame;
                 for (int column = 0; column < width; column++) {
-                    buf[width * row + column] = source[frame_width * rows[row] + columns[column]];
+                    buf[width * row + column] = data[frame_width * rows[row] + columns[column]];
                 }
             }
 
-            int old_font = text_curr();
             int color = colorTable[0];
             int text_x = GUIDE_CARD_TEXT_X;
-            int text_y = 25;
+            draw_card_text(buf + width * text_y + text_x, width, text, text_width, color);
+
             text_font(102);
-            text_to_buf(buf + width * text_y + text_x, title, width - text_x - 20, width, color | FONT_ALIGN_LEFT);
-            text_y += text_height() + 1;
-            buf_fill(buf + width * text_y + text_x, 138, 2, width, color);
-            text_y += 9;
-
-            // Empty place on the left side of the picture is used too.
-            int free_width = picture_width;
-            for (int row = 0; row < picture_height; row++) {
-                for (int column = 0; column < free_width; column++) {
-                    if (HighRGB(picture[picture_width * row + column]) < 2) {
-                        free_width = column;
-                    }
-                }
-            }
-            int text_width = 133 + std::max(free_width - 8, 0);
-
-            text_font(101);
-            char* paragraph = text;
-            while (paragraph != NULL) {
-                char* next = strchr(paragraph, '|');
-                if (next != NULL) {
-                    *next++ = '\0';
-                }
-
-                short beginnings[WORD_WRAP_MAX_COUNT];
-                short count;
-                if (word_wrap(paragraph, text_width, beginnings, &count) == 0) {
-                    for (int index = 0; index < count - 1; index++) {
-                        char* ending = paragraph + beginnings[index + 1];
-                        char ch = *ending;
-                        *ending = '\0';
-                        text_to_buf(buf + width * text_y + text_x, paragraph + beginnings[index], text_width, width, color);
-                        *ending = ch;
-                        text_y += text_height() + 1;
-                    }
-                }
-                text_y += 6;
-                paragraph = next;
-            }
-            if (text_y > height - 32) {
-                debug_printf("guide: no space for tip %d\n", tip);
-            }
-            text_font(old_font);
+            text_to_buf(buf + width * 25 + text_x, title, width - text_x - 20, width, color | FONT_ALIGN_LEFT);
+            buf_fill(buf + width * line_y + text_x, 138, 2, width, color);
         }
+        text_font(old_font);
     }
 
     if (picture != NULL) {
@@ -443,6 +549,8 @@ static int show_card(int tip)
         kb_clear();
         flush_input_buffer();
         unsigned int start_time = 0;
+        int marks = get_tip_marks(tip);
+        bool is_marked = false;
         for (int frame = 0; rc == -1; frame++) {
             sharedFpsLimiter.mark();
 
@@ -461,6 +569,12 @@ static int show_card(int tip)
                 }
             }
 
+            bool mark = rc == -1 && elapsed_time(start_time) % 1000 < 650;
+            if (mark != is_marked) {
+                is_marked = mark;
+                intface_mark(marks, is_marked);
+            }
+
             if (key_code == KEY_F12) {
                 dump_screen();
             }
@@ -477,6 +591,7 @@ static int show_card(int tip)
             sharedFpsLimiter.throttle();
         }
 
+        intface_mark(marks, false);
         win_delete(win);
         tile_refresh_display();
         if (mouse_3d_was_on) {
@@ -723,7 +838,7 @@ void guide_screen()
 
     unsigned char* buf = win_get_buf(win);
     unsigned char* background = graphics[GUIDE_FRM_BACKGROUND];
-    memcpy(buf, background, GUIDE_WINDOW_WIDTH * GUIDE_WINDOW_HEIGHT);
+    buf_to_buf(background, GUIDE_WINDOW_WIDTH, GUIDE_WINDOW_HEIGHT, GUIDE_WINDOW_WIDTH, buf, GUIDE_WINDOW_WIDTH);
 
     text_font(103);
     draw_text(buf, GUIDE_PANEL_X, 27, GUIDE_PANEL_WIDTH, title, colorTable[18979]);

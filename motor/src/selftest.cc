@@ -386,6 +386,14 @@ static int selftest_choose_input(int keyCode)
             worstPile = pile;
         }
     }
+    // Names of old attacks stay under the new one when the button is cleaned in
+    // a wrong way.
+    static int worstTexts = 3;
+    int texts = intface_get_texts_count();
+    if (texts > worstTexts) {
+        fprintf(stderr, "SELFTEST FAIL %d texts on the item button, %s\n", texts, where);
+        worstTexts = texts;
+    }
     phaseInputs++;
 
     // Player must survive to see as much as possible.

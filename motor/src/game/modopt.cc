@@ -617,7 +617,7 @@ void mod_options_screen(bool from_main_menu)
 
     unsigned char* buf = win_get_buf(win);
     unsigned char* background = graphics[MOD_OPTIONS_FRM_BACKGROUND];
-    memcpy(buf, background, MOD_OPTIONS_WINDOW_WIDTH * MOD_OPTIONS_WINDOW_HEIGHT);
+    buf_to_buf(background, MOD_OPTIONS_WINDOW_WIDTH, MOD_OPTIONS_WINDOW_HEIGHT, MOD_OPTIONS_WINDOW_WIDTH, buf, MOD_OPTIONS_WINDOW_WIDTH);
     buf_to_buf(graphics[MOD_OPTIONS_FRM_COVER],
         sizes[MOD_OPTIONS_FRM_COVER].width,
         sizes[MOD_OPTIONS_FRM_COVER].height,

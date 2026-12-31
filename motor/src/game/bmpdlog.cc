@@ -232,7 +232,7 @@ int dialog_out(const char* title, const char** body, int bodyLength, int x, int 
     }
 
     unsigned char* windowBuf = win_get_buf(win);
-    memcpy(windowBuf, background, backgroundWidth * backgroundHeight);
+    buf_to_buf(background, backgroundWidth, backgroundHeight, backgroundWidth, windowBuf, backgroundWidth);
 
     CacheEntry* doneBoxHandle = NULL;
     unsigned char* doneBox = NULL;
@@ -564,7 +564,7 @@ int file_dialog(char* title, char** fileList, char* dest, int fileListLength, in
     }
 
     unsigned char* windowBuffer = win_get_buf(win);
-    memcpy(windowBuffer, frmBuffers[FILE_DIALOG_FRM_BACKGROUND], backgroundWidth * backgroundHeight);
+    buf_to_buf(frmBuffers[FILE_DIALOG_FRM_BACKGROUND], backgroundWidth, backgroundHeight, backgroundWidth, windowBuffer, backgroundWidth);
 
     MessageList messageList;
     MessageListItem messageListItem;
@@ -951,7 +951,7 @@ int save_file_dialog(char* title, char** fileList, char* dest, int fileListLengt
     }
 
     unsigned char* windowBuffer = win_get_buf(win);
-    memcpy(windowBuffer, frmBuffers[FILE_DIALOG_FRM_BACKGROUND], backgroundWidth * backgroundHeight);
+    buf_to_buf(frmBuffers[FILE_DIALOG_FRM_BACKGROUND], backgroundWidth, backgroundHeight, backgroundWidth, windowBuffer, backgroundWidth);
 
     MessageList messageList;
     MessageListItem messageListItem;

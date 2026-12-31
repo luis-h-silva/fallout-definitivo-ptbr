@@ -630,6 +630,37 @@ void textMapCopy(const unsigned char* src, int srcPitch, int width, int height, 
     found.clear();
 }
 
+void textMapRecolor(const unsigned char* src, int pitch, int width, int height, const unsigned char* dest, const unsigned char* colors)
+{
+    textMapErase(dest, width, height, pitch);
+
+    uintptr_t area = (uintptr_t)src;
+    uintptr_t end = area + (uintptr_t)pitch * height;
+    std::vector<std::pair<uintptr_t, TextMapEntry>> found;
+    for (TextMap::iterator it = gTextMap.lower_bound(area); it != gTextMap.end() && it->first < end; ++it) {
+        if (it->second.pitch == pitch) {
+            found.push_back(*it);
+        }
+    }
+
+    for (size_t index = 0; index < found.size(); index++) {
+        TextMapEntry* entry = &(found[index].second);
+        std::shared_ptr<std::vector<unsigned char>> after = std::make_shared<std::vector<unsigned char>>(*(entry->after));
+        std::shared_ptr<std::vector<unsigned char>> before = std::make_shared<std::vector<unsigned char>>(*(entry->before));
+        for (size_t offset = 0; offset < after->size(); offset++) {
+            (*after)[offset] = colors[(*after)[offset]];
+            (*before)[offset] = colors[(*before)[offset]];
+        }
+        textMapAdd(dest + (found[index].first - area), pitch, entry->width, entry->height, std::const_pointer_cast<TextMapLayout>(entry->layout), after, before);
+    }
+}
+
+int textMapGetCount(const unsigned char* buf, size_t size)
+{
+    uintptr_t area = (uintptr_t)buf;
+    return (int)std::distance(gTextMap.lower_bound(area), gTextMap.lower_bound(area + size));
+}
+
 int textMapGetPile()
 {
     int most = 0;

@@ -889,7 +889,7 @@ static int CharEditStart()
             if (grphcpy[i] == NULL) {
                 break;
             }
-            memcpy(grphcpy[i], grphbmp[i], GInfo[i].width * GInfo[i].height);
+            buf_to_buf(grphbmp[i], GInfo[i].width, GInfo[i].height, GInfo[i].width, grphcpy[i], GInfo[i].width);
         } else {
             grphcpy[i] = (unsigned char*)-1;
         }
@@ -2089,12 +2089,18 @@ static void PrintGender()
     width = GInfo[EDITOR_GRAPHIC_SEX_ON].width;
     x = (width / 2) - (text_width(text) / 2);
 
-    memcpy(grphcpy[11],
-        grphbmp[EDITOR_GRAPHIC_SEX_ON],
-        width * GInfo[EDITOR_GRAPHIC_SEX_ON].height);
-    memcpy(grphcpy[EDITOR_GRAPHIC_SEX_OFF],
-        grphbmp[10],
-        width * GInfo[EDITOR_GRAPHIC_SEX_OFF].height);
+    buf_to_buf(grphbmp[EDITOR_GRAPHIC_SEX_ON],
+        width,
+        GInfo[EDITOR_GRAPHIC_SEX_ON].height,
+        width,
+        grphcpy[11],
+        width);
+    buf_to_buf(grphbmp[10],
+        width,
+        GInfo[EDITOR_GRAPHIC_SEX_OFF].height,
+        width,
+        grphcpy[EDITOR_GRAPHIC_SEX_OFF],
+        width);
 
     x += 6 * width;
     text_to_buf(grphcpy[EDITOR_GRAPHIC_SEX_ON] + x, text, width, width, colorTable[14723]);
@@ -2119,12 +2125,18 @@ static void PrintAgeBig()
     width = GInfo[EDITOR_GRAPHIC_AGE_ON].width;
     x = (width / 2) + 1 - (text_width(text) / 2);
 
-    memcpy(grphcpy[EDITOR_GRAPHIC_AGE_ON],
-        grphbmp[EDITOR_GRAPHIC_AGE_ON],
-        width * GInfo[EDITOR_GRAPHIC_AGE_ON].height);
-    memcpy(grphcpy[EDITOR_GRAPHIC_AGE_OFF],
-        grphbmp[EDITOR_GRAPHIC_AGE_OFF],
-        width * GInfo[EDITOR_GRAPHIC_AGE_ON].height);
+    buf_to_buf(grphbmp[EDITOR_GRAPHIC_AGE_ON],
+        width,
+        GInfo[EDITOR_GRAPHIC_AGE_ON].height,
+        width,
+        grphcpy[EDITOR_GRAPHIC_AGE_ON],
+        width);
+    buf_to_buf(grphbmp[EDITOR_GRAPHIC_AGE_OFF],
+        width,
+        GInfo[EDITOR_GRAPHIC_AGE_ON].height,
+        width,
+        grphcpy[EDITOR_GRAPHIC_AGE_OFF],
+        width);
 
     x += 6 * width;
     text_to_buf(grphcpy[EDITOR_GRAPHIC_AGE_ON] + x, text, width, width, colorTable[14723]);
@@ -2847,7 +2859,7 @@ static int NameWindow()
     unsigned char* windowBuf = win_get_buf(win);
 
     // Copy background
-    memcpy(windowBuf, grphbmp[EDITOR_GRAPHIC_CHARWIN], windowWidth * windowHeight);
+    buf_to_buf(grphbmp[EDITOR_GRAPHIC_CHARWIN], windowWidth, windowHeight, windowWidth, windowBuf, windowWidth);
 
     trans_buf_to_buf(
         grphbmp[EDITOR_GRAPHIC_NAME_BOX],
@@ -2984,7 +2996,7 @@ static int AgeWindow()
 
     windowBuf = win_get_buf(win);
 
-    memcpy(windowBuf, grphbmp[EDITOR_GRAPHIC_CHARWIN], windowWidth * windowHeight);
+    buf_to_buf(grphbmp[EDITOR_GRAPHIC_CHARWIN], windowWidth, windowHeight, windowWidth, windowBuf, windowWidth);
 
     trans_buf_to_buf(
         grphbmp[EDITOR_GRAPHIC_AGE_BOX],
@@ -3215,7 +3227,7 @@ static void SexWindow()
     unsigned char* windowBuf = win_get_buf(win);
 
     // Copy background
-    memcpy(windowBuf, grphbmp[EDITOR_GRAPHIC_CHARWIN], windowWidth * windowHeight);
+    buf_to_buf(grphbmp[EDITOR_GRAPHIC_CHARWIN], windowWidth, windowHeight, windowWidth, windowBuf, windowWidth);
 
     trans_buf_to_buf(grphbmp[EDITOR_GRAPHIC_DONE_BOX],
         GInfo[EDITOR_GRAPHIC_DONE_BOX].width,
@@ -3474,7 +3486,7 @@ static int OptionWindow()
         }
 
         unsigned char* windowBuffer = win_get_buf(win);
-        memcpy(windowBuffer, grphbmp[41], GInfo[41].width * GInfo[41].height);
+        buf_to_buf(grphbmp[41], GInfo[41].width, GInfo[41].height, GInfo[41].width, windowBuffer, GInfo[41].width);
 
         text_font(103);
 
