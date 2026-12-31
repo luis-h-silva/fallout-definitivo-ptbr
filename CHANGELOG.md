@@ -35,6 +35,7 @@
 - Sem a arte em alta resolução, o botão SAIR do menu principal ficava fora da placa.
 
 ### Desempenho
+- O jogo ficava mais lento quanto mais a luta durava. O número no cursor, com o custo em pontos de ação ou a chance de acerto, era guardado de novo a cada movimento do mouse e nunca saía da lista de textos em HD. Em lutas grandes, a lista passava de mil cópias.
 - Créditos e vídeos sem o HD, ou com placa de vídeo que não aguenta o HD: só o pedaço da imagem que mudou é recalculado. Os créditos ficaram 50% mais rápidos nos testes, com imagem idêntica.
 - O escurecer e clarear entre telas dura sempre o mesmo tempo. Em computador lento, demorava muito mais.
 

@@ -73,6 +73,8 @@ static Phase phase = PHASE_IDLE;
 static std::atomic<long> heartbeat { 0 };
 static char where[256] = "start";
 static long inputs = 0;
+// See `textMapGetPile`.
+static int worstPile = 0;
 static long phaseInputs = 0;
 static std::set<std::pair<int, int>> linesSeen;
 static std::map<std::pair<int, int>, std::string> linesMissing;
@@ -375,6 +377,14 @@ static int selftest_choose_input(int keyCode)
 
     heartbeat = nowMs();
     inputs++;
+    // The game gets slower and slower when HD texts are piled up.
+    if (inputs % 500 == 0) {
+        int pile = textMapGetPile();
+        if (pile > worstPile) {
+            if (worstPile <= 50 && pile > 50) fprintf(stderr, "SELFTEST FAIL texts piled up, %s\n", where);
+            worstPile = pile;
+        }
+    }
     phaseInputs++;
 
     // Player must survive to see as much as possible.
@@ -1186,7 +1196,7 @@ static void selftest_tour(const char* kind, int first, int last)
             frames(60);
             pipboy(rnd(2));
             frames(10);
-            fprintf(stderr, "SELFTEST ok map %d %s objects %d t %.1fs lines %d\n", map, name, (int)places.size(), (nowMs() - start) / 1000.0, (int)linesSeen.size());
+            fprintf(stderr, "SELFTEST ok map %d %s objects %d t %.1fs lines %d pile %d\n", map, name, (int)places.size(), (nowMs() - start) / 1000.0, (int)linesSeen.size(), worstPile);
             fflush(stderr);
         }
     } else if (strcmp(kind, "items") == 0) {
@@ -1414,7 +1424,7 @@ int selftest_main()
         }
 
         tested++;
-        fprintf(stderr, "SELFTEST ok map %d %s npcs %d t %.1fs lines %d\n", map, name, (int)npcs.size(), (nowMs() - start) / 1000.0, (int)linesSeen.size());
+        fprintf(stderr, "SELFTEST ok map %d %s npcs %d t %.1fs lines %d pile %d\n", map, name, (int)npcs.size(), (nowMs() - start) / 1000.0, (int)linesSeen.size(), worstPile);
         fflush(stderr);
     }
 
@@ -1424,7 +1434,7 @@ int selftest_main()
     fprintf(stderr, "HAND errors %d\n", handErrors);
     fprintf(stderr, "SELFTEST DONE seed %d maps %d failures %d conversations %d saves %d inputs %ld lines %d missing %d\n", seed, tested, failures, conversations, saves, inputs, (int)linesSeen.size(), (int)linesMissing.size());
     fflush(stderr);
-    _Exit(tested > 0 && failures == 0 && handErrors == 0 ? 0 : 1);
+    _Exit(tested > 0 && failures == 0 && handErrors == 0 && worstPile <= 50 ? 0 : 1);
 }
 
 } // namespace fallout

@@ -630,6 +630,19 @@ void textMapCopy(const unsigned char* src, int srcPitch, int width, int height, 
     found.clear();
 }
 
+int textMapGetPile()
+{
+    int most = 0;
+    int count = 0;
+    uintptr_t address = 0;
+    for (TextMap::iterator it = gTextMap.begin(); it != gTextMap.end(); ++it) {
+        count = it->first == address ? count + 1 : 1;
+        address = it->first;
+        most = std::max(most, count);
+    }
+    return most;
+}
+
 void textMapSetTyping(bool isTyping)
 {
     gTextMapIsTyping = isTyping;

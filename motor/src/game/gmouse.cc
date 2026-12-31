@@ -30,6 +30,7 @@
 #include "plib/gnw/svga.h"
 #include "plib/gnw/winmain.h"
 #include "plib/gnw/text.h"
+#include "plib/gnw/textmap.h"
 
 namespace fallout {
 
@@ -1871,6 +1872,8 @@ int gmouse_3d_build_to_hit_frame(const char* string, int color)
         return -1;
     }
 
+    // PT-BR: otherwise the previous number stays in the list of HD texts.
+    textMapErase(gmouse_3d_to_hit_frame_data, gmouse_3d_to_hit_frame_width, gmouse_3d_to_hit_frame_height, gmouse_3d_to_hit_frame_width);
     memset(gmouse_3d_to_hit_frame_data, 0, gmouse_3d_to_hit_frame_size);
 
     int crosshairFrmWidth = art_frame_width(crosshairFrm, 0, 0);
@@ -1908,6 +1911,7 @@ int gmouse_3d_build_to_hit_frame(const char* string, int color)
 // 0x445304
 int gmouse_3d_build_hex_frame(const char* string, int color)
 {
+    textMapErase(gmouse_3d_hex_frame_data, gmouse_3d_hex_frame_width, gmouse_3d_hex_frame_height, gmouse_3d_hex_frame_width);
     memset(gmouse_3d_hex_frame_data, 0, gmouse_3d_hex_frame_width * gmouse_3d_hex_frame_height);
 
     if (*string == '\0') {

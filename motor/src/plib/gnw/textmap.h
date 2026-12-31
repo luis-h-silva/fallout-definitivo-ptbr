@@ -108,6 +108,11 @@ void textMapErase(const unsigned char* buf, int width, int height, int pitch);
 // Should be called after the outline is drawn around everything in the buffer.
 void textMapOutline(const unsigned char* buf, int width, int height, int pitch);
 
+// The largest number of texts on one place. More than a few of them means that
+// something draws new texts without telling that the old ones are gone: call
+// `textMapErase` before the buffer is cleaned.
+int textMapGetPile();
+
 // While a text is being typed every letter stays on its own place. Other texts
 // are stretched to the width of the old one, so all letters move a bit when a
 // new one is added.
