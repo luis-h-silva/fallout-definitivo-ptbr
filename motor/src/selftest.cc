@@ -1270,8 +1270,12 @@ static void selftest_battles(int first, int last, int fights)
                 bool isBusy = anim_busy(obj_dude) != 0;
                 bool isDisabled = game_ui_is_disabled();
                 frames(300);
+                // Windows opened by the robot can take all that time.
+                setPhase(PHASE_IDLE);
+                frames(30);
+                setPhase(PHASE_COMBAT);
                 bool isDown = (obj_dude->data.critter.combat.results & DAM_KNOCKED_DOWN) != 0;
-                fprintf(stderr, "%s: the player gets up late, busy %d, no interface %d, still down %d, %s\n", isDown && !isInCombat() ? "SELFTEST FAIL" : "BATTLE", isBusy, isDisabled, isDown, where);
+                fprintf(stderr, "%s: the player gets up late, busy %d, no interface %d, hidden %d, still down %d, %s\n", isDown && !isInCombat() ? "SELFTEST FAIL" : "BATTLE", isBusy, isDisabled, (obj_dude->flags & OBJECT_HIDDEN) != 0, isDown, where);
             }
 
             std::vector<Object*> list;
