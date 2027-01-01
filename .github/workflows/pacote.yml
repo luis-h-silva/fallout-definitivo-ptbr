@@ -1,0 +1,35 @@
+# Compila o mod a partir do código público e publica o ZIP com o hash.
+# O mesmo commit gera sempre o mesmo ZIP, então qualquer pessoa pode conferir que
+# o arquivo para baixar saiu deste código.
+name: Pacote
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  id-token: write
+  attestations: write
+
+jobs:
+  montar:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Instalar o compilador
+        run: sudo apt-get update && sudo apt-get install -y cmake zip g++-mingw-w64-i686
+      - name: Montar o ZIP
+        run: ./ferramentas/montar.sh
+      - name: Mostrar o hash
+        run: cd saida && sha256sum Fallout-*.zip pacote/falloutwHR.exe | tee -a "$GITHUB_STEP_SUMMARY"
+      - uses: actions/attest-build-provenance@v2
+        with:
+          subject-path: saida/Fallout-*.zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: pacote
+          path: saida/Fallout-*.zip

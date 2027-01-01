@@ -92,9 +92,10 @@ grep -q "closed" "$G/$PASTA/registro-ptbr.txt" || falha "o jogo não fechou norm
 passo "Atualizar por cima"
 unzip -qo "$ZIP" -d "$G"; grep -q '^LOG=1' "$G/$PASTA/fallout-ptbr.ini" || falha "os ajustes do jogador se perderam"; ok
 
+# O AUTOMAP.DB é do jogo: o original também cria.
 passo "Remover"
 rm -rf "${G:?}/$PASTA"; echo original > "$G/falloutwHR.exe"
-SOBRA=$(cd "$G" && find . \( -type f -o -type l \) | grep -vxE './(MASTER.DAT|CRITTER.DAT|fallout.cfg|falloutwHR.exe|DATA/SAVEGAME/SLOT01/SAVE.DAT)')
+SOBRA=$(cd "$G" && find . \( -type f -o -type l \) | grep -vxE './(MASTER.DAT|CRITTER.DAT|fallout.cfg|falloutwHR.exe|DATA/SAVEGAME/SLOT01/SAVE.DAT|DATA/MAPS/AUTOMAP.DB)')
 [ -z "$SOBRA" ] || falha "sobrou arquivo do mod: $SOBRA"
 [ "$(cat "$G/DATA/SAVEGAME/SLOT01/SAVE.DAT")" = jogo ] || falha "o jogo salvo foi alterado"; ok
 echo "Pacote aprovado."
