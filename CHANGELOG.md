@@ -41,6 +41,7 @@ O motor usado pelo mod foi escrito por fãs, e alguns trechos estavam diferentes
 - O corpo de um companheiro morto sumia, com tudo o que ele carregava, ao carregar ou ao voltar ao lugar. Agora fica.
 - Um jogo salvo no meio de uma luta podia não carregar mais, quando alguém tinha entrado na luta ou saído dela. Agora carrega.
 - Uma luta retomada de um jogo salvo podia ficar sem turnos.
+- Trocar de companheiro e mudar de mapa podia misturar o que o novo companheiro lembra com a memória de outro personagem. Raro. O defeito era do original.
 
 ### Itens e inventário
 - Um item arrastado para dentro de uma bolsa cheia sumia quando o personagem estava no limite de peso. Agora ele volta para o inventário. O defeito era do original.

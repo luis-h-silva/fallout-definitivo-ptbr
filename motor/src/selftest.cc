@@ -1823,7 +1823,8 @@ void selftest_window(bool isOpening, const char* name)
             Inventory* inventory = &(obj->data.inventory);
             for (int index = 0; index < inventory->length; index++) {
                 if ((inventory->items[index].item->flags & flag) != 0) {
-                    count += inventory->items[index].quantity;
+                    // Others hold the whole stack, such as their grenades.
+                    count += obj == obj_dude ? inventory->items[index].quantity : 1;
                 }
             }
             if (count > 1) fprintf(stderr, "SELFTEST FAIL: %s, %s has %d things in the same place (%x), %s\n", name, object_name(obj), count, flag, where);

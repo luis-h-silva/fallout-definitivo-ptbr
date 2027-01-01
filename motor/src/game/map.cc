@@ -577,6 +577,16 @@ int map_malloc_local_var(int a1)
     return oldMapLocalVarsLength;
 }
 
+// PT-BR: the objects kept in variables live in another list. It has to get shorter
+// together with the numbers, otherwise the script which comes next reads an object
+// where it has put a number.
+void map_remove_local_pointers(int offset, int count)
+{
+    if (offset >= 0 && count > 0 && offset + count <= (int)map_local_pointers.size()) {
+        map_local_pointers.erase(map_local_pointers.begin() + offset, map_local_pointers.begin() + offset + count);
+    }
+}
+
 // 0x473F14
 void map_set_entrance_hex(int tile, int elevation, int rotation)
 {

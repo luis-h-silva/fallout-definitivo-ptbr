@@ -336,9 +336,16 @@ int partyMemberRecoverLoad()
 
             script->scr_flags |= (SCRIPT_FLAG_0x08 | SCRIPT_FLAG_0x10);
 
+            // PT-BR: the copy stayed here after it was used. Somebody who took this place
+            // later and had no variables yet got a place with no size in the map, and
+            // then shared the variables of somebody else.
             if (partyMember->vars != NULL) {
-                script->scr_local_var_offset = map_malloc_local_var(script->scr_num_local_vars);
-                memcpy(map_local_vars + script->scr_local_var_offset, partyMember->vars, sizeof(int) * script->scr_num_local_vars);
+                if (script->scr_num_local_vars > 0) {
+                    script->scr_local_var_offset = map_malloc_local_var(script->scr_num_local_vars);
+                    memcpy(map_local_vars + script->scr_local_var_offset, partyMember->vars, sizeof(int) * script->scr_num_local_vars);
+                }
+                mem_free(partyMember->vars);
+                partyMember->vars = NULL;
             }
 
             debug_printf("[Party Member %d]: %s\n", index, critter_name(partyMember->object));
@@ -730,6 +737,8 @@ static int partyMemberItemRecover(PartyMember* partyMember)
     if (partyMember->vars != NULL) {
         script->scr_local_var_offset = map_malloc_local_var(script->scr_num_local_vars);
         memcpy(map_local_vars + script->scr_local_var_offset, partyMember->vars, sizeof(int) * script->scr_num_local_vars);
+        mem_free(partyMember->vars);
+        partyMember->vars = NULL;
     }
 
     return 0;

@@ -2075,6 +2075,7 @@ int scr_remove_local_vars(Script* script)
         int oldMapLocalVarsCount = num_map_local_vars;
         if (oldMapLocalVarsCount > 0 && script->scr_local_var_offset >= 0) {
             num_map_local_vars -= script->scr_num_local_vars;
+            map_remove_local_pointers(script->scr_local_var_offset, script->scr_num_local_vars);
 
             if (oldMapLocalVarsCount - script->scr_num_local_vars != script->scr_local_var_offset && script->scr_local_var_offset != -1) {
                 memmove(map_local_vars + script->scr_local_var_offset,

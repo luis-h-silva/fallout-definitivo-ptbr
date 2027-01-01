@@ -42,6 +42,7 @@ Cada diferença foi lida nos dois lados antes de entrar aqui. O critério:
 | Média | Descanso em Necrópole | A regra dos andares estava trocada: dava para descansar onde não devia, e o contrário. |
 | Média | Prazo da água | Com pouco tempo, o vídeo de aviso podia vir na ordem errada, antes do final. |
 | Média | Inimigo que foge | Corria em vez de andar. No limite da distância, não fugia. |
+| Baixa | Objetos guardados em variáveis de roteiro | A lista não diminuía quando um roteiro saía do mapa, e outro podia ler um objeto no lugar de um número. Nenhum roteiro do jogo usa isso nos testes. |
 | Baixa | Experiência por roubar | Tinha um limite de 300 menos a perícia. Esse limite é do Fallout 2. |
 | Baixa | Escada na luta | Gastava pontos de ação mesmo sem chegar nela. |
 | Baixa | Abrir baú, armário e caixa | A ação acontecia antes de a mão chegar. |
@@ -68,6 +69,7 @@ Cada diferença foi lida nos dois lados antes de entrar aqui. O critério:
 | Média | Mesa de troca com a lista rolada | Depois de um negócio, os itens postos em seguida ficavam invisíveis. Clicar no lugar vazio lia memória de outra coisa. |
 | Média | Relógio e Código de Honra da Irmandade na mão | O desenho é mais alto que o botão e escrevia fora da memória dele. |
 | Média | Luta retomada de um jogo salvo | O pedido para continuar podia se perder, e o jogo ficava em modo de luta sem turnos. |
+| Média | Companheiro novo no lugar de outro, ao trocar de mapa | As variáveis dele podiam ficar no mesmo lugar das de outro personagem, e um mudava o que o outro lembrava. |
 | Média | ENTER logo depois de atacar | A luta acabava com o golpe no ar. A experiência da morte se perdia, e quem caiu ficava no chão. Agora a luta espera o golpe. |
 | Média | Morte no primeiro ataque da luta | Sem animação, sem roteiro e sem experiência. |
 | Média | Morte instantânea com dano zero | O personagem morria sem dar experiência. |
