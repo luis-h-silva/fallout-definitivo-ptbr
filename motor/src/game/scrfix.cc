@@ -289,7 +289,8 @@ static const ScriptCode master_lets_go[] = {
     }
 
 // "Kill Killian": given by Gizmo in two places. Killian's own script already
-// marks it as done. With Gizmo dead there is nobody left to ask for it.
+// marks it as done. With Gizmo dead or in jail there is nobody left to ask for
+// it, and it leaves the list.
 static const ScriptCode gizmo_hires[] = QUEST_IS(105, 1);
 static const ScriptCode gizmo_dies[] = {
     { OP_PUSH_NUMBER, 105 },
@@ -396,6 +397,9 @@ static const ScriptInsert script_inserts[] = {
     { "GIZMO", 13084, 6368, 44, 12, 6380, CODE(gizmo_hires) },
     { "GIZMO", 13084, 9912, 6, 12, 9924, CODE(gizmo_hires) },
     { "GIZMO", 13084, 4170, 38, 14, 4184, CODE(gizmo_dies) },
+    { "JUNKCAS", 6502, 3106, 104, 14, 3120, CODE(gizmo_dies) },
+    { "LARS", 9778, 4564, 104, 14, 4578, CODE(gizmo_dies) },
+    { "KILLIAN", 22916, 14394, 104, 14, 14408, CODE(gizmo_dies) },
     { "JARVIS", 3838, 2874, 440, 12, 2886, CODE(jarvis_is_sick) },
     { "JARVIS", 3838, 2366, 400, 8, 2374, CODE(jarvis_is_cured) },
     { "HAROLD", 13314, 10972, 45, 12, 10984, CODE(deathclaw_is_known) },

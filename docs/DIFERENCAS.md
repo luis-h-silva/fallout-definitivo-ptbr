@@ -107,7 +107,7 @@ Como foram achados: uma leitura dos 950 roteiros procurou variáveis comparadas 
 | Média | Maxson, "1000 tampas" | Quem negociava bem não recebia, e quem negociava mal recebia 500. | Recebe quem negocia bem. |
 | Média | Razor | Acusava de matar os Gun Runners quem só tinha conversado com o Zimmerman. | Só acusa quem fez. |
 | Média | Guarda da ponte dos Gun Runners | Atacava os inimigos dos Blades. | Ataca os inimigos dos Gun Runners. |
-| Média | Pip-Boy: Jarvis, Killian e Destroçador | As missões existem na lista, mas nenhum roteiro as marcava. | Aparecem quando são dadas e são riscadas quando acabam. |
+| Média | Pip-Boy: Jarvis, Killian e Destroçador | As missões existem na lista, mas nenhum roteiro as marcava. | Aparecem quando são dadas e são riscadas quando acabam. A de matar Killian some se Gizmo morre ou é preso. |
 | Média | Destroçador do Hub | A morte dele ia para uma variável que ninguém lê. Os policiais, o Rutger e os encontros não sabiam. | Todos sabem. |
 | Média | Doutor Morbid | "Só estou jogando conversa fora" cobrava um exame. | Ele se despede. |
 | Média | Beth | Repetia a mesma fofoca e nunca falava da morte do Decker. | Conta uma de cada vez. |

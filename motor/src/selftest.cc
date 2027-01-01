@@ -2212,7 +2212,8 @@ static void selftest_spots()
                 if (wall == NULL || PID_TYPE(wall->pid) == OBJ_TYPE_CRITTER || obj_is_a_portal(wall)) area.push_back(next);
             }
         }
-        bool isBad = blocking != NULL || area.size() < 30;
+        // Doors and people get out of the way.
+        bool isBad = (blocking != NULL && PID_TYPE(blocking->pid) == OBJ_TYPE_WALL) || area.size() < 30;
         fprintf(stderr, "%s %s tile %d elev %d from %s: %s, area %d\n", isBad ? "SELFTEST FAIL: spot" : "SPOT", name, tile, elevation, script, blocking != NULL ? object_name(blocking) : "free", (int)area.size());
     }
     fclose(stream);
