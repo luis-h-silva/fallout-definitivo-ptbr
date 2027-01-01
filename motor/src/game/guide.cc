@@ -120,6 +120,7 @@ typedef enum GuideTip {
     GUIDE_TIP_ARRIVAL,
     GUIDE_TIP_TOWN_MAP,
     GUIDE_TIP_QUESTIONS,
+    GUIDE_TIP_BARTER,
     GUIDE_TIP_COUNT,
 } GuideTip;
 
@@ -435,6 +436,7 @@ static int open_card(int tip)
         115, // pathfndr.frm
         117, // scout.frm
         42, // speech.frm
+        43, // barter.frm
     };
 
     char title[64];
@@ -683,7 +685,7 @@ static int show_card(int tip)
                 rc = GUIDE_MESSAGE_BUTTON_CLOSE;
             }
 #ifdef FALLOUT_SELFTEST
-            if (getenv("SELFTEST") != NULL && frame > 3) {
+            if (getenv("SELFTEST") != NULL && getenv("SELFTEST_CARD") == NULL && frame > 3) {
                 rc = GUIDE_MESSAGE_BUTTON_CLOSE;
             }
 #endif
@@ -773,6 +775,16 @@ bool guide_tell_world_map(int win, const Rect* player, bool is_arrival)
 bool guide_tell_questions(int win, const Rect* reply)
 {
     return show_map_tip(GUIDE_TIP_QUESTIONS, win, reply, 1);
+}
+
+bool guide_tell_barter(int win, const Rect* tables, int tables_count)
+{
+    return show_map_tip(GUIDE_TIP_BARTER, win, tables, tables_count);
+}
+
+const char* guide_get_text(int num, char* dest, size_t size)
+{
+    return get_text(num, dest, size);
 }
 
 bool guide_tell_town_map(int win, const Rect* entrances, int entrances_count)

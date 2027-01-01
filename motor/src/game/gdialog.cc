@@ -620,6 +620,17 @@ bool dialog_active()
     return dialog_state_fix != 0;
 }
 
+// PT-BR: explains the barter window the first time, `tables` are on the screen.
+void gdialog_tell_barter(Rect* tables, int count)
+{
+    Rect window;
+    win_get_rect(dialogueBackWindow, &window);
+    for (int index = 0; index < count; index++) {
+        rectOffset(&(tables[index]), -window.ulx, -window.uly);
+    }
+    guide_tell_barter(dialogueBackWindow, tables, count);
+}
+
 // CE: See `scr_forget_object`. Some people leave the game during their own
 // conversation, or before it begins.
 void gdialog_forget_object(Object* object)

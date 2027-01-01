@@ -2289,6 +2289,33 @@ static void selftest_fixes()
         fix_check("Deathclaw is not there", false);
     }
 
+    // The ropes of Vault 15: one click goes down.
+    static const struct {
+        int tile;
+        int elevation;
+    } shafts[] = { { 13904, 0 }, { 22702, 1 } };
+    char vault[16] = "VAULTBUR.MAP";
+    bool isThere = map_load(vault) != -1;
+    for (auto& shaft : shafts) {
+        auto find = [&shaft]() -> Object* {
+            for (Object* obj = obj_find_first_at(shaft.elevation); obj != NULL; obj = obj_find_next_at()) {
+                if (obj->tile == shaft.tile && obj->sid != -1 && PID_TYPE(obj->pid) == OBJ_TYPE_SCENERY) return obj;
+            }
+            return NULL;
+        };
+        map_set_elevation(shaft.elevation);
+        obj_attempt_placement(obj_dude, tile_num_in_direction(shaft.tile, 2, 1), shaft.elevation, 1);
+        if (!isThere || find() == NULL || obj_pid_new(&item, 127) == -1) {
+            fix_check("the shaft is not there", false);
+            continue;
+        }
+        obj_disconnect(item, NULL);
+        item_add_force(obj_dude, item, 1);
+        obj_use_item_on(obj_dude, find(), item);
+        obj_use(obj_dude, find());
+        fix_check("rope in the elevator shaft", obj_dude->elevation == shaft.elevation + 1);
+    }
+
     // Locks with critical failures: the script has to survive all of them.
     static const struct {
         const char* script;

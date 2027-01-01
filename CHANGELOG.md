@@ -7,6 +7,7 @@
 - Dicas durante a partida, no papel com o desenho do Vault Boy do próprio jogo. Cada uma aparece uma vez, na primeira hora em que serve: item no chão, luta, nível novo, vida baixa e outras.
 - As dicas dizem o que fazer passo a passo, com a tecla certa, e a parte do painel de que elas falam pisca: o inventário, a arma, os pontos de ação ou a ficha.
 - No mapa do mundo, uma dica explica como viajar, outra aparece quando você chega a um lugar e outra no desenho da cidade. O triângulo verde pisca, porque é nele que se clica para entrar, e o jogo original não conta isso.
+- Na primeira troca, uma dica mostra como negociar, e as duas mesas piscam. OFERTA com as mesas vazias não respondia nada; agora o jogo diz o que falta.
 - A dica muda conforme o que você tem. Sem Stimpak, ela ensina a fugir e descansar. A de recarregar só aparece quando há munição na mochila.
 - A dica pausa o jogo, fica no canto de cima, à esquerda, e fecha no botão ou com ENTER, ESC ou ESPAÇO. Dá para desligar na própria dica ou nas opções do mod.
 
@@ -49,6 +50,7 @@ O jogo original tem erros nos roteiros dos personagens. Reli os 950 roteiros pro
 - Dar água ou comida ao Trent, no deserto, podia fechar o jogo.
 - Alguém que morre ou sai do mapa é esquecido por todos os roteiros. Antes, outro personagem podia continuar procurando por ele e fechar o jogo, no meio de uma luta ou ao trocar de mapa. O defeito era do original.
 - Uma conversa pedida por alguém que já não está lá fechava o jogo.
+- O primeiro clique em algo criado durante o jogo podia se perder. No Refúgio 15, depois de prender a corda no poço do elevador, era preciso clicar duas vezes para descer. O defeito era do original.
 
 Nenhum arquivo de roteiro é distribuído. O mod corrige os números na memória, ao ler o roteiro da sua cópia do jogo, e só quando ele é exatamente o original. Roteiro alterado por outro mod fica como está.
 

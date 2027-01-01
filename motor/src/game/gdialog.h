@@ -1,6 +1,7 @@
 #ifndef FALLOUT_GAME_GDIALOG_H_
 #define FALLOUT_GAME_GDIALOG_H_
 
+#include "plib/gnw/rect.h"
 #include "game/art.h"
 #include "game/object_types.h"
 #include "int/intrpret.h"
@@ -21,6 +22,7 @@ int gdialog_init();
 int gdialog_reset();
 int gdialog_exit();
 bool dialog_active();
+void gdialog_tell_barter(Rect* tables, int count);
 void gdialog_forget_object(Object* object);
 void gdialog_enter(Object* target, int a2);
 void dialogue_system_enter();

@@ -1160,11 +1160,27 @@ int exec_script_proc(int sid, int action)
             program->startToSkip = interpretGetProcedureAddress(program, 1);
         }
 
+        // CE: The scripts of a map are started first and only then told what
+        // happens. What was created later got both at once, and what its start
+        // does not pass on was lost: the first click on a rope in the elevator
+        // shaft of Vault 15, for example.
+        script->action = SCRIPT_PROC_START;
+
         runProgram(program);
         interpretSetCPUBurstSize(5000);
         updatePrograms();
         interpretSetCPUBurstSize(10);
-        if (scr_ptr(sid, &script) != -1 && script->program == program) program->startToSkip = 0;
+
+        if (scr_ptr(sid, &script) != -1 && script->program == program) {
+            program->startToSkip = 0;
+            script->action = action;
+
+            if (action != SCRIPT_PROC_START && (program->flags & 0x0124) == 0) {
+                script->scriptOverrides = 0;
+                proc = script->procs[action];
+                executeProcedure(program, proc == 0 ? 1 : proc);
+            }
+        }
     } else {
         executeProcedure(program, proc);
     }

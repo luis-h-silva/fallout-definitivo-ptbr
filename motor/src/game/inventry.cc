@@ -19,6 +19,7 @@
 #include "game/gdialog.h"
 #include "game/gmouse.h"
 #include "game/gsound.h"
+#include "game/guide.h"
 #include "game/intface.h"
 #include "game/item.h"
 #include "game/light.h"
@@ -4708,6 +4709,20 @@ void barter_inventory(int win, Object* a2, Object* a3, Object* a4, int a5)
 
     inven_set_mouse(INVENTORY_WINDOW_CURSOR_HAND);
 
+    // PT-BR: nothing says that things have to be dragged to the tables.
+    Rect tables[2];
+    win_get_rect(i_wid, &(tables[0]));
+    tables[1] = tables[0];
+    tables[0].ulx += INVENTORY_TRADE_INNER_LEFT_SCROLLER_X;
+    tables[0].uly += INVENTORY_TRADE_INNER_LEFT_SCROLLER_Y;
+    tables[1].ulx += INVENTORY_TRADE_INNER_RIGHT_SCROLLER_X;
+    tables[1].uly += INVENTORY_TRADE_INNER_RIGHT_SCROLLER_Y;
+    for (Rect& table : tables) {
+        table.lrx = table.ulx + INVENTORY_SLOT_WIDTH - 1;
+        table.lry = table.uly + INVENTORY_SLOT_HEIGHT * inven_cur_disp - 1;
+    }
+    gdialog_tell_barter(tables, 2);
+
     int modifier;
     int npcReactionValue = reaction_get(a2);
     int npcReactionType = reaction_to_level(npcReactionValue);
@@ -4764,8 +4779,20 @@ void barter_inventory(int win, Object* a2, Object* a3, Object* a4, int a5)
                     messageListItem.num = 28;
                 }
 
-                if (message_search(&inventry_message_file, &messageListItem)) {
+                // PT-BR: the player only took things, and did not offer any.
+                char hint[256];
+                if (messageListItem.num == 28
+                    && a3->data.inventory.length == 0
+                    && guide_get_text(GUIDE_MESSAGE_OFFER_EMPTY, hint, sizeof(hint)) != NULL) {
+                    gdialog_display_msg(hint);
+                } else if (message_search(&inventry_message_file, &messageListItem)) {
                     gdialog_display_msg(messageListItem.text);
+                }
+            } else {
+                // PT-BR: the button looks broken when there is nothing on tables.
+                char hint[256];
+                if (guide_get_text(GUIDE_MESSAGE_OFFER_NOTHING, hint, sizeof(hint)) != NULL) {
+                    gdialog_display_msg(hint);
                 }
             }
         } else if (keyCode == KEY_ARROW_UP) {

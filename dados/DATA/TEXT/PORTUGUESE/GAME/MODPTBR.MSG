@@ -87,18 +87,23 @@
 # Na conversa.
 {683}{}{Me fale sobre}
 {693}{}{1. Digite o nome de uma pessoa, de um lugar ou de uma coisa.|2. Aperte Enter. A resposta aparece no quadro que está piscando.|Nem todo mundo sabe de tudo. Esc fecha.}
+{684}{}{Como trocar}
+{694}{}{1. Arraste o que você quer, da coluna da direita, para a mesa ao lado dela.|2. Arraste algo seu, da coluna da esquerda, para a sua mesa.|3. O $ da sua mesa precisa ser igual ou maior que o da outra.|4. Clique em OFERTA.}
 # Botões.
 {660}{}{VER O GUIA}
 {661}{}{FECHAR}
 {662}{}{SEM DICAS}
 {663}{}{Dicas desligadas. Para ligar de novo, aperte Esc e escolha MOD PT-BR.}
 
+{664}{}{As mesas estão vazias. Arraste para as duas mesas do meio o que você quer e o que oferece em troca. Depois clique em OFERTA.}
+{665}{}{Falta a sua parte. Arraste algo seu para a mesa da esquerda.}
+
 {700}{}{*Andar}
 {701}{}{Clique no chão. Segurando Shift, o personagem corre.}
 {702}{}{*Agir}
 {703}{}{O botão direito troca entre andar e agir. Com a seta, clique em portas, baús e pessoas.}
 {704}{}{*Ver todas as ações}
-{705}{}{Com a seta em cima de algo, segure o clique esquerdo.}
+{705}{}{Com a seta em cima de algo, segure o clique esquerdo. A mochila usa um item seu ali, como uma corda.}
 {706}{}{*Sua missão}
 {707}{}{O Pip-Boy (P) guarda as tarefas e os dias que faltam para achar o chip de água. Viajar e descansar gastam dias.}
 {708}{}{*Salvar}
@@ -135,7 +140,7 @@
 {764}{}{*Inventário}
 {765}{}{Aperte I. Arraste armas para as mãos e proteção para o espaço da armadura.}
 {766}{}{*Negociar}
-{767}{}{Comércio aqui é troca. Ofereça itens ou tampas de garrafa, que são o dinheiro.}
+{767}{}{Na conversa, clique em NEGOCIAR. Arraste para as duas mesas do meio o que você quer e o que oferece, e clique em OFERTA. O $ da sua mesa não pode ser menor. O dinheiro é a tampa de garrafa.}
 
 {780}{}{*Achar coisas}
 {781}{}{Segure o Shift esquerdo para destacar itens, baús e corpos com itens.}

@@ -1,6 +1,8 @@
 #ifndef FALLOUT_GAME_GUIDE_H_
 #define FALLOUT_GAME_GUIDE_H_
 
+#include <stddef.h>
+
 #include "plib/gnw/rect.h"
 
 namespace fallout {
@@ -29,6 +31,16 @@ bool guide_tell_town_map(int win, const Rect* entrances, int entrances_count);
 
 // The same for the window with questions, `reply` is the place of answers.
 bool guide_tell_questions(int win, const Rect* reply);
+
+// Called after the barter window is drawn, `tables` are places where things are
+// dragged to.
+bool guide_tell_barter(int win, const Rect* tables, int tables_count);
+
+#define GUIDE_MESSAGE_OFFER_NOTHING 664
+#define GUIDE_MESSAGE_OFFER_EMPTY 665
+
+// Copies a text from `modptbr.msg`, returns NULL if there is no such text.
+const char* guide_get_text(int num, char* dest, size_t size);
 
 } // namespace fallout
 
