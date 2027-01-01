@@ -237,6 +237,17 @@ static unsigned char* grphbmp[ELEVATOR_FRM_COUNT];
 
 // Presents elevator dialog for player to pick a desired level.
 //
+#ifdef FALLOUT_SELFTEST
+bool elevator_selftest_exit(int elevator, int level, int* mapPtr, int* elevationPtr, int* tilePtr)
+{
+    if (elevator >= ELEVATOR_COUNT || level >= btncnt[elevator]) return false;
+    *mapPtr = retvals[elevator][level].map;
+    *elevationPtr = retvals[elevator][level].elevation;
+    *tilePtr = retvals[elevator][level].tile;
+    return *tilePtr != -1;
+}
+#endif
+
 // 0x437E8C
 int elevator_select(int elevator, int* mapPtr, int* elevationPtr, int* tilePtr)
 {

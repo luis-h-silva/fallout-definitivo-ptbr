@@ -1,6 +1,6 @@
 # Varredura do jogo inteiro
 
-O que o robô de teste e a conferência dos textos acharam no jogo todo, com a gravidade e a situação de cada caso. Feita em 31/12/2026, com o código que vai para a próxima versão. Os comandos estão em [COMPILAR.md](COMPILAR.md#robô-de-teste).
+O que o robô de teste e a conferência dos textos acharam no jogo todo, com a gravidade e a situação de cada caso. Atualizada em 01/01/2027, com o código que vai para a próxima versão. Os comandos estão em [COMPILAR.md](COMPILAR.md#robô-de-teste).
 
 ## O que foi percorrido
 
@@ -9,6 +9,8 @@ O que o robô de teste e a conferência dos textos acharam no jogo todo, com a g
 | Conversas e lutas | 66 mapas, mais de 1.100 conversas, respostas ao acaso, salvando e carregando em cada mapa |
 | Lutas entre personagens | seis por mapa, com gente retirada no meio da luta e dias passando depois |
 | Companheiros | os quatro em todos os mapas, com lutas, mortes, e salvando e carregando no meio da luta |
+| Chegadas | as 146 saídas de mapa e paradas de elevador, com companheiros: ninguém chega dentro de parede |
+| Janelas de itens | inventário, baús, corpos, roubo e troca em todos os mapas, arrastando ao acaso: nada some, nada aparece, e a classe de armadura acompanha a armadura |
 | Objetos | 66 mapas, 5.621 objetos: olhar, usar, abrir, pegar, e as perícias em portas, baús e personagens |
 | Itens | os 242 itens do jogo: examinar, usar, equipar |
 | Viagens | 150 pelo mapa-múndi, com encontros e entrada nas cidades |
@@ -37,6 +39,8 @@ O robô roda com verificação de memória. Resultado: nenhum crash, nenhum trav
 | Média | Ficha (mortes) e inventário (munição e nomes) | Número por cima do nome, e nomes cortados. O primeiro foi achado jogando, os outros pela conferência nova. |
 | Média | Me fale sobre | O campo se apagava e a resposta não dizia do que falava. "Hub" não achava "O Hub". Achado jogando. |
 | Média | Painel, ao trocar de mão (B) ou de ataque (N) | O nome do ataque anterior ficava por baixo do novo, e "DESARMADO" aparecia embaralhado. O robô não via isso, foi achado jogando. Agora ele conta as letras do painel a cada passo. |
+| Média | Guardar na bolsa com o personagem no limite de peso | O item sumia. Achado pelo passeio das janelas. O defeito era do original. |
+| Média | Relógio e Código de Honra da Irmandade na mão | O desenho escrevia fora da memória do botão. Achado pelo passeio das janelas. O defeito era do original. |
 | Baixa | Letras em HD de imagens descarregadas | A marca da letra continuava na memória e passava para a imagem que ocupasse o lugar. Achado pela conferência nova do painel. |
 | Baixa | Paredes perto da luz | Cada pedaço de parede tinha uma luz só, e um trecho iluminado virava um quadrado claro. Achado jogando. O defeito era do original. |
 | Baixa | Custo do ataque no painel | Um pontinho amarelo ao lado do número. O defeito era do original. |

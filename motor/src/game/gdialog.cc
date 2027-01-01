@@ -44,6 +44,9 @@
 #include "plib/gnw/svga.h"
 #include "plib/gnw/text.h"
 #include "plib/gnw/textmap.h"
+#ifdef FALLOUT_SELFTEST
+#include "selftest.h"
+#endif
 
 namespace fallout {
 
@@ -1322,8 +1325,14 @@ static int gDialogProcess()
         } else {
             if (dialogue_switch_mode == 3) {
                 dialogue_state = 4;
+#ifdef FALLOUT_SELFTEST
+                selftest_window(true, "barter");
+#endif
                 barter_inventory(dialogueWindow, dialog_target, peon_table_obj, barterer_table_obj, gdBarterMod);
                 dialogue_barter_cleanup_tables();
+#ifdef FALLOUT_SELFTEST
+                selftest_window(false, "barter");
+#endif
 
                 int v5 = dialogue_state;
                 talk_to_destroy_barter_win();

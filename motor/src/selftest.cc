@@ -39,6 +39,7 @@
 #include "game/item.h"
 #include "game/loadsave.h"
 #include "game/map.h"
+#include "game/elevator.h"
 #include "game/object.h"
 #include "game/party.h"
 #include "game/proto.h"
@@ -451,6 +452,8 @@ void selftest_text(const unsigned char* buf, int pitch, const char* string, int 
 }
 
 static bool party_input();
+static bool isWindow = false;
+static int window_input();
 
 static int selftest_choose_input(int keyCode)
 {
@@ -477,6 +480,7 @@ static int selftest_choose_input(int keyCode)
         if (panelTexts > maxPanelTexts) fprintf(stderr, "SELFTEST FAIL %d texts on the item button, %s\n", panelTexts, where);
     }
     phaseInputs++;
+    if (isWindow) return window_input();
 
     // Player must survive to see as much as possible.
     if (obj_dude != NULL && phase != PHASE_IDLE) {
@@ -1605,7 +1609,9 @@ static void selftest_party(int first, int last)
             Object* member = partyMemberFindObjFromPid(pid);
             if (member != NULL) critter_adjust_hits(member, 999);
         }
-        party_check("arriving", true);
+        // Nobody starts there in the game, the way in is the elevator. The tour of the
+        // arrivals has the real places.
+        if (map != MAP_MSTRLR34) party_check("arriving", true);
         // Without keys a fight which starts by itself never ends.
         setPhase(PHASE_COMBAT);
         frames(20);
@@ -1643,6 +1649,333 @@ static void selftest_party(int first, int last)
             if (map_get_index_number() != map) break;
         }
         fprintf(stderr, "PARTY ok map %d %s members %d saves %d, %d with a body\n", map, name, getPartyMemberCount() - 1, partySaves, partyBodies);
+    }
+}
+
+// Every place where the game leaves the player: exits of the maps and elevators.
+// Nobody can arrive inside of something.
+struct Arrival {
+    int map;
+    int tile;
+    int elevation;
+    int rotation;
+    std::string from;
+};
+
+static void selftest_arrivals()
+{
+    std::map<std::string, Arrival> arrivals;
+    partyPids.clear();
+    party_recruit();
+
+    for (int map = 0; map < MAP_COUNT; map++) {
+        char name[32] = "";
+        if (map_get_name_idx(name, map) == -1 || map_load_idx(map) == -1) continue;
+        for (Object* obj = obj_find_first(); obj != NULL; obj = obj_find_next()) {
+            if (obj->pid < 0x5000010 || obj->pid > 0x5000017 || obj->data.misc.map <= 0) continue;
+            Arrival exit = { obj->data.misc.map, obj->data.misc.tile, obj->data.misc.elevation, obj->data.misc.rotation, name };
+            arrivals[std::to_string(exit.map) + " " + std::to_string(exit.tile) + " " + std::to_string(exit.elevation)] = exit;
+        }
+    }
+    for (int elevator = 0; elevator < ELEVATOR_COUNT; elevator++) {
+        for (int level = 0; level < 4; level++) {
+            Arrival exit = { 0, 0, 0, 0, "elevator " + std::to_string(elevator) };
+            if (elevator_selftest_exit(elevator, level, &(exit.map), &(exit.elevation), &(exit.tile))) {
+                arrivals[std::to_string(exit.map) + " " + std::to_string(exit.tile) + " " + std::to_string(exit.elevation)] = exit;
+            }
+        }
+    }
+
+    for (auto& it : arrivals) {
+        Arrival& arrival = it.second;
+        // These open the world map.
+        if (arrival.map <= 0) continue;
+        heartbeat = nowMs();
+        char name[32] = "";
+        map_get_name_idx(name, arrival.map);
+        snprintf(where, sizeof(where), "map %d %s tile %d floor %d, from %s", arrival.map, name, arrival.tile, arrival.elevation, arrival.from.c_str());
+        if (getPartyMemberCount() < 3) {
+            partyPids.clear();
+            party_recruit();
+        }
+
+        MapTransition transition = { arrival.map, arrival.elevation, arrival.tile, arrival.rotation };
+        map_leave_map(&transition);
+        map_check_state();
+        fprintf(stderr, "ARRIVAL %s, player at %d floor %d\n", where, obj_dude->tile, obj_dude->elevation);
+        if (map_get_index_number() != arrival.map) {
+            fprintf(stderr, "SELFTEST FAIL: other map, %s\n", where);
+            continue;
+        }
+        Object* wall = obj_blocking_at(obj_dude, obj_dude->tile, obj_dude->elevation);
+        if (wall != NULL) {
+            fprintf(stderr, "SELFTEST FAIL: the player is inside of %x %s, %s\n", wall->pid, object_name(wall), where);
+        }
+        int ways = 0;
+        for (int rotation = 0; rotation < 6; rotation++) {
+            ways += obj_blocking_at(obj_dude, tile_num_in_direction(obj_dude->tile, rotation, 1), obj_dude->elevation) == NULL ? 1 : 0;
+        }
+        if (ways == 0) fprintf(stderr, "SELFTEST FAIL: the player cannot leave the tile, %s\n", where);
+        party_check("arriving", true);
+    }
+    fprintf(stderr, "ARRIVALS %d\n", (int)arrivals.size());
+}
+
+// Windows with items: inventory, containers, bodies, stealing and barter. Things
+// are dragged to random places. Nothing can appear or go away, and the armor class
+// has to follow the armor.
+static int windowInputs = 0;
+static bool isOwnInventory = false;
+static int windowCount = 0;
+static int windowMoved = 0;
+static std::map<int, int> windowMine;
+static std::map<int, int> windowItems;
+static int windowArmor[1 + 2 * 7];
+
+static void window_count(Object* obj, int quantity, std::map<int, int>* items)
+{
+    int type = item_get_type(obj);
+    if (type == ITEM_TYPE_AMMO) {
+        (*items)[obj->pid] += (quantity - 1) * item_w_max_ammo(obj) + item_w_curr_ammo(obj);
+    } else {
+        (*items)[obj->pid] += quantity;
+        if (type == ITEM_TYPE_WEAPON && item_w_max_ammo(obj) > 0 && item_w_curr_ammo(obj) > 0) {
+            (*items)[item_w_ammo_pid(obj)] += quantity * item_w_curr_ammo(obj);
+        }
+    }
+}
+
+static void window_count_inventory(Object* owner, std::map<int, int>* items)
+{
+    Inventory* inventory = &(owner->data.inventory);
+    for (int index = 0; index < inventory->length; index++) {
+        Object* item = inventory->items[index].item;
+        window_count(item, inventory->items[index].quantity, items);
+        if (item_get_type(item) == ITEM_TYPE_CONTAINER) window_count_inventory(item, items);
+    }
+}
+
+static std::map<int, int> window_world()
+{
+    std::map<int, int> items;
+    for (Object* obj = obj_find_first(); obj != NULL; obj = obj_find_next()) {
+        int type = PID_TYPE(obj->pid);
+        if (type == OBJ_TYPE_ITEM) window_count(obj, 1, &items);
+        if (type == OBJ_TYPE_CRITTER || (type == OBJ_TYPE_ITEM && item_get_type(obj) == ITEM_TYPE_CONTAINER)) window_count_inventory(obj, &items);
+    }
+    for (auto it = items.begin(); it != items.end();) it = it->second == 0 ? items.erase(it) : std::next(it);
+    return items;
+}
+
+// What is left of the armor class and resistances without the armor.
+static void window_armor(int* values)
+{
+    Object* armor = inven_worn(obj_dude);
+    values[0] = stat_get_bonus(obj_dude, STAT_ARMOR_CLASS) - (armor != NULL ? item_ar_ac(armor) : 0);
+    for (int type = 0; type < 7; type++) {
+        values[1 + type] = stat_get_bonus(obj_dude, STAT_DAMAGE_RESISTANCE + type) - (armor != NULL ? item_ar_dr(armor, type) : 0);
+        values[8 + type] = stat_get_bonus(obj_dude, STAT_DAMAGE_THRESHOLD + type) - (armor != NULL ? item_ar_dt(armor, type) : 0);
+    }
+}
+
+void selftest_window(bool isOpening, const char* name)
+{
+    if (getenv("SELFTEST") == NULL) return;
+    if (isOpening) {
+        isWindow = true;
+        windowInputs = 0;
+        isOwnInventory = strcmp(name, "inventory") == 0;
+        windowItems = window_world();
+        windowMine.clear();
+        window_count_inventory(obj_dude, &windowMine);
+        window_armor(windowArmor);
+        return;
+    }
+
+    isWindow = false;
+    windowCount++;
+    std::map<int, int> mine;
+    window_count_inventory(obj_dude, &mine);
+    windowMoved += mine != windowMine ? 1 : 0;
+    std::map<int, int> items = window_world();
+    for (auto& it : windowItems) {
+        if (items[it.first] != it.second) {
+            fprintf(stderr, "SELFTEST FAIL: %s, %d of %s (%d) before and %d after, %s\n", name, it.second, proto_name(it.first), it.first, items[it.first], where);
+        }
+    }
+    for (auto& it : items) {
+        if (it.second != 0 && windowItems.find(it.first) == windowItems.end()) {
+            fprintf(stderr, "SELFTEST FAIL: %s, %d of %s (%d) came from nowhere, %s\n", name, it.second, proto_name(it.first), it.first, where);
+        }
+    }
+
+    int armor[1 + 2 * 7];
+    window_armor(armor);
+    if (memcmp(armor, windowArmor, sizeof(armor)) != 0) {
+        fprintf(stderr, "SELFTEST FAIL: %s, armor class without armor was %d and is %d, %s\n", name, windowArmor[0], armor[0], where);
+    }
+
+    static const int flags[] = { OBJECT_IN_LEFT_HAND, OBJECT_IN_RIGHT_HAND, OBJECT_WORN };
+    for (Object* obj = obj_find_first(); obj != NULL; obj = obj_find_next()) {
+        if (PID_TYPE(obj->pid) != OBJ_TYPE_CRITTER) continue;
+        for (int flag : flags) {
+            int count = 0;
+            Inventory* inventory = &(obj->data.inventory);
+            for (int index = 0; index < inventory->length; index++) {
+                if ((inventory->items[index].item->flags & flag) != 0) {
+                    count += inventory->items[index].quantity;
+                }
+            }
+            if (count > 1) fprintf(stderr, "SELFTEST FAIL: %s, %s has %d things in the same place (%x), %s\n", name, object_name(obj), count, flag, where);
+        }
+    }
+}
+
+bool selftest_quick_move()
+{
+    return isWindow && rnd(4) == 0;
+}
+
+int inventory_selftest_rows();
+
+static int window_choose_input()
+{
+    windowInputs++;
+    int chance = rnd(100);
+    if (windowInputs > 150 && chance < 30) return KEY_ESCAPE;
+    if (windowInputs > 400) return rnd(2) == 0 ? KEY_ESCAPE : KEY_RETURN;
+    if (chance < 55) {
+        static const int first[] = { 1000, 1000, 2000, 2000, 2300, 2400 };
+        int key = first[rnd(6)] + rnd(inventory_selftest_rows());
+        if (isOwnInventory && rnd(4) == 0) key = 1006 + rnd(3);
+        mouse_set_position(screenGetWidth() / 2 - 320 + rnd(640), screenGetHeight() / 2 - 240 + rnd(480));
+        mouse_simulate_input(0, 0, MOUSE_STATE_LEFT_BUTTON_DOWN);
+        return key;
+    }
+    static const int keys[] = { KEY_ARROW_UP, KEY_ARROW_DOWN, KEY_CTRL_ARROW_UP, KEY_CTRL_ARROW_DOWN, KEY_RETURN, KEY_RETURN, KEY_1, KEY_2, KEY_9, KEY_UPPERCASE_A, KEY_LOWERCASE_M, 2500, 2501, KEY_PAGE_UP, KEY_PAGE_DOWN, KEY_PAGE_DOWN, KEY_CTRL_PAGE_UP, KEY_CTRL_PAGE_DOWN, KEY_CTRL_PAGE_DOWN };
+    if (chance < 90) return keys[rnd((int)(sizeof(keys) / sizeof(keys[0])))];
+    return -1;
+}
+
+int inventory_selftest_worn(Object** items);
+
+// Finds the action after which something is missing.
+static void window_check_input(int next, int x, int y)
+{
+    static std::string recent[4];
+    static bool isReported = false;
+    if (windowInputs == 1) isReported = false;
+    if (!isReported && isOwnInventory) {
+        std::map<int, int> items = window_world();
+        Object* worn[3];
+        int count = inventory_selftest_worn(worn);
+        for (int index = 0; index < count; index++) {
+            window_count(worn[index], 1, &items);
+            if (item_get_type(worn[index]) == ITEM_TYPE_CONTAINER) window_count_inventory(worn[index], &items);
+        }
+        for (auto& it : windowItems) {
+            if (items[it.first] != it.second) {
+                fprintf(stderr, "WINDOW %s: %d, was %d, after %s / %s / %s / %s, %s\n", proto_name(it.first), items[it.first], it.second, recent[0].c_str(), recent[1].c_str(), recent[2].c_str(), recent[3].c_str(), where);
+                isReported = true;
+            }
+        }
+    }
+    for (int index = 0; index < 3; index++) recent[index] = recent[index + 1];
+    recent[3] = std::to_string(next) + " at " + std::to_string(x) + " " + std::to_string(y);
+}
+
+static int window_input()
+{
+    int key = window_choose_input();
+    int x;
+    int y;
+    mouse_get_position(&x, &y);
+    window_check_input(key, x - screenGetWidth() / 2 + 320, y - screenGetHeight() / 2 + 240);
+    return key;
+}
+
+static void window_gift(Object* owner, int kinds)
+{
+    int max = proto_max_id(OBJ_TYPE_ITEM);
+    for (int index = 0; index < kinds; index++) {
+        Object* item;
+        int pid = index == 0 ? PROTO_ID_MONEY : 1 + rnd(max - 1);
+        if (obj_pid_new(&item, pid) != 0) continue;
+        // Furniture has no picture for the inventory and is never there.
+        if (item_inv_fid(item) == -1) {
+            obj_erase_object(item, NULL);
+            continue;
+        }
+        obj_disconnect(item, NULL);
+        int type = item_get_type(item);
+        if ((type == ITEM_TYPE_AMMO || type == ITEM_TYPE_WEAPON) && item_w_max_ammo(item) > 0) {
+            item_w_set_curr_ammo(item, 1 + rnd(item_w_max_ammo(item)));
+        }
+        int quantity = pid == PROTO_ID_MONEY ? 1 + rnd(900) : 1 + rnd(type == ITEM_TYPE_CONTAINER ? 1 : 6);
+        if (item_add_force(owner, item, quantity) != 0) {
+            obj_erase_object(item, NULL);
+            continue;
+        }
+        if (type == ITEM_TYPE_CONTAINER && kinds > 2) window_gift(item, 2);
+    }
+}
+
+static void window_empty(Object* owner)
+{
+    Inventory* inventory = &(owner->data.inventory);
+    while (inventory->length > 0) {
+        Object* item = inventory->items[0].item;
+        if (item_remove_mult(owner, item, inventory->items[0].quantity) != 0) break;
+        obj_erase_object(item, NULL);
+    }
+}
+
+static void selftest_windows(int first, int last)
+{
+    for (int map = first; map <= last; map++) {
+        char name[32] = "";
+        if (map_get_name_idx(name, map) == -1) continue;
+        snprintf(where, sizeof(where), "map %d %s", map, name);
+        setPhase(PHASE_IDLE);
+        if (map_load_idx(map) == -1) continue;
+        boost(true);
+        for (int index = 0; index < 24; index++) {
+            heartbeat = nowMs();
+            std::vector<Object*> targets;
+            for (Object* obj = obj_find_first_at(map_elevation); obj != NULL; obj = obj_find_next_at()) {
+                if (obj == obj_dude) continue;
+                if (PID_TYPE(obj->pid) == OBJ_TYPE_CRITTER) targets.push_back(obj);
+                if (PID_TYPE(obj->pid) == OBJ_TYPE_ITEM && item_get_type(obj) == ITEM_TYPE_CONTAINER) targets.push_back(obj);
+            }
+
+            if (index % 8 == 0) {
+                // The armor leaves its bonus behind when it is not taken off.
+                Object* armor = inven_worn(obj_dude);
+                if (armor != NULL) adjust_ac(obj_dude, armor, NULL);
+                window_empty(obj_dude);
+                window_gift(obj_dude, 8);
+            }
+
+            int kind = targets.empty() ? 0 : rnd(4);
+            Object* target = kind == 0 ? NULL : targets[rnd((int)targets.size())];
+            if (target != NULL && rnd(3) == 0) window_gift(target, 4);
+            if (kind == 0) {
+                selftest_window(true, "inventory");
+                handle_inventory();
+                selftest_window(false, "inventory");
+            } else if (PID_TYPE(target->pid) == OBJ_TYPE_CRITTER && !critter_is_dead(target)) {
+                selftest_window(true, "stealing");
+                inven_steal_container(obj_dude, target);
+                selftest_window(false, "stealing");
+            } else {
+                // Only an open container shows what is inside.
+                if (PID_TYPE(target->pid) == OBJ_TYPE_ITEM) obj_set_frame(target, 1, NULL);
+                selftest_window(true, "container");
+                loot_container(obj_dude, target);
+                selftest_window(false, "container");
+            }
+        }
+        fprintf(stderr, "WINDOWS ok map %d %s, %d, moved %d\n", map, name, windowCount, windowMoved);
     }
 }
 
@@ -1782,6 +2115,16 @@ static void selftest_tour(const char* kind, int first, int last)
                 }
             }
         }
+        return;
+    }
+
+    if (strcmp(kind, "arrivals") == 0) {
+        selftest_arrivals();
+        return;
+    }
+
+    if (strcmp(kind, "windows") == 0) {
+        selftest_windows(first, last);
         return;
     }
 

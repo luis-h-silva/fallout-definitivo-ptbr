@@ -65,6 +65,8 @@ O intervalo precisa ser no formato `0-65`. Com outro formato ele para na hora, c
 | `SELFTEST_TOUR=world` | Viaja pelo mapa-múndi, com encontros e entrada nos lugares. |
 | `SELFTEST_TOUR=battles` | Seis lutas por mapa entre personagens sorteados. Tira gente no meio da luta, mata, passa dias e conta os itens dos corpos. |
 | `SELFTEST_TOUR=party` | Ian, Tycho, Katja e Dogmeat passam por todos os mapas, com lutas, salvando e carregando também no meio da luta. |
+| `SELFTEST_TOUR=windows` | Arrasta itens ao acaso no inventário, em baús, corpos e roubos, e confere que nada some nem aparece. A troca é conferida nas conversas. |
+| `SELFTEST_TOUR=arrivals` | Chega por todas as saídas de mapa e elevadores, com companheiros, e confere que ninguém fica preso. |
 | `SELFTEST_TOUR=endings` | Passa todos os vídeos e finais com combinações ao acaso. |
 | `SELFTEST_TIPS=1` | Mostra as dicas uma atrás da outra, sem esperar a hora de cada uma. |
 | `SCENE="MAPA.MAP Nome"` | Sem robô: abre o mapa já na conversa com o personagem. Com `@death`, abre a tela de morte. Com `@speech`, mostra falas sobrepostas e na borda da tela. |

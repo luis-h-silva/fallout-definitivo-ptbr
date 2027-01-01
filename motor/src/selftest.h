@@ -13,6 +13,8 @@ namespace fallout {
 unsigned int selftest_ticks();
 int selftest_input(int keyCode);
 bool selftest_quick_load();
+void selftest_window(bool isOpening, const char* name);
+bool selftest_quick_move();
 bool selftest_shake_mouse();
 int selftest_main();
 void selftest_scene(const char* npc);

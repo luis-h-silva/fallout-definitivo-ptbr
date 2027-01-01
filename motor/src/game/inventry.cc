@@ -45,6 +45,9 @@
 #include "plib/gnw/input.h"
 #include "plib/gnw/svga.h"
 #include "plib/gnw/text.h"
+#ifdef FALLOUT_SELFTEST
+#include "selftest.h"
+#endif
 
 namespace fallout {
 
@@ -2088,7 +2091,7 @@ void inven_pickup(int keyCode, int first_item_index)
         if (i_lhand != NULL && item_get_type(i_lhand) == ITEM_TYPE_CONTAINER && i_lhand != a1a) {
             drop_into_container(i_lhand, a1a, v3, v29, count);
         } else if (i_lhand == NULL || drop_ammo_into_weapon(i_lhand, a1a, v29, count, keyCode)) {
-            switch_hand(a1a, &i_lhand, v29, keyCode);
+            switch_hand(a1a, &i_lhand, v29, v3);
         }
     } else if (mouseHitTestInWindow(i_wid, INVENTORY_RIGHT_HAND_SLOT_X, INVENTORY_RIGHT_HAND_SLOT_Y, INVENTORY_RIGHT_HAND_SLOT_MAX_X, INVENTORY_RIGHT_HAND_SLOT_MAX_Y)) {
         if (i_rhand != NULL && item_get_type(i_rhand) == ITEM_TYPE_CONTAINER && i_rhand != a1a) {
@@ -2161,6 +2164,7 @@ void switch_hand(Object* a1, Object** a2, Object** a3, int a4)
             Object* itemToAdd = *a2;
             *a2 = NULL;
             if (item_add_force(inven_dude, itemToAdd, 1) != 0) {
+                *a2 = itemToAdd;
                 item_add_force(inven_dude, a1, 1);
                 return;
             }
@@ -2884,8 +2888,6 @@ int inven_wield(Object* critter, Object* item, int a3)
         if (critter == obj_dude) {
             int fid = art_id(OBJ_TYPE_CRITTER, baseFrmId, 0, (critter->fid & 0xF000) >> 12, critter->rotation + 1);
             register_object_change_fid(critter, fid, 0);
-        } else {
-            adjust_ac(critter, armor, item);
         }
     } else {
         int hand;
@@ -4071,9 +4073,6 @@ int loot_container(Object* a1, Object* a2)
         if (!isCaughtStealing) {
             if (stealingXp > 0) {
                 if (!isPartyMember(a2)) {
-                    stealingXp = std::min(300 - skill_level(a1, SKILL_STEAL), stealingXp);
-                    debug_printf("\n[[[%d]]]", 300 - skill_level(a1, SKILL_STEAL));
-
                     // You gain %d experience points for successfully using your Steal skill.
                     messageListItem.num = 29;
                     if (message_search(&inventry_message_file, &messageListItem)) {
@@ -4131,8 +4130,28 @@ int inven_steal_container(Object* a1, Object* a2)
     return rc;
 }
 
+#ifdef FALLOUT_SELFTEST
+int inventory_selftest_rows()
+{
+    return inven_cur_disp;
+}
+
+// Things on the player are out of the list while the window is open.
+int inventory_selftest_worn(Object** items)
+{
+    int count = 0;
+    if (i_worn != NULL) items[count++] = i_worn;
+    if (i_lhand != NULL) items[count++] = i_lhand;
+    if (i_rhand != NULL && i_rhand != i_lhand) items[count++] = i_rhand;
+    return count;
+}
+#endif
+
 static bool inven_is_quick_move()
 {
+#ifdef FALLOUT_SELFTEST
+    if (selftest_quick_move()) return true;
+#endif
     return keys[SDL_SCANCODE_LCTRL] != KEY_STATE_UP || keys[SDL_SCANCODE_RCTRL] != KEY_STATE_UP;
 }
 
@@ -4528,6 +4547,12 @@ static void barter_move_from_table_inventory(Object* a1, int quantity, int a3, O
 // 0x468138
 static void display_table_inventories(int win, Object* a2, Object* a3, int a4)
 {
+    // PT-BR: the list can get shorter than the place where it was scrolled to (after a
+    // trade it is empty). The next items put there were invisible, and a click on an
+    // empty place read beyond the end of the list.
+    ptable_offset = std::max(std::min(ptable_offset, ptable_pud->length - inven_cur_disp), 0);
+    btable_offset = std::max(std::min(btable_offset, btable_pud->length - inven_cur_disp), 0);
+
     unsigned char* windowBuffer = win_get_buf(i_wid);
 
     int oldFont = text_curr();
@@ -4833,7 +4858,7 @@ void barter_inventory(int win, Object* a2, Object* a3, Object* a4, int a5)
                         display_table_inventories(win, a3, NULL, -1);
                     } else {
                         int index = keyCode - 2300;
-                        if (index < ptable_pud->length) {
+                        if (index + ptable_offset < ptable_pud->length) {
                             InventoryItem* inventoryItem = &(ptable_pud->items[index + ptable_offset]);
                             barter_move_from_table_inventory(inventoryItem->item, inventoryItem->quantity, index, a2, a3, true);
                             display_target_inventory(target_stack_offset[target_curr_stack], -1, target_pud, INVENTORY_WINDOW_TYPE_TRADE);
@@ -4849,7 +4874,7 @@ void barter_inventory(int win, Object* a2, Object* a3, Object* a4, int a5)
                         display_table_inventories(win, NULL, a4, -1);
                     } else {
                         int index = keyCode - 2400;
-                        if (index < btable_pud->length) {
+                        if (index + btable_offset < btable_pud->length) {
                             InventoryItem* inventoryItem = &(btable_pud->items[index + btable_offset]);
                             barter_move_from_table_inventory(inventoryItem->item, inventoryItem->quantity, index, a2, a4, false);
                             display_target_inventory(target_stack_offset[target_curr_stack], -1, target_pud, INVENTORY_WINDOW_TYPE_TRADE);
@@ -5043,7 +5068,9 @@ int drop_into_container(Object* a1, Object* a2, int a3, Object** a4, int quantit
     int rc = item_add_mult(a1, a2, quantityToMove);
     if (rc != 0) {
         if (a3 != -1) {
-            item_add_mult(inven_dude, a2, quantityToMove);
+            // PT-BR: the original checked the weight here, and a thing which did
+            // not fit in the bag of an overloaded player was gone.
+            item_add_force(inven_dude, a2, quantityToMove);
         }
     } else {
         if (a4 != NULL) {

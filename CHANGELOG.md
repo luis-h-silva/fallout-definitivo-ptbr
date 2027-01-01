@@ -42,6 +42,14 @@ O motor usado pelo mod foi escrito por fãs, e alguns trechos estavam diferentes
 - Um jogo salvo no meio de uma luta podia não carregar mais, quando alguém tinha entrado na luta ou saído dela. Agora carrega.
 - Uma luta retomada de um jogo salvo podia ficar sem turnos.
 
+### Itens e inventário
+- Um item arrastado para dentro de uma bolsa cheia sumia quando o personagem estava no limite de peso. Agora ele volta para o inventário. O defeito era do original.
+- Trocar uma arma de mão com a outra mão ocupada podia perder um item, quando a troca não era possível.
+- Na mesa de troca, depois de rolar a lista ou fechar um negócio, os itens postos em seguida podiam ficar invisíveis, e clicar no lugar vazio podia fechar o jogo. O defeito era do original.
+- A experiência por roubar não tem mais um limite que o jogo original não tem.
+- Um inimigo de armadura que vestia ou perdia a armadura mudava a classe de armadura de todos os personagens iguais a ele.
+- O relógio e o Código de Honra da Irmandade, na mão, desenhavam por cima de outras partes da memória. O defeito era do original.
+
 ### Textos legíveis
 - Holodiscos: 302 linhas passavam da borda da tela do Pip-Boy, e algumas saíam da janela. Agora todas cabem.
 - Ficha, aba Mortes: o número ficava por cima dos nomes compridos, como "Escorpiões Radioativos".
@@ -90,6 +98,7 @@ O motor usado pelo mod foi escrito por fãs, e alguns trechos estavam diferentes
 - Pisar numa armadilha que apaga o próprio roteiro: o jogo continuava percorrendo uma lista já apagada. O defeito era do original.
 - Uma luta que começava no meio do dano de uma armadilha: o jogo apagava o autor do dano e depois fazia a conta com ele. O defeito era do original.
 - Subir de nível sem nenhuma vantagem disponível: a tela abria com uma posição que não existe. Agora ela não abre, e a escolha fica guardada para o próximo nível.
+- Seis avisos de erro dos roteiros liam um texto que não existia. Quando um deles era usado, o jogo podia fechar.
 - O desenho dos mapas no Pip-Boy não passa mais do fim da janela.
 - O cursor não deixa mais uma cópia parada quando o jogo muda a posição dele.
 

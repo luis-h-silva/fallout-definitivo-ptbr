@@ -1,6 +1,6 @@
 # Diferenças entre o mod e o jogo original
 
-O mod usa o `fallout1-ce`, um motor reescrito por fãs a partir do executável original. Alguns trechos foram copiados errado, e por isso o jogo se comportava diferente do original sem ninguém ter decidido isso. Este catálogo separa o que é **erro** do que é **mudança consciente**. Feito em 31/12/2026, com o código que vai para a próxima versão.
+O mod usa o `fallout1-ce`, um motor reescrito por fãs a partir do executável original. Alguns trechos foram copiados errado, e por isso o jogo se comportava diferente do original sem ninguém ter decidido isso. Este catálogo separa o que é **erro** do que é **mudança consciente**. Atualizado em 01/01/2027, com o código que vai para a próxima versão.
 
 ## Como foi comparado
 
@@ -29,6 +29,9 @@ Cada diferença foi lida nos dois lados antes de entrar aqui. O critério:
 | Alta | Inimigos destruídos (explosão, plasma) | Só metade dos itens caía no chão. O resto sumia com o corpo. |
 | Alta | Corpos com o passar dos dias | Quem deixa uma pilha de restos perdia tudo o que carregava. O último estágio, depois de 14 dias, nunca acontecia. Corpos que o original preserva sumiam, e os do Brilho também. |
 | Alta | Personagem que empunha uma arma sem desenho | A animação ficava aberta e ninguém mais se mexia, nem o jogador. |
+| Alta | Avisos de erro dos roteiros | Seis avisos eram escritos sem dizer o nome do roteiro. O motor lia um texto que não existia e podia fechar o jogo, sem ligação aparente com o que o jogador fazia. |
+| Média | Armadura de personagens | Vestir ou destruir um inimigo de armadura mudava a classe de armadura de todos os iguais a ele, até você sair do lugar. Esse trecho é do Fallout 2. |
+| Média | Trocar o item de uma mão para a outra | Quando a troca não era possível, um item podia se perder, e a mão esquerda recebia o número errado. |
 | Média | Carregar um jogo salvo | Um roteiro podia matar um personagem de novo a cada carregamento. |
 | Média | Primeiro lugar ocupado do mapa | Tudo o que estava nele era visitado duas vezes: curado, envelhecido e avisado em dobro. |
 | Média | Companheiros ao trocar de mapa | A busca de lugar livre não parava no primeiro. Eles iam parar longe, e até dentro de parede. |
@@ -39,6 +42,7 @@ Cada diferença foi lida nos dois lados antes de entrar aqui. O critério:
 | Média | Descanso em Necrópole | A regra dos andares estava trocada: dava para descansar onde não devia, e o contrário. |
 | Média | Prazo da água | Com pouco tempo, o vídeo de aviso podia vir na ordem errada, antes do final. |
 | Média | Inimigo que foge | Corria em vez de andar. No limite da distância, não fugia. |
+| Baixa | Experiência por roubar | Tinha um limite de 300 menos a perícia. Esse limite é do Fallout 2. |
 | Baixa | Escada na luta | Gastava pontos de ação mesmo sem chegar nela. |
 | Baixa | Abrir baú, armário e caixa | A ação acontecia antes de a mão chegar. |
 | Baixa | Falas de luta corpo a corpo | Quem batia dizia a fala de quem apanhou. |
@@ -60,6 +64,9 @@ Cada diferença foi lida nos dois lados antes de entrar aqui. O critério:
 | Alta | Corpo de companheiro morto | Sumia com tudo o que carregava ao carregar o jogo ou voltar ao mapa. O jogo confundia o corpo com uma cópia repetida do companheiro. |
 | Alta | Jogo salvo no meio de uma luta em que alguém entrou ou saiu | Não carregava mais. O jogo conferia o número de personagens e desistia. |
 | Alta | Evento de alguém que não está mais no jogo salvo | Rodava sem dono e podia travar. |
+| Média | Guardar um item numa bolsa cheia, com o personagem no limite de peso | O item sumia. |
+| Média | Mesa de troca com a lista rolada | Depois de um negócio, os itens postos em seguida ficavam invisíveis. Clicar no lugar vazio lia memória de outra coisa. |
+| Média | Relógio e Código de Honra da Irmandade na mão | O desenho é mais alto que o botão e escrevia fora da memória dele. |
 | Média | Luta retomada de um jogo salvo | O pedido para continuar podia se perder, e o jogo ficava em modo de luta sem turnos. |
 | Média | ENTER logo depois de atacar | A luta acabava com o golpe no ar. A experiência da morte se perdia, e quem caiu ficava no chão. Agora a luta espera o golpe. |
 | Média | Morte no primeiro ataque da luta | Sem animação, sem roteiro e sem experiência. |
@@ -86,6 +93,7 @@ Os defeitos do original corrigidos antes desta comparação estão em [VARREDURA
 | Rever a conversa | Mostra a resposta certa | O original guardava o número errado |
 | Sinalizador aceso na mão | Ilumina o caminho | Vem do Fallout 2 |
 | Clique em um lugar ocupado | O personagem anda até o lado | Vem do Fallout 2 |
+| Item na mão ou armadura de quem não é o jogador | O jogo procura no personagem certo | O original olhava sempre o inventário do jogador quando a janela estava aberta |
 | Armas sem desenho | Não são empunhadas | Evita personagem invisível |
 
 ## Mudanças conscientes deste mod

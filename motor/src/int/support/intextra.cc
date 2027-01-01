@@ -139,7 +139,7 @@ void dbg_error(Program* program, const char* name, int error)
 
     snprintf(string, sizeof(string), "Script Error: %s: op_%s: %s", program->name, name, dbg_error_strs[error]);
 
-    debug_printf(string);
+    debug_printf("%s", string);
 }
 
 // 0x44B5E4
@@ -152,7 +152,7 @@ static void int_debug(const char* format, ...)
     vsnprintf(string, sizeof(string), format, argptr);
     va_end(argptr);
 
-    debug_printf(string);
+    debug_printf("%s", string);
 }
 
 // 0x44B624
@@ -222,7 +222,7 @@ static void op_give_exp_points(Program* program)
     int xp = programStackPopInteger(program);
 
     if (stat_pc_add_experience(xp) != 0) {
-        int_debug("\nScript Error: %s: op_give_exp_points: stat_pc_set failed");
+        int_debug("\nScript Error: %s: op_give_exp_points: stat_pc_set failed", program->name);
     }
 }
 
@@ -294,7 +294,7 @@ static void op_override_map_start(Program* program)
             int_debug("\nError: %s: obj_move_to_tile failed in override_map_start!", program->name);
 
             if (obj_move_to_tile(obj_dude, previousTile, elevation, NULL) != 0) {
-                int_debug("\nError: %s: obj_move_to_tile RECOVERY Also failed!");
+                int_debug("\nError: %s: obj_move_to_tile RECOVERY Also failed!", program->name);
                 exit(1);
             }
         }
@@ -735,7 +735,7 @@ static void op_display_msg(Program* program)
 
     if (showScriptMessages) {
         debug_printf("\n");
-        debug_printf(string);
+        debug_printf("%s", string);
     }
 }
 
@@ -1131,7 +1131,7 @@ static void op_animate_move_obj_to_tile(Program* program)
 // 0x44D17
 static void op_animate_jump(Program* program)
 {
-    int_debug("\nScript Error: %s: op_animate_jump: INVALID ACTION!");
+    int_debug("\nScript Error: %s: op_animate_jump: INVALID ACTION!", program->name);
 }
 
 // 0x44D18C
@@ -2107,7 +2107,7 @@ static void op_rm_timer_event(Program* program)
 
     if (object == NULL) {
         // FIXME: Should be op_rm_timer_event.
-        int_debug("\nScript Error: %s: op_add_timer_event: pobj is NULL!");
+        int_debug("\nScript Error: %s: op_add_timer_event: pobj is NULL!", program->name);
         return;
     }
 
@@ -2421,7 +2421,7 @@ static void op_critter_add_trait(Program* program)
             switch (kind) {
             case CRITTER_TRAIT_PERK:
                 if (perk_add(param) != 0) {
-                    int_debug("\nScript Error: %s: op_critter_add_trait: perk_add failed");
+                    int_debug("\nScript Error: %s: op_critter_add_trait: perk_add failed", program->name);
                 }
                 break;
             case CRITTER_TRAIT_OBJECT:
@@ -2647,7 +2647,7 @@ static void op_float_msg(Program* program)
     }
 
     if (string == NULL || *string == '\0') {
-        int_debug("\nScript Error: %s: op_float_msg: empty or blank string!");
+        int_debug("\nScript Error: %s: op_float_msg: empty or blank string!", program->name);
         return;
     }
 
@@ -4067,7 +4067,7 @@ static void op_debug_msg(Program* program)
         configGetBool(&game_config, GAME_CONFIG_DEBUG_KEY, GAME_CONFIG_SHOW_SCRIPT_MESSAGES_KEY, &showScriptMessages);
         if (showScriptMessages) {
             debug_printf("\n");
-            debug_printf(string);
+            debug_printf("%s", string);
         }
     }
 }

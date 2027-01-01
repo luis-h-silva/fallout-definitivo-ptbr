@@ -446,13 +446,11 @@ void item_move_all(Object* a1, Object* a2)
 // 0x46A220
 int item_drop_all(Object* critter, int tile)
 {
-    bool hasEquippedItems = false;
-
-    int frmId = critter->fid & 0xFFF;
-
     // PT-BR: written again from the original executable. The list gets shorter while
     // the items are dropped, so it is always the first one. Going through it by
-    // index left half of the items inside of a body which is about to disappear.
+    // index left half of the items inside of a body which is about to disappear. The
+    // armor does not change the armor class here: critters have it in the prototype,
+    // and everybody of the same kind would lose it.
     Inventory* inventory = &(critter->data.inventory);
     while (inventory->length > 0) {
         Object* item = inventory->items[0].item;
@@ -472,20 +470,6 @@ int item_drop_all(Object* critter, int tile)
 
             item->data.item.misc.charges = quantity;
         } else {
-            if ((item->flags & OBJECT_EQUIPPED) != 0) {
-                hasEquippedItems = true;
-
-                if ((item->flags & OBJECT_WORN) != 0) {
-                    Proto* proto;
-                    if (proto_ptr(critter->pid, &proto) == -1) {
-                        return -1;
-                    }
-
-                    frmId = proto->fid & 0xFFF;
-                    adjust_ac(critter, item, NULL);
-                }
-            }
-
             if (quantity < 1) {
                 quantity = 1;
             }
@@ -504,15 +488,6 @@ int item_drop_all(Object* critter, int tile)
                     return -1;
                 }
             }
-        }
-    }
-
-    if (hasEquippedItems) {
-        Rect updatedRect;
-        int fid = art_id(OBJ_TYPE_CRITTER, frmId, FID_ANIM_TYPE(critter->fid), 0, (critter->fid & 0x70000000) >> 28);
-        obj_change_fid(critter, fid, &updatedRect);
-        if (FID_ANIM_TYPE(critter->fid) == ANIM_STAND) {
-            tile_refresh_rect(&updatedRect, map_elevation);
         }
     }
 

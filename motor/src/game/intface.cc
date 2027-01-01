@@ -2005,6 +2005,13 @@ static int intface_redraw_items()
             int height = art_frame_length(itemFrm, 0, 0);
             unsigned char* data = art_frame_data(itemFrm, 0, 0);
 
+            // PT-BR: the watch and the code of honor are taller than the button and
+            // the original wrote over the memory around it.
+            if (height > 67) {
+                data += width * ((height - 67) / 2);
+                height = 67;
+            }
+
             int v46 = (188 - width) / 2;
             int v47 = (67 - height) / 2 - 2;
 

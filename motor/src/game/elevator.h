@@ -19,6 +19,9 @@ typedef enum Elevator {
     ELEVATOR_COUNT,
 } Elevator;
 
+#ifdef FALLOUT_SELFTEST
+bool elevator_selftest_exit(int elevator, int level, int* mapPtr, int* elevationPtr, int* tilePtr);
+#endif
 int elevator_select(int elevator, int* mapPtr, int* elevationPtr, int* tilePtr);
 
 } // namespace fallout
