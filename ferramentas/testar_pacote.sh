@@ -66,17 +66,21 @@ sed -E 's/^(master|music|sndfx|speech)_volume=.*/\1_volume=22281\r/; s/^language
 echo original > "$G/falloutwHR.exe"; echo jogo > "$G/DATA/SAVEGAME/SLOT01/SAVE.DAT"
 valor() { sed -n "s/^$1=//p" "$G/fallout.cfg" | tr -d '\r' | head -1; }
 abrir() { # segundos
-    (cd "$G" && timeout -k 5 "$1" "$WINE" falloutwHR.exe >/dev/null 2>&1 &)
-    sleep $(($1 - 12)); "$WINE" taskkill /IM falloutwHR.exe >/dev/null 2>&1
-    for _ in $(seq 20); do pgrep -f falloutwHR.exe >/dev/null || return 0; sleep 1; done
-    falha "o jogo não fechou"
+    (cd "$G" && "$WINE" falloutwHR.exe >/dev/null 2>&1 &)
+    sleep "$1"
+    # O pedido se perde se a janela ainda não existe.
+    for _ in $(seq 12); do
+        "$WINE" taskkill /IM falloutwHR.exe >/dev/null 2>&1
+        for _ in $(seq 10); do pgrep -f falloutwHR.exe >/dev/null || return 0; sleep 1; done
+    done
+    pkill -9 -f falloutwHR.exe; falha "o jogo não fechou"
 }
 
 passo "Extrair por cima do jogo"
 unzip -qo "$ZIP" -d "$G" || falha "o ZIP não abriu"; ok
 
 passo "Primeira abertura"
-abrir 45
+abrir 25
 [ -f "$G/$PASTA/fallout-ptbr.ini" ] || falha "o jogo não criou o fallout-ptbr.ini na pasta do mod"
 [ ! -e "$G/$PASTA/falha-ptbr.txt" ] || falha "o jogo fechou sozinho: $(cat "$G/$PASTA/falha-ptbr.txt")"
 [ "$(valor language)" = english ] || falha "o idioma do fallout.cfg mudou para $(valor language)"
@@ -84,7 +88,7 @@ abrir 45
 
 passo "Abrir de novo, com registro"
 sed -i 's/^LOG=0/LOG=1/' "$G/$PASTA/fallout-ptbr.ini"; sed -i 's/^subtitles=1/subtitles=0/' "$G/fallout.cfg"
-abrir 45
+abrir 25
 grep -q "mod: portuguese, own folder" "$G/$PASTA/registro-ptbr.txt" || falha "o jogo não usou os textos da pasta do mod"
 grep -q "closed" "$G/$PASTA/registro-ptbr.txt" || falha "o jogo não fechou normalmente"
 [ "$(valor subtitles)" = 0 ] || falha "o jogo mudou uma escolha do jogador"; ok
