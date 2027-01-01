@@ -33,5 +33,5 @@ body:
     attributes:
       label: Arquivos
       description: >
-        Se o jogo fechou sozinho, arraste para cá o falha-ptbr.txt, que fica na pasta do Fallout.
+        Se o jogo fechou sozinho, arraste para cá o falha-ptbr.txt, que fica na pasta "Versao Definitiva PT-BR", dentro da pasta do jogo.
         Uma captura de tela ajuda quando o problema é de imagem.

@@ -115,6 +115,10 @@ static char empty_patches_path[] = "";
 // 0x539D34
 static DB_DATABASE* current_database = NULL;
 
+// PT-BR: folder with files of the mod. It is looked at before anything else, for
+// reading only, so files of the game are never replaced. Empty if there is none.
+static char mod_path[COMPAT_MAX_PATH];
+
 // 0x539D38
 static bool db_used_malloc = false;
 
@@ -176,6 +180,26 @@ DB_DATABASE* db_init(const char* datafile, const char* datafile_path, const char
     }
 
     return database;
+}
+
+void db_set_mod_path(const char* path)
+{
+    snprintf(mod_path, sizeof(mod_path), "%s", path);
+}
+
+static FILE* db_open_mod_file(const char* name, const char* mode)
+{
+    if (mod_path[0] == '\0' || name[0] == '@') {
+        return NULL;
+    }
+
+    char path[COMPAT_MAX_PATH];
+    if (snprintf(path, sizeof(path), "%s%s", mod_path, name) >= (int)sizeof(path)) {
+        return NULL;
+    }
+
+    compat_windows_path_to_native(path);
+    return compat_fopen(path, mode);
 }
 
 // 0x4AEF10
@@ -281,6 +305,16 @@ int db_dir_entry(const char* name, dir_entry* de)
 
     if (de == NULL) {
         return -1;
+    }
+
+    stream = db_open_mod_file(name, "rb");
+    if (stream != NULL) {
+        de->flags = 4;
+        de->offset = 0;
+        de->length = getFileSize(stream);
+        de->field_C = 0;
+        fclose(stream);
+        return 0;
     }
 
     v2 = true;
@@ -396,6 +430,17 @@ int db_read_to_buf(const char* filename, unsigned char* buf)
 
     if (buf == NULL) {
         return -1;
+    }
+
+    stream = db_open_mod_file(filename, "rb");
+    if (stream != NULL) {
+        size = getFileSize(stream);
+        bytes_read = fread(buf, 1, size, stream);
+        fclose(stream);
+
+        db_count_read((int)bytes_read, NULL);
+
+        return bytes_read == (size_t)size ? 0 : -1;
     }
 
     v1 = true;
@@ -577,6 +622,13 @@ DB_FILE* db_fopen(const char* filename, const char* mode)
     flags = 1;
     if (mode_is_text) {
         flags = 2;
+    }
+
+    if (mode_value == 1) {
+        stream = db_open_mod_file(filename, mode);
+        if (stream != NULL) {
+            return db_add_fp_rec(stream, NULL, 0, flags | 0x4);
+        }
     }
 
     v1 = true;

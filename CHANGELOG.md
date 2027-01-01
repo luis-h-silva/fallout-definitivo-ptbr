@@ -1,6 +1,13 @@
 # Mudanças
 
-## Próxima versão
+## 1.1.0
+
+### Instalação
+- Um ZIP só: extraia na pasta do Fallout e jogue. Não há mais instalador, `.bat` nem script. Era isso que fazia o Nexus e alguns antivírus segurarem o mod: o jogo em si nunca foi acusado.
+- Só um arquivo do jogo é trocado, o `falloutwHR.exe`. Todo o resto, com os ajustes e os registros, fica na pasta `Versao Definitiva PT-BR`. Para remover, apague a pasta e mande a Steam verificar os arquivos.
+- O próprio jogo faz na primeira abertura o que o instalador fazia: português, legendas, correr por padrão e volume mais alto, se ninguém mexeu nele. O idioma do `fallout.cfg` não muda, então o jogo original continua abrindo depois que o mod sai.
+- Se o ZIP foi extraído no lugar errado, o jogo diz em português qual é a pasta certa.
+- O jogo não lista mais os programas abertos para escrever no registro.
 
 ### Guia e dicas
 - Guia do jogo com seis páginas: primeiros passos, botões e teclas, luta, personagem, viagem e o que o mod acrescenta. Fica no menu do ESC, nas opções do mod e no convite que aparece em jogo novo.
@@ -143,10 +150,10 @@ O motor usado pelo mod foi escrito por fãs, e alguns trechos estavam diferentes
 
 ### Som
 - Se a saída de som escolhida no Windows não abrir, o jogo tenta as outras antes de ficar mudo.
-- O aviso de jogo sem som diz a causa mais comum, e o LEIA-ME explica como resolver sem reiniciar o PC.
+- O aviso de jogo sem som diz a causa mais comum, e o LEIA-ME diz como resolver.
 
 ### Registro
-- Com `LOG=1`, o `registro-ptbr.txt` guarda todas as aberturas e fechamentos, com horário e o programa que abriu o jogo. Antes, cada abertura apagava a anterior.
+- Com `LOG=1`, o `registro-ptbr.txt` guarda todas as aberturas e fechamentos, com horário. Antes, cada abertura apagava a anterior.
 
 ## 1.0.3
 

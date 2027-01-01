@@ -1,6 +1,6 @@
 ﻿CRÉDITOS
 ========
-Fallout: Versão Definitiva PT-BR 1.0.3
+Fallout: Versão Definitiva PT-BR 1.1.0
 Criação e montagem do mod: Luis H. (ludhico), https://github.com/luis-h-silva
 
 Este mod reúne e adapta o trabalho de muita gente. Abaixo está quem fez o quê,
@@ -25,7 +25,7 @@ Fallout Community Edition, de Alexander Batalov
   Woodrow Douglass e λP.(P izzy).
 
 ESTA É UMA VERSÃO MODIFICADA DO MOTOR. Todas as mudanças estão em
-codigo-fonte/alteracoes-no-motor.patch.
+https://github.com/luis-h-silva/fallout-definitivo-ptbr, na pasta motor.
 
 
 CORREÇÕES ESCRITAS POR OUTRAS PESSOAS

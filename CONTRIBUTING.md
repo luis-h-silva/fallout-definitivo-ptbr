@@ -1,6 +1,6 @@
 # Como ajudar
 
-**Achou um problema?** Abra uma [issue](../../issues/new/choose). Se o jogo fechou sozinho, mande o `falha-ptbr.txt`, que fica na pasta do Fallout.
+**Achou um problema?** Abra uma [issue](../../issues/new/choose). Se o jogo fechou sozinho, mande o `falha-ptbr.txt`, que fica na pasta do mod, `Versao Definitiva PT-BR`.
 
 **Quer corrigir um texto?** Os arquivos estão em `dados/DATA/TEXT/PORTUGUESE`. Eles são `cp1252` com fim de linha do Windows, então não salve em UTF-8. Não mude o número entre chaves no começo da linha: é por ele que o jogo acha a frase. Antes de enviar, rode a conferência:
 

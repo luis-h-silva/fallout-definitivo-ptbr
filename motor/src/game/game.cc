@@ -141,6 +141,8 @@ int game_init(const char* windowTitle, bool isMapper, int font, int flags, int a
 
     game_in_mapper = isMapper;
 
+    modUseFiles();
+
     if (game_init_databases() == -1) {
         gconfig_exit(false);
         return -1;
@@ -151,11 +153,13 @@ int game_init(const char* windowTitle, bool isMapper, int font, int flags, int a
     // PT-BR: own settings file, the one which belongs to the original high
     // resolution patch stays intact.
     modSettingsLoad();
+    modPrepareGame();
     FMtext_set_clear(gModSettings.clearText);
     if (gModSettings.log) {
         // The beginning is written by `logOpened`.
-        debug_register_log("registro-ptbr.txt", "at");
-        debug_printf("Fallout: Versao Definitiva PT-BR 1.0\n");
+        debug_register_log(modGetPath("registro-ptbr.txt"), "at");
+        debug_printf("Fallout: Versao Definitiva PT-BR " MOD_VERSION "\n");
+        modLogFiles();
     }
 
     VideoOptions video_options;
@@ -1283,7 +1287,7 @@ static int game_init_databases()
 
     master_db_handle = db_init(main_file_name, NULL, patch_file_name, 1);
     if (master_db_handle == INVALID_DATABASE_HANDLE) {
-        GNWSystemError("Could not find the master datafile. Please make sure the FALLOUT CD is in the drive and that you are running FALLOUT from the directory you installed it to.");
+        GNWSystemError("N\xC3\xA3o encontrei o arquivo MASTER.DAT do Fallout.\n\nO mod precisa estar dentro da pasta do jogo. Extraia o ZIP na pasta que tem os arquivos MASTER.DAT e CRITTER.DAT.\n\nNa Steam: bot\xC3\xA3o direito no Fallout, Gerenciar, Ver arquivos locais.");
         return -1;
     }
 
@@ -1300,7 +1304,7 @@ static int game_init_databases()
     critter_db_handle = db_init(main_file_name, NULL, patch_file_name, 1);
     if (critter_db_handle == INVALID_DATABASE_HANDLE) {
         db_select(master_db_handle);
-        GNWSystemError("Could not find the critter datafile. Please make sure the FALLOUT CD is in the drive and that you are running FALLOUT from the directory you installed it to.");
+        GNWSystemError("N\xC3\xA3o encontrei o arquivo CRITTER.DAT do Fallout.\n\nVerifique os arquivos do jogo na Steam e instale o mod de novo.");
         return -1;
     }
 

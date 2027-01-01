@@ -1,6 +1,6 @@
 # Fallout: Versão Definitiva PT-BR
 
-![Versão 1.0.1](https://img.shields.io/badge/vers%C3%A3o-1.0.1-c9a227) ![Windows 10 ou mais novo](https://img.shields.io/badge/Windows-10%20ou%20mais%20novo-3a5a40) ![Uso não comercial](https://img.shields.io/badge/uso-n%C3%A3o%20comercial-555555)
+![Versão 1.1.0](https://img.shields.io/badge/vers%C3%A3o-1.1.0-c9a227) ![Windows 10 ou mais novo](https://img.shields.io/badge/Windows-10%20ou%20mais%20novo-3a5a40) ![Uso não comercial](https://img.shields.io/badge/uso-n%C3%A3o%20comercial-555555)
 
 [Baixar](#baixar-e-instalar) · [O que muda](#o-que-muda) · [Problemas](#problemas) · [Créditos](#créditos) · [Licenças](#licenças) · [English](#english)
 
@@ -14,20 +14,20 @@ Mod para o **Fallout 1** da Steam: imagem em HD, tela cheia na resolução do se
 
 ## Baixar e instalar
 
-Os arquivos ficam na [página do mod no Nexus](https://www.nexusmods.com/fallout/mods/41?tab=files). Os dois instalam a mesma coisa, escolha um:
+Baixe o ZIP na [página do mod no Nexus](https://www.nexusmods.com/fallout/mods/41?tab=files) ou em [Releases](../../releases/latest). É o mesmo arquivo.
 
-| Arquivo | Como usar |
-|---|---|
-| `Fallout-Versao-Definitiva-PT-BR-1.0.1-Instalador.exe` | Abra, confira a pasta do jogo e clique em Avançar. |
-| `Fallout-Versao-Definitiva-PT-BR-1.0.1.zip` | Extraia tudo e dê dois cliques em `INSTALAR.bat`. |
+1. Feche o jogo.
+2. Na Steam: botão direito no Fallout, *Gerenciar > Ver arquivos locais*. É a pasta que tem o `MASTER.DAT`.
+3. Extraia o ZIP inteiro nessa pasta e aceite substituir o `falloutwHR.exe`.
+4. Abra o Fallout pela Steam e clique em Jogar.
 
-> **A versão para baixar é a 1.0.1.** O código deste repositório está à frente dela. O guia do jogo, as dicas e as outras novidades de *Próxima versão*, no [CHANGELOG](CHANGELOG.md), ainda não têm instalador.
+Não há instalador nem script. Só um arquivo do jogo é trocado, o `falloutwHR.exe`. O resto do mod fica na pasta `Versao Definitiva PT-BR`, e nada é gravado fora da pasta do jogo.
 
-Depois é só abrir o Fallout pela Steam e clicar em Jogar. O launcher não é alterado.
+O programa não tem assinatura digital paga, então o Windows pode mostrar "O Windows protegeu o computador". Clique em **Mais informações** e em **Executar assim mesmo**. O antivírus também pode analisar o jogo por até um minuto na primeira abertura.
 
-O instalador não tem assinatura digital paga, então o Windows pode mostrar "O Windows protegeu o computador". Clique em **Mais informações** e em **Executar assim mesmo**. O antivírus também pode analisar o jogo por até um minuto na primeira abertura.
+**Para remover:** apague a pasta `Versao Definitiva PT-BR` e, na Steam, use *Propriedades > Arquivos instalados > Verificar integridade dos arquivos do jogo*. Os jogos salvos ficam.
 
-Para remover, use *Configurações do Windows > Aplicativos* ou o `DESINSTALAR.bat`. A pasta do jogo volta a ser exatamente como era e os jogos salvos ficam.
+**Da 1.0 para a 1.1:** antes, remova a antiga em *Configurações do Windows > Aplicativos* ou com o `DESINSTALAR.bat` dela.
 
 **Testado** na versão da Steam. Na da GOG deve funcionar, mas ainda não foi testado.
 
@@ -66,12 +66,13 @@ Para remover, use *Configurações do Windows > Aplicativos* ou o `DESINSTALAR.b
 
 ## Problemas
 
-- **"Acesso negado" ao abrir o instalador:** o antivírus ainda pode estar analisando o programa, que é novo para ele. Espere um minuto e abra de novo. Se continuar, use o ZIP. Não precisa desligar o antivírus.
-- **Fechou sozinho:** o jogo grava `falha-ptbr.txt` na pasta do Fallout. Abra uma [issue](../../issues) com esse arquivo e conte o que estava fazendo.
+- **"Não encontrei o arquivo MASTER.DAT":** o ZIP foi extraído no lugar errado. O `falloutwHR.exe` precisa ficar ao lado do `MASTER.DAT`.
+- **Abriu em inglês:** falta a pasta `Versao Definitiva PT-BR` ao lado do `falloutwHR.exe`. Extraia o ZIP inteiro de novo.
+- **Fechou sozinho:** o jogo grava `falha-ptbr.txt` na pasta do mod. Abra uma [issue](../../issues) com esse arquivo e conte o que estava fazendo.
 - **Sem som:** se o menu avisar que o Windows não abriu nenhuma saída de som, use *Reiniciar* no Windows. Desligar e ligar pode não resolver.
 - **O launcher demora ou para de responder depois de clicar em Play:** espere, sem clicar de novo. Ele só fecha quando o Windows termina de abrir o jogo, e o antivírus pode atrasar isso. Para pular o launcher, veja o [LEIA-ME](pacote/LEIA-ME.txt).
-- **A Steam atualizou ou verificou os arquivos:** instale o mod de novo.
-- **Ajuste de tela deu errado:** apague o `fallout-ptbr.ini`.
+- **A Steam atualizou ou verificou os arquivos:** extraia o ZIP de novo.
+- **Ajuste de tela deu errado:** apague o `fallout-ptbr.ini`, na pasta do mod.
 - **Imagem estranha ou lenta:** desligue *Imagem em HD* nos ajustes do mod.
 
 ## O que tem em cada pasta
@@ -80,8 +81,7 @@ Para remover, use *Configurações do Windows > Aplicativos* ou o `DESINSTALAR.b
 |---|---|
 | `motor/` | Código do jogo, baseado no Fallout Community Edition. Versão modificada. |
 | `dados/` | Textos e telas em português. |
-| `pacote/` | O que vai junto no ZIP: instalador em `.bat`, leia-me, créditos e licenças. |
-| `instalador/` | Script do Inno Setup que gera o `.exe`. |
+| `pacote/` | Leia-me, créditos e licenças que vão junto no ZIP. |
 | `AGENTS.md` | Guia do projeto para assistentes de IA. |
 | `ferramentas/` | Montagem do pacote, conferência dos textos, robô de teste e treino da rede de imagem. |
 
@@ -114,4 +114,4 @@ Fallout pertence à Bethesda Softworks. Este é um projeto de fã, sem ligação
 
 ## English
 
-Brazilian Portuguese edition of Fallout 1 for modern Windows, built on a modified version of [Fallout Community Edition](https://github.com/alexbatalov/fallout1-ce). It adds borderless fullscreen, real-time neural upscaling on the GPU, widescreen menus and movies, sharp vector text, in-game settings, quality of life options and fixes for more than ten crashes and freezes. All text is in Brazilian Portuguese, voices stay in English. You need your own copy of the game, and the uninstaller restores the original folder. Free, non-commercial fan project, not affiliated with Bethesda Softworks or Interplay.
+Brazilian Portuguese edition of Fallout 1 for modern Windows, built on a modified version of [Fallout Community Edition](https://github.com/alexbatalov/fallout1-ce). It adds borderless fullscreen, real-time neural upscaling on the GPU, widescreen menus and movies, sharp vector text, in-game settings, quality of life options and fixes for more than ten crashes and freezes. All text is in Brazilian Portuguese, voices stay in English. You need your own copy of the game. To install, extract the ZIP into the game folder. Only `falloutwHR.exe` is replaced. Free, non-commercial fan project, not affiliated with Bethesda Softworks or Interplay.

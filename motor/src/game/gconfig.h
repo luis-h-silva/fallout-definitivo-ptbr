@@ -117,6 +117,7 @@ extern Config game_config;
 
 bool gconfig_init(bool isMapper, int argc, char** argv);
 bool gconfig_save();
+void gconfig_set_language(const char* language);
 bool gconfig_exit(bool shouldSave);
 
 } // namespace fallout

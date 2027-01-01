@@ -8,7 +8,7 @@ Leia este arquivo antes de responder sobre o projeto ou mudar qualquer coisa nel
 
 - **Para quem:** quem já tem o Fallout 1, principalmente pela Steam, e quer jogar em português, em tela cheia e sem travar.
 - **O que não é:** o jogo completo. Não há executável original, música, vídeo, mapa ou arquivo `.DAT` aqui, e eles não podem ser adicionados.
-- **Situação:** versão 1.0.3. Testada no Windows 10 com a versão da Steam. A da GOG não foi testada.
+- **Situação:** versão 1.1.0. Testada no Windows 10 com a versão da Steam. A da GOG não foi testada.
 - **Download:** [página do mod no Nexus](https://www.nexusmods.com/fallout/mods/41).
 - **Idioma:** documentação, commits e textos do jogo em português do Brasil. Comentários no código em inglês, como no projeto original. Os trechos deste mod são marcados com `// PT-BR:`.
 
@@ -18,9 +18,8 @@ Leia este arquivo antes de responder sobre o projeto ou mudar qualquer coisa nel
 |---|---|
 | `motor/` | Código do jogo. O primeiro commit deste repositório (`72da664`) guarda o Community Edition sem mudanças, na versão `0609bcf` dele. |
 | `dados/DATA/` | Textos (`TEXT/PORTUGUESE`), telas com texto traduzido (`ART/INTRFACE` e `ART/SPLASH`) e biografias (`PREMADE`). |
-| `pacote/` | O que vai no ZIP: `INSTALAR.bat`, `DESINSTALAR.bat`, `ferramentas/instalador.ps1`, leia-me, créditos e licenças. |
-| `instalador/` | Script do Inno Setup. Segue as mesmas regras do `instalador.ps1`. |
-| `ferramentas/` | `montar.sh` (compila e empacota), `validar.py` (confere os textos), `robo.sh` (teste automático do jogo), `telas.sh` (abre cada tela e confere imagem e velocidade), `testar_instalador.sh` (instala e remove em pastas falsas), `holodiscos.py` (quebra as linhas dos holodiscos na largura da tela), `arte_ajuda.py`, `arte_bilhete.py` e `arte_abertura.py` (telas com texto desenhado), `hd/` (treino da rede de imagem e tabela de rótulos), `comparar/` (roda a mesma função no `FALLOUTW.EXE` e no motor e mostra a diferença). |
+| `pacote/` | Leia-me, créditos e licenças que vão no ZIP, dentro da pasta do mod. |
+| `ferramentas/` | `montar.sh` (compila e empacota), `validar.py` (confere os textos), `robo.sh` (teste automático do jogo), `telas.sh` (abre cada tela e confere imagem e velocidade), `testar_pacote.sh` (confere o ZIP, instala, abre e remove numa cópia do jogo), `holodiscos.py` (quebra as linhas dos holodiscos na largura da tela), `arte_ajuda.py`, `arte_bilhete.py` e `arte_abertura.py` (telas com texto desenhado), `hd/` (treino da rede de imagem e tabela de rótulos), `comparar/` (roda a mesma função no `FALLOUTW.EXE` e no motor e mostra a diferença). |
 | `docs/` | `COMPILAR.md`, `VARREDURA.md` (o que o robô achou), `DIFERENCAS.md` (o que é diferente do jogo original, separado entre erro e mudança consciente) e imagens. |
 | `saida/` | Gerado. Fica fora do Git. |
 
@@ -33,7 +32,8 @@ Partes do motor que são deste mod:
 | `plib/gnw/textmap.cc` | Anota cada texto que o jogo desenha e acompanha as cópias entre buffers. Nunca descarta texto de janela aberta. Sabe quais pixels de cada texto ainda estão na tela, para não misturar o antigo com o novo. |
 | `plib/gnw/hdtext.cc` | Desenha esses textos com letra vetorial. A escala de cada fonte fica na tabela `HdWordFont`. |
 | `game/hdlabels.cc`, `game/hdlabels_data.h` | Rótulos que são parte das imagens. O segundo arquivo é gerado por `ferramentas/hd/rotulos.py`: não edite à mão. |
-| `game/modopt.cc`, `game/modcfg.cc` | Tela de ajustes do mod e leitura do `fallout-ptbr.ini`. |
+| `game/modopt.cc`, `game/modcfg.cc` | Tela de ajustes do mod, leitura do `fallout-ptbr.ini`, pasta do mod, primeira abertura e número da versão (`MOD_VERSION`). |
+| `plib/db/db.cc` | `db_set_mod_path()`: os arquivos do mod são lidos primeiro, sem substituir os do jogo. |
 | `plib/gnw/winmain.cc` | Início do programa: espera a cópia anterior fechar, ou mostra a que já está aberta, e grava o `falha-ptbr.txt` se o jogo cair. |
 | `game/intface.cc` | `intface_fix_hand()` põe na mão do personagem a arma escolhida no painel. Sem isso, o ataque à distância não começa e o jogo não avisa. |
 | `plib/gnw/input.cc` | Digitação com acentos. Vale só enquanto um campo está aberto (`gIsTextInput`). |
@@ -48,7 +48,7 @@ Partes do motor que são deste mod:
 python3 ferramentas/validar.py INGLES dados/DATA/TEXT/PORTUGUESE   # confere os textos
 ./ferramentas/robo.sh /caminho/do/Fallout 1 0-65          # percorre os mapas com ASAN e UBSAN
 ./ferramentas/telas.sh /caminho/do/Fallout                # abre cada tela e confere letra antiga, menu e velocidade
-./ferramentas/testar_instalador.sh INSTALADOR.exe /caminho/do/Fallout   # instala, atualiza e remove no Wine
+./ferramentas/testar_pacote.sh saida/ARQUIVO.zip /caminho/do/Fallout   # confere, instala, abre e remove no Wine
 git diff 72da664 main -- motor                            # tudo o que mudou no motor
 ```
 
@@ -64,7 +64,7 @@ Pré-requisitos e opções do robô estão em [docs/COMPILAR.md](docs/COMPILAR.m
    **Regra do jogo segue o original.** O motor tem trechos copiados errado. Os comentários `// 0x4XXXXX` são o endereço da função no `FALLOUTW.EXE`: na dúvida, leia a função lá com `ferramentas/comparar/ver.py`. Mudou de propósito? Anote o motivo no código e em `docs/DIFERENCAS.md`.
 6. **Tela que espera usa `wait_for_tick`**, nunca um laço vazio. Assim o cursor continua andando na velocidade normal.
 7. **Opção nova vai para a tela de ajustes do mod**, em `modopt.cc`. Nada de tecla ou botão espalhado.
-8. **Instalar e desinstalar são simétricos.** Depois de remover, a pasta do jogo volta a ser idêntica. Se mudar o `instalador.ps1`, mude o `fallout-ptbr.iss` junto e rode o `testar_instalador.sh`.
+8. **O ZIP é simples de propósito.** Um executável (`falloutwHR.exe`) e a pasta `Versao Definitiva PT-BR`, com tudo o que é do mod. Nada de instalador, `.bat`, script, outro `.exe` ou arquivo compactado dentro: o Nexus põe o mod em quarentena. Só o `falloutwHR.exe` substitui um arquivo do jogo. O que for preciso mudar na configuração é feito em `modPrepareGame()`, e o idioma nunca é gravado no `fallout.cfg`.
 9. **Crédito é obrigatório.** Trabalho de outra pessoa entra em `pacote/CREDITOS.txt` com nome, link e licença, e a licença vai para `pacote/licencas/`.
 10. **Nada de uso comercial.** O motor segue a Sustainable Use License 1.0 e os textos, a CC BY-NC-SA 4.0. Veja [LICENSE.md](LICENSE.md).
 

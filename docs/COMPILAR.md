@@ -9,24 +9,16 @@ sudo apt install cmake git zip g++-mingw-w64-i686
 
 O resultado fica em `saida/`: a pasta `pacote/`, com o que vai para o jogador, e o ZIP.
 
-## Instalador .exe
+O mesmo commit gera sempre o mesmo ZIP no Ubuntu 24.04. As datas dos arquivos são as do commit.
 
-No Windows, com o [Inno Setup 6.7](https://jrsoftware.org/isinfo.php) ou mais novo, depois do passo anterior:
-
-```bat
-ISCC.exe instalador\fallout-ptbr.iss
-```
-
-Ele usa `saida/pacote` e segue as mesmas regras do `INSTALAR.bat`. Um consegue atualizar ou remover o que o outro instalou.
-
-## Testar o instalador
+## Testar o pacote
 
 ```bash
 sudo apt install wine xvfb
-./ferramentas/testar_instalador.sh INSTALADOR.exe /caminho/do/Fallout
+./ferramentas/testar_pacote.sh saida/Fallout-Versao-Definitiva-PT-BR-1.1.0.zip /caminho/do/Fallout
 ```
 
-Instala, atualiza e remove o mod em pastas falsas, com o `.exe` e com o `.bat`, e confere se tudo volta a ser como era. Precisa do [PowerShell](https://learn.microsoft.com/powershell/) e de `saida/pacote`, criado pelo `montar.sh`. Para no primeiro resultado inesperado, com o motivo, e termina com código 1. Da pasta do jogo, só lê quatro arquivos pequenos. `WINE`, `PWSH` e `WINEPREFIX` mudam os programas e a pasta do Wine.
+Confere as regras do ZIP (um executável só, nenhum script, nada compactado dentro), extrai numa cópia de fábrica do jogo, abre no Wine e vê se o jogo ficou em português sem mudar o idioma do `fallout.cfg`. Depois remove o mod e confere se os arquivos do jogo são os mesmos.
 
 ## Conferir os textos
 

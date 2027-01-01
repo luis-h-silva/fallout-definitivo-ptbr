@@ -4,13 +4,12 @@
 
 #include <SDL.h>
 
-#ifdef _WIN32
-#include <tlhelp32.h>
-#else
+#ifndef _WIN32
 #include <unistd.h>
 #endif
 
 #include "game/main.h"
+#include "game/modcfg.h"
 #include "plib/gnw/gnw.h"
 #include "plib/gnw/svga.h"
 
@@ -32,16 +31,26 @@ HANDLE GNW95_mutex = NULL;
 char GNW95_title[256];
 
 #if _WIN32
+// PT-BR: files of the mod are in its folder. Does not use anything of the game,
+// because this is also for the moment of a crash.
+static const char* modPath(const char* name)
+{
+    static char path[MAX_PATH];
+    bool hasFolder = GetFileAttributesA(MOD_FOLDER "\\LEIA-ME.txt") != INVALID_FILE_ATTRIBUTES;
+    wsprintfA(path, "%s%s", hasFolder ? ".\\" MOD_FOLDER "\\" : ".\\", name);
+    return path;
+}
+
 // PT-BR: with `LOG=1` notes when the game was opened and closed. Written directly
 // to the file: other copies can use it too, and this one can be closed by some
 // other program before the usual log is ready.
 static void logProcess(const char* event)
 {
-    if (GetPrivateProfileIntA("OTHER_SETTINGS", "LOG", 0, ".\\fallout-ptbr.ini") == 0) {
+    if (GetPrivateProfileIntA("OTHER_SETTINGS", "LOG", 0, modPath("fallout-ptbr.ini")) == 0) {
         return;
     }
 
-    HANDLE file = CreateFileA("registro-ptbr.txt", FILE_APPEND_DATA, FILE_SHARE_READ | FILE_SHARE_WRITE, NULL, OPEN_ALWAYS, FILE_ATTRIBUTE_NORMAL, NULL);
+    HANDLE file = CreateFileA(modPath("registro-ptbr.txt"), FILE_APPEND_DATA, FILE_SHARE_READ | FILE_SHARE_WRITE, NULL, OPEN_ALWAYS, FILE_ATTRIBUTE_NORMAL, NULL);
     if (file == INVALID_HANDLE_VALUE) {
         return;
     }
@@ -59,48 +68,26 @@ static void logProcess(const char* event)
     CloseHandle(file);
 }
 
-// Programs which started this one, from the closest one.
 static void logOpened()
 {
     WIN32_FILE_ATTRIBUTE_DATA attributes;
-    if (GetFileAttributesExA("registro-ptbr.txt", GetFileExInfoStandard, &attributes) && attributes.nFileSizeLow > 1024 * 1024) {
-        DeleteFileA("registro-ptbr.txt");
+    if (GetFileAttributesExA(modPath("registro-ptbr.txt"), GetFileExInfoStandard, &attributes) && attributes.nFileSizeLow > 1024 * 1024) {
+        DeleteFileA(modPath("registro-ptbr.txt"));
     }
 
-    char event[512];
-    int length = wsprintfA(event, "opened");
-    HANDLE snapshot = CreateToolhelp32Snapshot(TH32CS_SNAPPROCESS, 0);
-    if (snapshot != INVALID_HANDLE_VALUE) {
-        DWORD id = GetCurrentProcessId();
-        for (int depth = 0; depth < 4 && id != 0; depth++) {
-            PROCESSENTRY32W entry;
-            entry.dwSize = sizeof(entry);
-            BOOL found = Process32FirstW(snapshot, &entry);
-            while (found && entry.th32ProcessID != id) {
-                found = Process32NextW(snapshot, &entry);
-            }
-            if (!found) {
-                break;
-            }
-            entry.szExeFile[60] = L'\0';
-            length += wsprintfA(event + length, "%s%ls", depth == 0 ? ", " : " <- ", entry.szExeFile);
-            id = entry.th32ParentProcessID;
-        }
-        CloseHandle(snapshot);
-    }
-    logProcess(event);
+    logProcess("opened");
 }
 
 // PT-BR: leaves a short report next to the game if it ever crashes.
 static LONG WINAPI writeCrashReport(EXCEPTION_POINTERS* info)
 {
-    HANDLE file = CreateFileA("falha-ptbr.txt", FILE_APPEND_DATA, FILE_SHARE_READ, NULL, OPEN_ALWAYS, FILE_ATTRIBUTE_NORMAL, NULL);
+    HANDLE file = CreateFileA(modPath("falha-ptbr.txt"), FILE_APPEND_DATA, FILE_SHARE_READ, NULL, OPEN_ALWAYS, FILE_ATTRIBUTE_NORMAL, NULL);
     if (file != INVALID_HANDLE_VALUE) {
         SYSTEMTIME time;
         GetLocalTime(&time);
 
         char text[512];
-        int length = wsprintfA(text, "%04d-%02d-%02d %02d:%02d:%02d versao 1.0 codigo %08lX endereco %p base %p\r\n",
+        int length = wsprintfA(text, "%04d-%02d-%02d %02d:%02d:%02d versao " MOD_VERSION " codigo %08lX endereco %p base %p\r\n",
             time.wYear, time.wMonth, time.wDay, time.wHour, time.wMinute, time.wSecond,
             info->ExceptionRecord->ExceptionCode, info->ExceptionRecord->ExceptionAddress, GetModuleHandleA(NULL));
 
@@ -142,7 +129,6 @@ static LONG WINAPI writeCrashReport(EXCEPTION_POINTERS* info)
 
 #if _WIN32
 // PT-BR: taken while the game is running, until the very end of the process.
-// The installer looks for it too.
 static HANDLE gRunningMutex = NULL;
 
 // PT-BR: original game closed without a word when there was another copy, even

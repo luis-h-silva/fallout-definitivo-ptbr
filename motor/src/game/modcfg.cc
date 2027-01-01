@@ -3,8 +3,11 @@
 #include <stdio.h>
 
 #include "game/config.h"
+#include "game/gconfig.h"
 #include "platform_compat.h"
+#include "plib/db/db.h"
 #include "plib/gnw/debug.h"
+#include "plib/gnw/gnw.h"
 #include "plib/gnw/svga.h"
 
 namespace fallout {
@@ -36,7 +39,90 @@ ModSettings gModSettings = {
     true, // tips
     0, // tipsSeen
     false, // log
+    true, // isNew
 };
+
+#define MOD_LANGUAGE "portuguese"
+
+static bool has_own_files = false;
+static bool is_language_ready = false;
+
+static bool file_exists(const char* path)
+{
+    FILE* stream = compat_fopen(path, "rb");
+    if (stream == NULL) {
+        return false;
+    }
+    fclose(stream);
+    return true;
+}
+
+static bool has_mod_folder()
+{
+    static int is_found = -1;
+    if (is_found == -1) {
+        is_found = file_exists(MOD_FOLDER "\\LEIA-ME.txt") ? 1 : 0;
+    }
+    return is_found == 1;
+}
+
+const char* modGetPath(const char* name)
+{
+    static char path[COMPAT_MAX_PATH];
+    snprintf(path, sizeof(path), "%s%s", has_mod_folder() ? MOD_FOLDER "\\" : "", name);
+    return path;
+}
+
+void modUseFiles()
+{
+    if (file_exists(MOD_FOLDER "\\dados\\TEXT\\PORTUGUESE\\GAME\\MODPTBR.MSG")) {
+        db_set_mod_path(MOD_FOLDER "\\dados\\");
+        has_own_files = true;
+    }
+}
+
+void modLogFiles()
+{
+    debug_printf("mod: %s, %s\n",
+        is_language_ready ? MOD_LANGUAGE : "no texts",
+        has_own_files ? "own folder" : "data folder of the game");
+}
+
+static void raise_volume(const char* key)
+{
+    int volume;
+    if (config_get_value(&game_config, GAME_CONFIG_SOUND_KEY, key, &volume) && volume == 22281) {
+        config_set_value(&game_config, GAME_CONFIG_SOUND_KEY, key, 26000);
+    }
+}
+
+void modPrepareGame()
+{
+    dir_entry de;
+    if (db_dir_entry("text\\" MOD_LANGUAGE "\\game\\modptbr.msg", &de) == 0) {
+        gconfig_set_language(MOD_LANGUAGE);
+        is_language_ready = true;
+    } else {
+        GNWSystemError("Os textos em portugu\xC3\xAAs n\xC3\xA3o est\xC3\xA3o aqui, ent\xC3\xA3o o jogo vai abrir em ingl\xC3\xAAs.\n\nExtraia de novo o ZIP inteiro na pasta do Fallout, com a pasta " MOD_FOLDER ".");
+    }
+
+    if (!gModSettings.isNew) {
+        return;
+    }
+
+    // The first time. Voices are in English, and the volume which the game comes
+    // with is low. Nobody has changed it if it is still the same.
+    config_set_value(&game_config, GAME_CONFIG_PREFERENCES_KEY, GAME_CONFIG_SUBTITLES_KEY, 1);
+    config_set_value(&game_config, GAME_CONFIG_PREFERENCES_KEY, GAME_CONFIG_RUNNING_KEY, 1);
+    raise_volume(GAME_CONFIG_MASTER_VOLUME_KEY);
+    raise_volume(GAME_CONFIG_MUSIC_VOLUME_KEY);
+    raise_volume(GAME_CONFIG_SNDFX_VOLUME_KEY);
+    raise_volume(GAME_CONFIG_SPEECH_VOLUME_KEY);
+
+    gModSettings.isNew = false;
+    modSettingsSave();
+    gconfig_save();
+}
 
 static void readInt(Config* config, const char* section, const char* key, int min, int max, int* valuePtr)
 {
@@ -55,12 +141,17 @@ static void readBool(Config* config, const char* section, const char* key, bool*
 
 void modSettingsLoad()
 {
-    // `config_load` creates file which does not exist.
-    FILE* stream = compat_fopen(MOD_SETTINGS_FILE_NAME, "rt");
-    if (stream == NULL) {
-        return;
+    // `config_load` creates file which does not exist. Older versions had it next
+    // to the game.
+    bool is_old_place = false;
+    const char* path = modGetPath(MOD_SETTINGS_FILE_NAME);
+    if (!file_exists(path)) {
+        path = MOD_SETTINGS_FILE_NAME;
+        if (!file_exists(path)) {
+            return;
+        }
+        is_old_place = true;
     }
-    fclose(stream);
 
     Config config;
     if (!config_init(&config)) {
@@ -68,7 +159,8 @@ void modSettingsLoad()
     }
 
     ModSettings* s = &gModSettings;
-    if (config_load(&config, MOD_SETTINGS_FILE_NAME, false)) {
+    if (config_load(&config, path, false)) {
+        s->isNew = false;
         readInt(&config, "MAIN", "MONITOR", 1, 16, &(s->monitor));
         readInt(&config, "MAIN", "SCR_WIDTH", 0, 16384, &(s->width));
         readInt(&config, "MAIN", "SCR_HEIGHT", 0, 16384, &(s->height));
@@ -93,12 +185,16 @@ void modSettingsLoad()
     }
 
     config_exit(&config);
+
+    if (is_old_place) {
+        modSettingsSave();
+    }
 }
 
 // Writes the whole file, so comments are always there.
 bool modSettingsSave()
 {
-    FILE* stream = compat_fopen(MOD_SETTINGS_FILE_NAME, "wt");
+    FILE* stream = compat_fopen(modGetPath(MOD_SETTINGS_FILE_NAME), "wt");
     if (stream == NULL) {
         return false;
     }
@@ -204,10 +300,10 @@ void modSettingsStartHd()
 
     // Game was closed in the middle of this last time, so the driver of the
     // video card has crashed. Do not try again.
-    FILE* stream = compat_fopen(HD_TEST_FILE_NAME, "rb");
+    FILE* stream = compat_fopen(modGetPath(HD_TEST_FILE_NAME), "rb");
     if (stream != NULL) {
         fclose(stream);
-        compat_remove(HD_TEST_FILE_NAME);
+        compat_remove(modGetPath(HD_TEST_FILE_NAME));
         debug_printf("hd: turned off after a crash\n");
         gModSettings.hd = false;
         modSettingsSave();
@@ -215,12 +311,12 @@ void modSettingsStartHd()
         return;
     }
 
-    stream = compat_fopen(HD_TEST_FILE_NAME, "wb");
+    stream = compat_fopen(modGetPath(HD_TEST_FILE_NAME), "wb");
     if (stream != NULL) {
         fclose(stream);
     }
     svgaSetHd(true);
-    compat_remove(HD_TEST_FILE_NAME);
+    compat_remove(modGetPath(HD_TEST_FILE_NAME));
 }
 
 } // namespace fallout

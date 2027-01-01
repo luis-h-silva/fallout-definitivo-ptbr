@@ -29,9 +29,29 @@ typedef struct ModSettings {
     bool tips;
     int tipsSeen;
     bool log;
+    bool isNew;
 } ModSettings;
 
 extern ModSettings gModSettings;
+
+// Everything of the mod, except for the program itself, is in this folder of the
+// game. Deleting the folder is the way to remove the mod.
+#define MOD_FOLDER "Versao Definitiva PT-BR"
+
+// The same number is in `os/windows/fallout-ce.rc`.
+#define MOD_VERSION "1.1.0"
+
+// Returns the path of a file of the mod. Files are next to the game if there is
+// no such folder. The result is valid until the next call.
+const char* modGetPath(const char* name);
+
+// Tells the game where are the texts and pictures of the mod.
+void modUseFiles();
+
+// Changes settings of the game which do not fit this version. The language stays
+// in memory only, see `gconfig_set_language`.
+void modPrepareGame();
+void modLogFiles();
 
 void modSettingsLoad();
 bool modSettingsSave();

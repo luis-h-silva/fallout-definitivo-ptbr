@@ -1,4 +1,4 @@
-﻿FALLOUT: VERSÃO DEFINITIVA PT-BR 1.0
+﻿FALLOUT: VERSÃO DEFINITIVA PT-BR 1.1
 ====================================
 
 Mod para o Fallout 1 da Steam (também deve servir no da GOG).
@@ -9,12 +9,23 @@ Os arquivos do jogo não vêm aqui: você precisa ter o Fallout instalado.
 
 INSTALAR
 --------
-Pelo instalador (.exe): abra, confira a pasta do jogo e clique em Avançar.
-Pelo ZIP: extraia tudo e dê dois cliques em INSTALAR.bat.
-Os dois fazem a mesma coisa. Feche o jogo antes e use só um deles.
+1. Feche o jogo.
+2. Na Steam: botão direito no Fallout, Gerenciar, Ver arquivos locais.
+   É a pasta que tem os arquivos MASTER.DAT e CRITTER.DAT.
+3. Extraia o ZIP inteiro nessa pasta.
+4. O Windows pergunta se quer substituir o falloutwHR.exe. Responda que sim.
+5. Abra o Fallout pela Steam e clique em Jogar.
 
-Depois, abra o Fallout pela Steam e clique em Jogar. O launcher não é alterado.
-Para abrir direto, sem passar por ele, use o fallout-ptbr.exe na pasta do jogo.
+A pasta do jogo fica assim:
+   CRITTER.DAT                    (já estava aí)
+   MASTER.DAT                     (já estava aí)
+   falloutwHR.exe                 (o do mod, no lugar do antigo)
+   Versao Definitiva PT-BR        (pasta do mod)
+
+Só um arquivo do jogo é trocado, o falloutwHR.exe. Todo o resto do mod fica na
+pasta dele. Não há instalador nem script, e nada é gravado fora da pasta do jogo.
+
+Para abrir sem passar pelo launcher, dê dois cliques no falloutwHR.exe.
 
 Na primeira vez, o Windows pode mostrar "O Windows protegeu o computador",
 porque o programa não tem assinatura digital paga. Clique em Mais informações
@@ -22,12 +33,21 @@ e em Executar assim mesmo. O antivírus também pode analisar o jogo por até um
 minuto na primeira abertura.
 
 
-DESINSTALAR
------------
-Se usou o instalador: Configurações do Windows, Aplicativos, Fallout: Versão
-Definitiva PT-BR, Desinstalar.
-Se usou o ZIP: DESINSTALAR.bat.
-A pasta do jogo volta a ser exatamente como era. Jogos salvos ficam.
+ATUALIZAR
+---------
+Extraia o ZIP novo por cima. Os ajustes e os jogos salvos ficam.
+
+Da versão 1.0 para esta: antes, remova a antiga em Configurações do Windows,
+Aplicativos, ou com o DESINSTALAR.bat que veio nela. Os jogos salvos ficam.
+
+
+REMOVER
+-------
+1. Apague a pasta Versao Definitiva PT-BR.
+2. Na Steam: botão direito no Fallout, Propriedades, Arquivos instalados,
+   Verificar integridade dos arquivos do jogo. Isso devolve o falloutwHR.exe.
+   Na GOG: Gerenciar instalação, Verificar e reparar.
+Os jogos salvos ficam.
 
 
 AJUSTES DO MOD
@@ -41,7 +61,8 @@ salvamento automático, dicas, abertura e as preferências normais do jogo.
 
 Alt+Enter troca entre tela cheia e janela a qualquer momento.
 
-Ajustes raros ficam só no fallout-ptbr.ini, com explicação em cada linha:
+Ajustes raros ficam só no fallout-ptbr.ini, que o jogo cria na pasta do mod,
+com explicação em cada linha:
 menus com as bordas originais ou esticados, velocidade do ponteiro do Windows
 e o registro para descobrir problemas.
 
@@ -114,52 +135,31 @@ Estabilidade
 
 PROBLEMAS
 ---------
-Se o jogo fechar sozinho, ele grava falha-ptbr.txt na pasta do Fallout.
-Se a Steam atualizar ou "verificar os arquivos", instale o mod de novo.
+"Não encontrei o arquivo MASTER.DAT": o ZIP foi extraído no lugar errado. O
+  falloutwHR.exe precisa ficar ao lado do MASTER.DAT.
+O jogo abriu em inglês: falta a pasta Versao Definitiva PT-BR ao lado do
+  falloutwHR.exe. Extraia o ZIP inteiro de novo.
+O jogo fechou sozinho: ele grava falha-ptbr.txt na pasta do mod. Mande esse
+  arquivo e conte o que estava fazendo.
+A Steam atualizou ou verificou os arquivos: extraia o ZIP de novo.
 Launcher parado depois de clicar em Play: espere, sem clicar de novo. Ele só
   fecha quando o Windows termina de abrir o jogo, e o antivírus pode atrasar.
   Para pular o launcher: na Steam, botão direito no Fallout, Propriedades,
   Geral, Opções de inicialização, e cole a linha abaixo, trocando o caminho
   pela pasta do seu jogo:
-  "C:\Program Files (x86)\Steam\steamapps\common\Fallout\fallout-ptbr.exe" %command%
+  "C:\Program Files (x86)\Steam\steamapps\common\Fallout\falloutwHR.exe" %command%
 Sem som: se o jogo avisar no menu que o som do Windows travou, os vídeos da
-  internet também costumam parar. Para resolver sem reiniciar o PC, feche o
-  jogo, abra o PowerShell como administrador, cole a linha abaixo e dê Enter:
-  Restart-Service AudioEndpointBuilder -Force; Start-Service Audiosrv
-  Reiniciar o PC também resolve (Desligar e ligar pode não resolver).
-  Com Norton ou Avast, a proteção de microfone pode travar o som de novo. Ela
-  fica no SafeCam (Norton) ou na Proteção de webcam (Avast) e pode ser
-  desligada sozinha, sem desligar o antivírus.
-  Se o jogo não avisar nada, confira o dispositivo de saída do Windows e o
-  volume em PREFERÊNCIAS.
-  Com LOG=1 no fallout-ptbr.ini, o jogo grava em registro-ptbr.txt qual
-  dispositivo usou.
-O jogo fecha e abre de novo na primeira vez: alguns antivírus, como Norton e
-  Avast, testam todo programa novo antes de liberar. Só acontece uma vez por
-  versão instalada.
-Se algum ajuste de tela der errado, apague o fallout-ptbr.ini.
-Imagem estranha ou lenta: desligue Imagem em HD nos ajustes do mod.
-Jogos salvos do original 1.1/1.2 devem abrir, mas guarde uma cópia antes.
+  internet também costumam parar. Use Reiniciar no Windows. Desligar e ligar
+  pode não resolver. Se o jogo não avisar nada, confira o dispositivo de saída
+  do Windows e o volume em PREFERÊNCIAS.
+O jogo fecha e abre de novo na primeira vez: alguns antivírus testam todo
+  programa novo antes de liberar. Só acontece uma vez por versão.
+Algum ajuste de tela deu errado: apague o fallout-ptbr.ini, na pasta do mod.
+Para descobrir outro problema: com LOG=1 no fallout-ptbr.ini, o jogo anota o
+  que faz em registro-ptbr.txt, na mesma pasta.
 
 
-CRÉDITOS E LICENÇAS
--------------------
-Motor: Fallout Community Edition, de Alexander Batalov. ESTA É UMA VERSÃO
-  MODIFICADA (Sustainable Use License 1.0).
-Correções do motor: astro1961, dje4321, glebm, IrishAdo, korri123, luisMolina95,
-  MrHuu, Norfolc, PeakKS, ryandeering, sevdestruct, TheGreatSilurus e Zenkibou.
-Tradução e telas em português: MaiconVts (CC BY-NC-SA 4.0), adaptada.
-Biografias dos personagens prontos: Julio-Rats (CC BY-NC-SA 4.0), adaptadas.
-Arte em alta resolução: High Resolution Patch, de Mash, com arte de Continuum e
-  Pixote (Simon Rawlins).
-Listas de correções consultadas: TeamX e Fallout Fixt, de Sduibek.
-Imagem em HD: rede treinada com o Real-ESRGAN, de Xintao Wang e outros.
-Bibliotecas: SDL2, adecode, fpattern e stb_truetype. Letras dos textos em HD:
-  Oxanium, League Gothic, Barlow e Saira.
-
-Links, licenças e o que veio de cada um estão em CREDITOS.txt e na tela
-CRÉDITOS do jogo.
-
-Uso gratuito e não comercial. Os textos e telas deste pacote seguem a
-CC BY-NC-SA 4.0. Fallout pertence à Bethesda Softworks. Projeto de fã, sem
-ligação com a Bethesda ou a Interplay.
+CÓDIGO-FONTE
+------------
+Tudo o que está aqui pode ser lido e compilado:
+  https://github.com/luis-h-silva/fallout-definitivo-ptbr

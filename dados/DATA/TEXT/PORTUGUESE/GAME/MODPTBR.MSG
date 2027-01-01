@@ -10,7 +10,7 @@
 {109}{}{O jogo está sem som.}
 {110}{}{O som do Windows travou.}
 {111}{}{Norton e Avast podem causar isso.}
-{112}{}{Veja como resolver no LEIA-ME.}
+{112}{}{Use Reiniciar no Windows.}
 {120}{}{Tela}
 {121}{}{Jogo}
 {200}{}{Modo de tela}

@@ -23,6 +23,10 @@ Config game_config;
 // 0x58CC48
 static char gconfig_file_name[COMPAT_MAX_PATH];
 
+// PT-BR: the language from `fallout.cfg`. The game uses the one of the mod, but the
+// file keeps its own, so the original game still works after the mod is removed.
+static char gconfig_file_language[32];
+
 // Inits main game config.
 //
 // `isMapper` is a flag indicating whether we're initing config for a main
@@ -137,9 +141,39 @@ bool gconfig_init(bool isMapper, int argc, char** argv)
     // whatever was loaded from `fallout.cfg`.
     config_cmd_line_parse(&game_config, argc, argv);
 
+    gconfig_file_language[0] = '\0';
     gconfig_initialized = true;
 
     return true;
+}
+
+void gconfig_set_language(const char* language)
+{
+    char* file_language;
+    if (gconfig_file_language[0] == '\0'
+        && config_get_string(&game_config, GAME_CONFIG_SYSTEM_KEY, GAME_CONFIG_LANGUAGE_KEY, &file_language)) {
+        snprintf(gconfig_file_language, sizeof(gconfig_file_language), "%s", file_language);
+    }
+    config_set_string(&game_config, GAME_CONFIG_SYSTEM_KEY, GAME_CONFIG_LANGUAGE_KEY, language);
+}
+
+static bool gconfig_write()
+{
+    if (gconfig_file_language[0] == '\0') {
+        return config_save(&game_config, gconfig_file_name, false);
+    }
+
+    char language[32];
+    char* value;
+    if (!config_get_string(&game_config, GAME_CONFIG_SYSTEM_KEY, GAME_CONFIG_LANGUAGE_KEY, &value)) {
+        return false;
+    }
+    snprintf(language, sizeof(language), "%s", value);
+
+    config_set_string(&game_config, GAME_CONFIG_SYSTEM_KEY, GAME_CONFIG_LANGUAGE_KEY, gconfig_file_language);
+    bool result = config_save(&game_config, gconfig_file_name, false);
+    config_set_string(&game_config, GAME_CONFIG_SYSTEM_KEY, GAME_CONFIG_LANGUAGE_KEY, language);
+    return result;
 }
 
 // Saves game config into `fallout.cfg`.
@@ -151,7 +185,7 @@ bool gconfig_save()
         return false;
     }
 
-    if (!config_save(&game_config, gconfig_file_name, false)) {
+    if (!gconfig_write()) {
         return false;
     }
 
@@ -170,7 +204,7 @@ bool gconfig_exit(bool shouldSave)
     bool result = true;
 
     if (shouldSave) {
-        if (!config_save(&game_config, gconfig_file_name, false)) {
+        if (!gconfig_write()) {
             result = false;
         }
     }

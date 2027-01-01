@@ -23,6 +23,7 @@ typedef char*(db_strdup_func)(const char* string);
 typedef void(db_free_func)(void* ptr);
 
 DB_DATABASE* db_init(const char* datafile, const char* datafile_path, const char* patches_path, int show_cursor);
+void db_set_mod_path(const char* path);
 int db_select(DB_DATABASE* db_handle);
 DB_DATABASE* db_current();
 int db_total();
