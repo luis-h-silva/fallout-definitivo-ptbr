@@ -174,6 +174,7 @@ void scr_forget_program(Program* program);
 int scr_find_str_run_info(int a1, int* a2, int sid);
 int scr_list_str(int index, char* name, size_t size);
 std::vector<Script*> scr_get_all();
+void scr_forget_object(Object* object);
 int scr_set_dude_script();
 int scr_clear_dude_script();
 int scr_init();

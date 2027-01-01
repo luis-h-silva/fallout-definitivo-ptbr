@@ -85,7 +85,7 @@ Dois erros de numeração do original já vinham corrigidos na tradução: dez f
 
 ## O que esta varredura não garante
 
-- **Missões.** O robô escolhe respostas ao acaso. Ele prova que a conversa não trava e que todo texto existe, mas não que cada missão termina como deveria. Os roteiros foram conferidos por leitura, e nenhum robô jogou a história do começo ao fim.
+- **Missões.** Um robô faz a história principal com as ações de um jogador: pega o chip da água, entrega ao Supervisor, arma a explosão da Base Militar e da Catedral, nas duas ordens, e vai até o final. Ele também confere o fim do prazo da água e as explosões com o jogador dentro. Entre os lugares, ele é levado direto, sem andar o caminho. Nas outras missões o robô escolhe respostas ao acaso: prova que a conversa não trava e que todo texto existe, mas não que cada uma termina como deveria. Essas foram conferidas pela leitura dos roteiros.
 - **Placa de vídeo e som de verdade.** Os testes usam processador e som simulado.
 - **Tradução boa.** Texto em inglês, faltando ou cortado é achado. Frase estranha, só lendo.
 

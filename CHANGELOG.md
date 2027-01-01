@@ -25,6 +25,8 @@
 
 ### Carregar um jogo
 - Carregar continua do ponto em que você salvou. O jogo de 1997 não guarda o que os personagens têm na cabeça: ao carregar, todos começavam de novo, como se você tivesse acabado de entrar. Mutantes que tinham deixado você passar atacavam, gente voltava para outro cômodo, comerciantes recebiam o dinheiro de volta, missões pela metade se desfaziam e o mesmo guarda aparecia em dobro. Nos testes, entre salvar e carregar só mudam contadores de tempo, em todos os 66 mapas.
+- Dois objetos podiam ter o mesmo número, e o jogo salvo só conhece os objetos pelo número. Um explosivo armado ou outro evento marcado podia passar para a coisa errada ao carregar. Depois de muitas horas na mesma sessão, um objeto qualquer podia até receber o número de um companheiro. Agora cada um tem o seu. O defeito era do original.
+- Um item da mochila que perdeu o roteiro fechava o jogo na hora de salvar. Agora o jogo salva. O defeito era do original.
 - Os jogos salvos antigos continuam funcionando. O efeito novo vale a partir do primeiro salvamento feito com esta versão.
 
 ### Missões e conversas
@@ -45,6 +47,8 @@ O jogo original tem erros nos roteiros dos personagens. Reli os 950 roteiros pro
 - Respostas que não cabiam na janela ficavam de fora sem aviso. Agora as linhas se ajustam e todas aparecem.
 - Errar feio a fechadura da porta do Set, em Necrópole, e de três portas do Glow podia fechar o jogo ou inutilizar a porta.
 - Dar água ou comida ao Trent, no deserto, podia fechar o jogo.
+- Alguém que morre ou sai do mapa é esquecido por todos os roteiros. Antes, outro personagem podia continuar procurando por ele e fechar o jogo, no meio de uma luta ou ao trocar de mapa. O defeito era do original.
+- Uma conversa pedida por alguém que já não está lá fechava o jogo.
 
 Nenhum arquivo de roteiro é distribuído. O mod corrige os números na memória, ao ler o roteiro da sua cópia do jogo, e só quando ele é exatamente o original. Roteiro alterado por outro mod fica como está.
 

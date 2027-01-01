@@ -26,6 +26,7 @@ struct ExportedValue {
 };
 
 std::vector<ExportedValue> exportGetAllVariables();
+void exportForgetPointer(void* pointer);
 void exportStoreText(const char* identifier, const char* text);
 
 } // namespace fallout

@@ -563,8 +563,8 @@ static int partyMemberNewObjID()
         }
     } while (object != NULL);
 
-    curID++;
-
+    // CE: Original code checks a number, but gives the next one, which can belong
+    // to another thing of the party since the previous session.
     return curID;
 }
 
@@ -612,11 +612,12 @@ static int partyMemberPrepItemSave(Object* object)
     if (object->sid != -1) {
         Script* script;
         if (scr_ptr(object->sid, &script) == -1) {
-            GNWSystemError("\n  Error!: partyMemberPrepItemSaveAll: Can't find script!");
-            exit(1);
+            // CE: See `partyMemberItemSave`.
+            debug_printf("\n  Error!: partyMemberPrepItemSaveAll: Can't find script!");
+            object->sid = -1;
+        } else {
+            script->scr_flags |= (SCRIPT_FLAG_0x08 | SCRIPT_FLAG_0x10);
         }
-
-        script->scr_flags |= (SCRIPT_FLAG_0x08 | SCRIPT_FLAG_0x10);
     }
 
     Inventory* inventory = &(object->data.inventory);
@@ -655,10 +656,14 @@ static int partyMemberItemSave(Object* object)
 
     if (object->sid != -1) {
         if (scr_ptr(object->sid, &script) == -1) {
-            GNWSystemError("\n  Error!: partyMemberItemSave: Can't find script!");
-            exit(1);
+            // CE: Original code closes the game, and with it goes everything since
+            // the last save. The thing goes on without a script it does not have.
+            debug_printf("\n  Error!: partyMemberItemSave: Can't find script!");
+            object->sid = -1;
         }
+    }
 
+    if (object->sid != -1) {
         if (object->id < 20000) {
             script->scr_oid = partyMemberNewObjID();
             object->id = script->scr_oid;

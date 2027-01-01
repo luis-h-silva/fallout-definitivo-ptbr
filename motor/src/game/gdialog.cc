@@ -620,6 +620,15 @@ bool dialog_active()
     return dialog_state_fix != 0;
 }
 
+// CE: See `scr_forget_object`. Some people leave the game during their own
+// conversation, or before it begins.
+void gdialog_forget_object(Object* object)
+{
+    if (dialog_target == object) {
+        dialog_target = NULL;
+    }
+}
+
 // 0x43DE28
 void gdialog_enter(Object* target, int a2)
 {
@@ -629,7 +638,9 @@ void gdialog_enter(Object* target, int a2)
         return;
     }
 
-    if (target->sid == -1) {
+    // CE: Whoever asked for the conversation is not there anymore, or has just
+    // finished another one.
+    if (target == NULL || target->sid == -1) {
         return;
     }
 
@@ -841,7 +852,7 @@ int scr_dialogue_init(int headFid, int reaction)
     gmouse_set_cursor(MOUSE_CURSOR_ARROW);
     text_object_reset();
 
-    if (PID_TYPE(dialog_target->pid) != OBJ_TYPE_ITEM) {
+    if (dialog_target != NULL && PID_TYPE(dialog_target->pid) != OBJ_TYPE_ITEM) {
         tile_scroll_to(dialog_target->tile, 2);
     }
 
@@ -880,7 +891,7 @@ int scr_dialogue_exit()
     gdReviewFree();
     remove_bk_process(head_bk);
 
-    if (PID_TYPE(dialog_target->pid) != OBJ_TYPE_ITEM) {
+    if (dialog_target != NULL && PID_TYPE(dialog_target->pid) != OBJ_TYPE_ITEM) {
         if (gdPlayerTile != obj_dude->tile) {
             gdCenterTile = obj_dude->tile;
         }
@@ -2646,7 +2657,7 @@ static void gdialog_review_display(int win, int origin)
         GameDialogReviewEntry* dialogReviewEntry = &(reviewList[index]);
 
         char name[60];
-        snprintf(name, sizeof(name), "%s:", object_name(dialog_target));
+        snprintf(name, sizeof(name), "%s:", dialog_target != NULL ? object_name(dialog_target) : "");
         win_print(win, name, 180, 88, y, colorTable[992] | 0x2000000);
         entriesRect.uly += v20;
 
@@ -3045,7 +3056,7 @@ static void dialogue_barter_cleanup_tables()
 // 0x440EC4
 static void talk_to_pressed_barter(int btn, int keyCode)
 {
-    if (PID_TYPE(dialog_target->pid) != OBJ_TYPE_CRITTER) {
+    if (dialog_target == NULL || PID_TYPE(dialog_target->pid) != OBJ_TYPE_CRITTER) {
         return;
     }
 
@@ -3088,7 +3099,7 @@ static void talk_to_pressed_about(int btn, int keyCode)
     int reaction;
     int reaction_level;
 
-    if (PID_TYPE(dialog_target->pid) == OBJ_TYPE_CRITTER) {
+    if (dialog_target != NULL && PID_TYPE(dialog_target->pid) == OBJ_TYPE_CRITTER) {
         reaction = reaction_get(dialog_target);
         reaction_level = reaction_to_level(reaction);
         if (reaction_level != 0) {

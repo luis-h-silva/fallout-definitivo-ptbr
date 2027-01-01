@@ -1589,7 +1589,7 @@ static void op_start_gdialog(Program* program)
     gdialog_set_background(backgroundId);
     dialogue_mood = reactionLevel;
 
-    if (dialogue_head != -1) {
+    if (dialogue_head != -1 && dialog_target != NULL) {
         int npcReactionValue = reaction_get(dialog_target);
         int npcReactionType = reaction_to_level(npcReactionValue);
         switch (npcReactionType) {

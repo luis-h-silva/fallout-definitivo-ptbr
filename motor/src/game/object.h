@@ -1,6 +1,8 @@
 #ifndef FALLOUT_GAME_OBJECT_H_
 #define FALLOUT_GAME_OBJECT_H_
 
+#include <vector>
+
 #include "game/inventry.h"
 #include "game/map_defs.h"
 #include "game/object_types.h"
@@ -24,6 +26,9 @@ extern unsigned char glassGrayTable[256];
 extern unsigned char commonGrayTable[256];
 extern Object* obj_egg;
 extern Object* obj_dude;
+
+// Number of the player. Those of the companions come after it.
+#define OBJECT_ID_PLAYER 18000
 
 int obj_init(unsigned char* buf, int width, int height, int pitch);
 void obj_reset();
@@ -59,6 +64,8 @@ int obj_turn_on_outline(Object* obj, Rect* rect);
 int obj_turn_off_outline(Object* obj, Rect* rect);
 int obj_toggle_flat(Object* obj, Rect* rect);
 void obj_forget_critter(Object* critter);
+void obj_mark_ids(std::vector<bool>& ids);
+int obj_fix_ids();
 void obj_watch_begin(Object* object);
 bool obj_watch_end();
 int obj_erase_object(Object* a1, Rect* a2);

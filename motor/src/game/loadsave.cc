@@ -2417,6 +2417,8 @@ static int EndLoad(DB_FILE* stream)
 // 0x4714BC
 static int GameMap2Slot(DB_FILE* stream)
 {
+    obj_fix_ids();
+
     if (partyMemberPrepSave() == -1) {
         return -1;
     }

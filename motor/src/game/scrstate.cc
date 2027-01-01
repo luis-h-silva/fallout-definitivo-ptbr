@@ -106,6 +106,14 @@ static void find_objects(std::vector<Object*>& objects)
     }
 }
 
+// What somebody carries gets the floor of its owner when a game is loaded.
+static void normalize_key(ObjectKey& key)
+{
+    if (key.tile == -1) {
+        key.elevation = 0;
+    }
+}
+
 static std::unordered_map<Object*, ObjectKey> object_keys()
 {
     std::vector<Object*> objects;
@@ -116,6 +124,7 @@ static std::unordered_map<Object*, ObjectKey> object_keys()
     for (Object* obj : objects) {
         // The player has another number in each game.
         ObjectKey key = { obj == obj_dude ? 0 : obj->id, obj->pid, obj == obj_dude ? 0 : obj->tile, obj == obj_dude ? 0 : obj->elevation, 0 };
+        normalize_key(key);
         key.ordinal = counts[key]++;
         keys[obj] = key;
     }
@@ -433,11 +442,16 @@ static ProgramValue load_value(Program* program, const SavedValue& saved, const 
         }
         break;
     case VALUE_OBJECT:
-        auto it = objects.find(saved.object);
+        ObjectKey key = saved.object;
+        normalize_key(key);
+        auto it = objects.find(key);
         if (it != objects.end()) {
             value.opcode = VALUE_TYPE_PTR;
             value.pointerValue = it->second;
         } else {
+#ifdef FALLOUT_SELFTEST
+            fprintf(stderr, "SELFTEST FAIL: saved object %x is not here, id %d tile %d %d ordinal %d\n", saved.object.pid, saved.object.id, saved.object.tile, saved.object.elevation, saved.object.ordinal);
+#endif
             debug_printf("\nLOADSAVE: object %x of a script is not here, id %d tile %d %d ordinal %d\n", saved.object.pid, saved.object.id, saved.object.tile, saved.object.elevation, saved.object.ordinal);
         }
         break;

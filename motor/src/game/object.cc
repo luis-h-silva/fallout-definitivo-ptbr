@@ -5,6 +5,7 @@
 #include <string.h>
 
 #include <algorithm>
+#include <unordered_map>
 
 #include "game/anim.h"
 #include "game/art.h"
@@ -2151,6 +2152,80 @@ void obj_remove_all()
     obj_last_roof_x = -1;
 }
 
+template <typename Callback>
+static void obj_visit(Object* object, Callback& callback)
+{
+    callback(object);
+
+    Inventory* inventory = &(object->data.inventory);
+    for (int index = 0; index < inventory->length; index++) {
+        obj_visit(inventory->items[index].item, callback);
+    }
+}
+
+// Goes through all objects, with everything they carry. Does not disturb
+// `obj_find_next`.
+template <typename Callback>
+static void obj_visit_all(Callback callback)
+{
+    for (int tile = 0; tile < HEX_GRID_SIZE; tile++) {
+        for (ObjectListNode* node = objectTable[tile]; node != NULL; node = node->next) {
+            obj_visit(node->obj, callback);
+        }
+    }
+
+    for (ObjectListNode* node = floatingObjects; node != NULL; node = node->next) {
+        obj_visit(node->obj, callback);
+    }
+}
+
+// Marks numbers which are already taken.
+void obj_mark_ids(std::vector<bool>& ids)
+{
+    obj_visit_all([&ids](Object* object) {
+        if (object->id >= 0 && object->id < (int)ids.size()) {
+            ids[object->id] = true;
+        }
+    });
+}
+
+// CE: Gives another number to objects which have the same as somebody else (see
+// `new_obj_id`), so that a saved game can tell them apart. Returns how many.
+int obj_fix_ids()
+{
+    std::vector<Object*> repeated;
+    std::unordered_map<int, Object*> owners;
+
+    obj_visit_all([&](Object* object) {
+        auto result = owners.insert({ object->id, object });
+        if (!result.second) {
+            // The player and companions are found by their numbers.
+            Object** owner = &(result.first->second);
+            if (object == obj_dude || isPartyMember(object)) {
+                repeated.push_back(*owner);
+                *owner = object;
+            } else {
+                repeated.push_back(object);
+            }
+        }
+    });
+
+    for (Object* object : repeated) {
+        object->id = new_obj_id();
+
+        Script* script;
+        if (object->sid != -1 && scr_ptr(object->sid, &script) != -1) {
+            script->scr_oid = object->id;
+        }
+    }
+
+#ifdef FALLOUT_SELFTEST
+    fprintf(stderr, "IDS repeated %d of %d\n", (int)repeated.size(), (int)(owners.size() + repeated.size()));
+#endif
+
+    return (int)repeated.size();
+}
+
 // 0x47CF08
 Object* obj_find_first()
 {
@@ -3571,6 +3646,10 @@ static void obj_destroy_object(Object** objectPtr)
         }
     }
 
+    // CE: Scripts keep objects in variables and go on using them after they are
+    // gone. Now it is the same as nobody, which they know how to deal with.
+    scr_forget_object(*objectPtr);
+
     mem_free(*objectPtr);
 
     *objectPtr = NULL;
@@ -3731,8 +3810,31 @@ static int obj_remove(ObjectListNode* a1, ObjectListNode* a2)
     obj_inven_free(&(a1->obj->data.inventory));
 
     if (a1->obj->sid != -1) {
-        exec_script_proc(a1->obj->sid, SCRIPT_PROC_DESTROY);
-        scr_remove(a1->obj->sid);
+        Object* object = a1->obj;
+        bool isLinked = a1 != a2;
+
+        obj_watch_begin(object);
+        exec_script_proc(object->sid, SCRIPT_PROC_DESTROY);
+        if (!obj_watch_end()) {
+            return 0;
+        }
+
+        scr_remove(object->sid);
+
+        // CE: The script of somebody who goes away can take others out of the
+        // map, or move this one. `a2` was the neighbour in the list before
+        // that, original code goes on with it, leaving in the list an object
+        // which is not there anymore.
+        if (isLinked) {
+            ObjectListNode* node;
+            ObjectListNode* previousNode;
+            if (obj_node_ptr(object, &node, &previousNode) == 0) {
+                a1 = node;
+                a2 = previousNode;
+            } else {
+                a2 = a1;
+            }
+        }
     }
 
     if (a1 != a2) {

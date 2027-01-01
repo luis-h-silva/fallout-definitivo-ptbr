@@ -3,6 +3,7 @@
 #include <stdio.h>
 #include <string.h>
 
+#include <algorithm>
 #include <vector>
 
 #include "game/anim.h"
@@ -588,6 +589,13 @@ void map_remove_local_pointers(int offset, int count)
     }
 }
 
+// CE: See `scr_forget_object`.
+void map_forget_object(Object* object)
+{
+    std::replace(map_global_pointers.begin(), map_global_pointers.end(), static_cast<void*>(object), static_cast<void*>(nullptr));
+    std::replace(map_local_pointers.begin(), map_local_pointers.end(), static_cast<void*>(object), static_cast<void*>(nullptr));
+}
+
 // 0x473F14
 void map_set_entrance_hex(int tile, int elevation, int rotation)
 {
@@ -1069,6 +1077,10 @@ int map_load_file(DB_FILE* stream)
     }
 
     partyMemberRecoverLoad();
+
+    // The events of a saved game are still to come, with the numbers it has.
+    if (!isLoadingGame()) obj_fix_ids();
+
     intface_show();
     map_place_dude_and_mouse();
     map_enable_bk_processes();

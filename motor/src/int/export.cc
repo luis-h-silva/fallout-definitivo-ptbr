@@ -373,4 +373,15 @@ void exportStoreText(const char* identifier, const char* text)
     strcpy(exportedVariable->stringValue, text);
 }
 
+void exportForgetPointer(void* pointer)
+{
+    for (int index = 0; index < 1013; index++) {
+        ProgramValue* value = &(varHashTable[index].value);
+        if (varHashTable[index].name[0] != '\0' && value->opcode == VALUE_TYPE_PTR && value->pointerValue == pointer) {
+            value->opcode = VALUE_TYPE_INT;
+            value->integerValue = 0;
+        }
+    }
+}
+
 } // namespace fallout

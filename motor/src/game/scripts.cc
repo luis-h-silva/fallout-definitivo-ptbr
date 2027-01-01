@@ -402,31 +402,32 @@ int scr_map_q_process(Object* obj, void* data)
 }
 
 // 0x491B60
+//
+// CE: Original code checks a number, but gives the next one, which can belong to
+// another object, ignores what people carry, and never goes back: after some
+// hours of the same session it reaches the numbers of the player and the
+// companions. A saved game tells objects by their numbers, so with two of the
+// same the event of one (explosive, for example) ends up in the other.
 int new_obj_id()
 {
     // 0x51C7D4
     static int cur_id = 4;
 
-    Object* ptr;
+    std::vector<bool> ids(OBJECT_ID_PLAYER);
+    obj_mark_ids(ids);
 
-    do {
+    for (int attempt = 0; attempt < OBJECT_ID_PLAYER; attempt++) {
         cur_id++;
-        ptr = obj_find_first();
-
-        while (ptr) {
-            if (cur_id == ptr->id) {
-                break;
-            }
-
-            ptr = obj_find_next();
+        if (cur_id >= OBJECT_ID_PLAYER) {
+            cur_id = 5;
         }
-    } while (ptr);
 
-    if (cur_id >= 18000) {
-        debug_printf("\n    ERROR: new_obj_id() !!!! Picked PLAYER ID!!!!");
+        if (!ids[cur_id]) {
+            return cur_id;
+        }
     }
 
-    cur_id++;
+    debug_printf("\n    ERROR: new_obj_id() !!!! No free numbers!!!!");
 
     return cur_id;
 }
@@ -2793,6 +2794,67 @@ std::vector<Script*> scr_get_all()
         }
     }
     return scripts;
+}
+
+static void forget_in_stack(ProgramStack* stack, Object* object)
+{
+    if (stack == NULL) return;
+
+    for (ProgramValue& value : *stack) {
+        if (value.opcode == VALUE_TYPE_PTR && value.pointerValue == object) {
+            value.opcode = VALUE_TYPE_INT;
+            value.integerValue = 0;
+        }
+    }
+}
+
+// CE: `object` is about to be freed: no script keeps it, neither in its own
+// variables nor in the exported ones or in those of the map.
+void scr_forget_object(Object* object)
+{
+    for (int type = 0; type < SCRIPT_TYPE_COUNT; type++) {
+        for (ScriptListExtent* extent = scriptlists[type].head; extent != NULL; extent = extent->next) {
+            for (int index = 0; index < extent->length; index++) {
+                Script* script = &(extent->scripts[index]);
+                if (script->owner == object) script->owner = NULL;
+                if (script->source == object) script->source = NULL;
+                if (script->target == object) script->target = NULL;
+                if (script->program != NULL) {
+                    forget_in_stack(script->program->stackValues, object);
+                    forget_in_stack(script->program->returnStackValues, object);
+                }
+            }
+        }
+    }
+
+    // What was asked for and is still to be done.
+    if (scriptState.combatState1.attacker == object || scriptState.combatState1.defender == object) {
+        if ((scriptState.requests & SCRIPT_REQUEST_NO_INITIAL_COMBAT_STATE) == 0) {
+            scriptState.requests &= ~SCRIPT_REQUEST_COMBAT;
+        }
+        memset(&(scriptState.combatState1), 0, sizeof(scriptState.combatState1));
+    }
+
+    if (scriptState.dialogTarget == object) {
+        scriptState.requests &= ~SCRIPT_REQUEST_DIALOG;
+        scriptState.dialogTarget = NULL;
+    }
+
+    if (scriptState.lootingBy == object || scriptState.lootingFrom == object) {
+        scriptState.requests &= ~SCRIPT_REQUEST_LOOTING;
+        scriptState.lootingBy = NULL;
+        scriptState.lootingFrom = NULL;
+    }
+
+    if (scriptState.stealingBy == object || scriptState.stealingFrom == object) {
+        scriptState.requests &= ~SCRIPT_REQUEST_STEALING;
+        scriptState.stealingBy = NULL;
+        scriptState.stealingFrom = NULL;
+    }
+
+    exportForgetPointer(object);
+    map_forget_object(object);
+    gdialog_forget_object(object);
 }
 
 } // namespace fallout

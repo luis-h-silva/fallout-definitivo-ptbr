@@ -14,6 +14,9 @@
 #include <pthread.h>
 #endif
 #include <signal.h>
+#if defined(__GLIBC__) || defined(__linux__)
+#include <malloc.h>
+#endif
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -1290,6 +1293,13 @@ static void selftest_battles(int first, int last, int fights)
                     obj_disconnect(weapon, NULL);
                     if (item_w_max_ammo(weapon) > 0) item_w_set_curr_ammo(weapon, 1 + rnd(item_w_max_ammo(weapon)));
                     item_add_force(obj, weapon, 1 + rnd(3));
+                    // The player holds one of them, as the inventory window does.
+                    if (obj == obj_dude) {
+                        Inventory* inventory = &(obj->data.inventory);
+                        for (int index = 0; index < inventory->length; index++) {
+                            if (inventory->items[index].item == weapon) inventory->items[index].quantity = 1;
+                        }
+                    }
                     inven_wield(obj, weapon, obj == obj_dude ? intface_is_item_right_hand() : 1);
                 }
                 if (obj != obj_dude) {
@@ -2360,8 +2370,267 @@ static void selftest_beds(int first, int last)
     }
 }
 
+// The main story, done with the actions of a player: the same objects, people,
+// waiting and trips. Nothing of it is set by hand.
+static int storyErrors = 0;
+
+static void story_check(const char* what, bool isGood)
+{
+    if (!isGood) storyErrors++;
+    fprintf(stderr, "%s: %s, %s\n", isGood ? "STORY ok" : "SELFTEST FAIL: story", what, where);
+}
+
+// Goes on like the main loop, returns why the game ended or 0.
+static int story_frames(int count, int ticks)
+{
+    for (int index = 0; index < count; index++) {
+        heartbeat = nowMs();
+        int keyCode = get_input();
+        // Somebody can begin a conversation or a fight.
+        setPhase(PHASE_COMBAT);
+        game_handle_input(keyCode, false);
+        scripts_check_state();
+        setPhase(PHASE_IDLE);
+        map_check_state();
+        renderPresent();
+        if (ticks != 0) inc_game_time(ticks);
+        if (game_user_wants_to_quit != 0) {
+            int reason = game_user_wants_to_quit;
+            game_user_wants_to_quit = 0;
+            return reason;
+        }
+    }
+    return 0;
+}
+
+static Object* story_go(const char* map, const char* script)
+{
+    snprintf(where, sizeof(where), "%s in %s", script != NULL ? script : "nobody", map);
+    setPhase(PHASE_IDLE);
+    game_user_wants_to_quit = 0;
+    map_load_idx(map_match_map_name(map));
+    boost(true);
+    if (script == NULL) return NULL;
+
+    Object* target = find_by_script(script);
+    story_check("is there", target != NULL);
+    if (target == NULL) return NULL;
+
+    if (target->elevation != map_elevation) map_set_elevation(target->elevation);
+    obj_attempt_placement(obj_dude, tile_num_in_direction(target->tile, 2, 1), target->elevation, 1);
+    story_frames(30, 0);
+    return find_by_script(script);
+}
+
+static void story_use(const char* script, int pid)
+{
+    Object* target = find_by_script(script);
+    Object* item;
+    if (target == NULL || obj_pid_new(&item, pid) == -1) return;
+    obj_disconnect(item, NULL);
+    item_add_force(obj_dude, item, 1);
+    obj_use_item_on(obj_dude, target, item);
+}
+
+static void story_talk(const char* script)
+{
+    Object* target = find_by_script(script);
+    if (target == NULL) return;
+    boost(true);
+    setPhase(PHASE_DIALOG);
+    scripts_request_dialog(target);
+    scripts_check_state();
+    setPhase(PHASE_IDLE);
+}
+
+static void story_save()
+{
+    setPhase(PHASE_IDLE);
+    std::vector<std::string> before = state_now();
+    bool isGood = AutoSaveGame() == 1 && selftest_load_autosave() != -1;
+    story_check("saved and loaded", isGood);
+    if (isGood) state_compare(before, state_now());
+}
+
+static int story_travel()
+{
+    setPhase(PHASE_UI);
+    game_user_wants_to_quit = 0;
+    WorldMapContext context;
+    memset(&context, 0, sizeof(context));
+    world_map(context);
+    KillWorldWin();
+    setPhase(PHASE_IDLE);
+    int reason = game_user_wants_to_quit;
+    game_user_wants_to_quit = 0;
+    return reason;
+}
+
+static void story_chip()
+{
+    char start[] = "V13ENT.MAP";
+    map_load(start);
+    story_frames(30, 0);
+
+    story_go("VAULTNEC.MAP", "NH2OCOMP");
+    for (int attempt = 0; attempt < 200 && inven_pid_quantity_carried(obj_dude, 55) == 0; attempt++) {
+        Object* target = find_by_script("NH2OCOMP");
+        if (target == NULL) break;
+        obj_use(obj_dude, target);
+        story_frames(2, 0);
+    }
+    story_check("the water chip was taken", inven_pid_quantity_carried(obj_dude, 55) == 1 && game_get_global_var(GVAR_NECROP_WATER_CHIP_TAKEN) == 1);
+    story_save();
+    story_check("the water chip is still there", inven_pid_quantity_carried(obj_dude, 55) == 1);
+
+    story_go("VAULT13.MAP", "OVER");
+    int exps = stat_pc_get(PC_STAT_EXPERIENCE);
+    for (int attempt = 0; attempt < 30 && inven_pid_quantity_carried(obj_dude, 55) != 0; attempt++) {
+        story_talk("OVER");
+        story_frames(5, 0);
+    }
+    // Who leaves in the middle of the conversation keeps the chip, as in the
+    // original. The quest is done anyway.
+    story_check("the quest is done", game_get_global_var(GVAR_FIND_WATER_CHIP) == 2);
+    story_check("experience for the chip", stat_pc_get(PC_STAT_EXPERIENCE) >= exps + 7500);
+    story_save();
+}
+
+static void story_vats(bool isWaiting)
+{
+    story_go("MBVATS12.MAP", "VCONCOMP");
+    story_use("VCONCOMP", 221);
+    for (int attempt = 0; attempt < 400 && game_get_global_var(GVAR_VATS_COUNTDOWN) == 0; attempt++) {
+        // An alarm is another way out of the conversation.
+        story_talk("VCONCOMP");
+        story_frames(2, 0);
+    }
+    story_check("the countdown of the base began", game_get_global_var(GVAR_VATS_COUNTDOWN) != 0);
+    if (isWaiting) {
+        int reason = story_frames(2000, 20);
+        story_check("the base explodes with the player inside", reason == 2);
+        return;
+    }
+    game_set_global_var(GVAR_VATS_COUNTDOWN, game_time() / 10);
+    story_frames(30, 10);
+    story_save();
+    story_check("the countdown goes on after loading", game_get_global_var(GVAR_VATS_COUNTDOWN) != 0);
+    story_go("MBENT.MAP", NULL);
+    story_check("time to leave the base", story_frames(60, 10) == 0);
+}
+
+static void story_cathedral(bool isWaiting)
+{
+    story_go("MSTRLR34.MAP", "MVCOMP");
+    story_use("MVCOMP", 105);
+    story_check("the countdown of the Cathedral began", game_get_global_var(GVAR_COUNTDOWN_TO_DESTRUCTION) != 0);
+    if (isWaiting) {
+        int reason = story_frames(2000, 20);
+        story_check("the Cathedral explodes with the player inside", reason == 2);
+        return;
+    }
+    story_frames(30, 10);
+    story_save();
+    story_check("the countdown goes on after loading", game_get_global_var(GVAR_COUNTDOWN_TO_DESTRUCTION) != 0);
+    story_go("CHILDRN1.MAP", NULL);
+    story_check("time to leave the Cathedral", story_frames(60, 10) == 0);
+}
+
+static void selftest_story(int first)
+{
+    bool isCathedralFirst = first % 2 == 1;
+    fprintf(stderr, "STORY %s first\n", isCathedralFirst ? "Cathedral" : "base");
+
+    story_chip();
+
+    int exps = stat_pc_get(PC_STAT_EXPERIENCE);
+    if (isCathedralFirst) story_cathedral(false); else story_vats(false);
+    int reason = story_travel();
+    snprintf(where, sizeof(where), "after the first explosion, map %d, reason %d", map_get_index_number(), reason);
+    story_check("countdowns are over", game_get_global_var(GVAR_VATS_COUNTDOWN) == 0 && game_get_global_var(GVAR_COUNTDOWN_TO_DESTRUCTION) == 0);
+    story_check("only one of them is gone", game_get_global_var(GVAR_VATS_BLOWN) + game_get_global_var(GVAR_MASTER_BLOWN) == 1);
+    story_check("experience for the explosion", stat_pc_get(PC_STAT_EXPERIENCE) >= exps + 10000);
+    story_go("V13ENT.MAP", NULL);
+    story_check("the story goes on", story_frames(200, 1) == 0);
+    story_save();
+
+    if (isCathedralFirst) story_vats(false); else story_cathedral(false);
+    reason = story_travel();
+    snprintf(where, sizeof(where), "after the second explosion, map %d, reason %d", map_get_index_number(), reason);
+    story_check("both are gone", game_get_global_var(GVAR_VATS_BLOWN) != 0 && game_get_global_var(GVAR_MASTER_BLOWN) != 0);
+    story_check("the player is at home", map_get_index_number() == map_match_map_name("V13ENT.MAP"));
+    reason = reason != 0 ? reason : story_frames(3000, 1);
+    story_check("the end of the game", reason == 2);
+
+    // Endings with the player inside.
+    for (int kind = 0; kind < 2; kind++) {
+        game_reset();
+        scr_enable();
+        char start[] = "V13ENT.MAP";
+        map_load(start);
+        if (kind == 0) story_vats(true); else story_cathedral(true);
+    }
+
+    // There is no water anymore, at home and on a trip.
+    for (int kind = 0; kind < 2; kind++) {
+        game_reset();
+        scr_enable();
+        story_go("JUNKENT.MAP", NULL);
+        story_check("150 days", game_get_global_var(GVAR_VAULT_WATER) == 150);
+        int day = 0;
+        for (; day < 160 && game_get_global_var(GVAR_VAULT_WATER) > (kind == 0 ? 0 : 1); day++) {
+            reason = story_frames(4, GAME_TIME_TICKS_PER_DAY / 4);
+            if (reason != 0) break;
+        }
+        fprintf(stderr, "STORY %d days, reason %d, water %d\n", day, reason, game_get_global_var(GVAR_VAULT_WATER));
+        if (kind == 0) {
+            story_check("the water is over", reason == 2 && day >= 148);
+        } else {
+            game_set_global_var(GVAR_VAULT_WATER, 0);
+            story_check("the water is over on a trip", story_travel() == 1);
+        }
+    }
+    fprintf(stderr, "STORY errors %d\n", storyErrors);
+}
+
+// A long session: the same things again and again must not take more memory.
+static void selftest_memory(int first, int last)
+{
+#if defined(__GLIBC__)
+    for (int round = 0; round < 8; round++) {
+        for (int map = first; map <= last; map++) {
+            heartbeat = nowMs();
+            snprintf(where, sizeof(where), "map %d round %d", map, round);
+            setPhase(PHASE_IDLE);
+            if (map_load_idx(map) == -1) continue;
+            boost(true);
+            std::vector<Npc> people;
+            for (Object* obj = obj_find_first(); obj != NULL; obj = obj_find_next()) {
+                if (PID_TYPE(obj->pid) == OBJ_TYPE_CRITTER && obj != obj_dude && obj->sid != -1) people.push_back({ obj->id, obj->pid, obj->elevation });
+            }
+            for (int count = 0; count < 3 && !people.empty(); count++) talk(people[rnd((int)people.size())], map);
+            setPhase(PHASE_UI);
+            frames(40);
+            setPhase(PHASE_IDLE);
+            if (!isInCombat() && AutoSaveGame() == 1) selftest_load_autosave();
+        }
+        game_reset();
+        scr_enable();
+        char start[] = "V13ENT.MAP";
+        map_load(start);
+        struct mallinfo2 info = mallinfo2();
+        fprintf(stderr, "MEMORY round %d: %ld KB in use\n", round, (long)((info.uordblks + info.hblkhd) / 1024));
+    }
+#endif
+}
+
 static void selftest_tour(const char* kind, int first, int last)
 {
+    if (strcmp(kind, "memory") == 0) {
+        selftest_memory(first, last);
+        return;
+    }
+
     // Widths of letters, for tools which work with texts.
     if (strcmp(kind, "widths") == 0) {
         for (int font = 101; font <= 104; font++) {
@@ -2404,6 +2673,11 @@ static void selftest_tour(const char* kind, int first, int last)
 
     if (strcmp(kind, "spots") == 0) {
         selftest_spots();
+        return;
+    }
+
+    if (strcmp(kind, "story") == 0) {
+        selftest_story(first);
         return;
     }
 

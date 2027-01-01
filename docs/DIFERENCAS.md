@@ -81,6 +81,10 @@ Cada diferença foi lida nos dois lados antes de entrar aqui. O critério:
 
 | Alta | Carregar um jogo | O jogo salvo não tinha as variáveis dos roteiros. Ao carregar, cada roteiro começava de novo e "entrava no mapa" outra vez: cerca de 800 valores perdidos no jogo todo. Agora eles vão no fim do `SAVE.DAT`, onde o jogo original não olha. |
 | Alta | Valor do tipo errado num roteiro | Alguns roteiros passam um número onde o jogo espera um objeto. O original usava o número como endereço e podia fechar. Agora vale como "nada", e o roteiro continua. |
+| Alta | Roteiro que guarda alguém que já não existe | O jogo lia a memória de outra coisa e podia fechar, na luta, ao trocar de mapa ou ao tirar do mapa um grupo de personagens. Agora quem some vira "ninguém" em todos os roteiros, e os pedidos de conversa, luta, saque ou roubo com ele são cancelados. |
+| Alta | Conversa pedida por alguém que já não está lá, ou logo depois do fim de outra | O jogo fechava. |
+| Alta | Item com roteiro perdido, na mochila ou com um companheiro | O jogo fechava na hora de salvar. |
+| Média | Número dos objetos | O jogo conferia um número e usava o seguinte, sem olhar o que as pessoas carregam. Havia até 83 repetidos num mapa. Como o jogo salvo só conhece os objetos pelo número, um evento marcado podia ir para o objeto errado. Depois de uns 9 mil objetos criados na mesma sessão, os números chegavam aos do jogador e dos companheiros. |
 | Alta | Roteiro que destrói o item em uso | O jogo continuava usando o item já apagado. Acontecia ao dar água ou comida ao Trent. |
 | Alta | Mapa com mais de 16 roteiros que não são salvos | O arquivo do mapa saía com a contagem errada e não carregava mais. Achado pelo robô, quase impossível numa partida. |
 | Média | Conversa em que todas as respostas pedem mais inteligência do que o personagem tem | Acabava de repente. Agora aparece a resposta mais fácil. São 18 lugares. |
