@@ -1,15 +1,16 @@
-# Compila o mod a partir do código público e publica o ZIP com o hash.
+# Compila o mod a partir do código público, mostra o hash do ZIP e, quando uma
+# versão é publicada, anexa o ZIP a ela.
 # O mesmo commit gera sempre o mesmo ZIP, então qualquer pessoa pode conferir que
 # o arquivo para baixar saiu deste código.
 name: Pacote
 
 on:
-  push:
-    tags: ["v*"]
+  release:
+    types: [published]
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
   id-token: write
   attestations: write
 
@@ -29,6 +30,12 @@ jobs:
       - uses: actions/attest-build-provenance@v2
         with:
           subject-path: saida/Fallout-*.zip
+      - name: Anexar o ZIP à versão
+        if: github.event_name == 'release'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.event.release.tag_name }}
+        run: gh release upload "$TAG" saida/Fallout-*.zip --clobber
       - uses: actions/upload-artifact@v4
         with:
           name: pacote
