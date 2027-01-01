@@ -105,7 +105,7 @@
 {704}{}{*Ver todas as ações}
 {705}{}{Com a seta em cima de algo, segure o clique esquerdo. A mochila usa um item seu ali, como uma corda.}
 {706}{}{*Sua missão}
-{707}{}{O Pip-Boy (P) guarda as tarefas e os dias que faltam para achar o chip de água. Viajar e descansar gastam dias.}
+{707}{}{Sem saber o que fazer? Aperte D: o jogo dá uma pista. O Pip-Boy (P) guarda as tarefas e os dias de água que restam.}
 {708}{}{*Salvar}
 {709}{}{F6 salva rápido e F7 carrega. Salve antes de entrar em um lugar novo.}
 
@@ -167,3 +167,186 @@
 {811}{}{No menu principal, clique em OPÇÕES. No jogo, aperte O e escolha MOD PT-BR.}
 {812}{}{*Dicas}
 {813}{}{Cada uma aparece uma vez. Para desligar, use os ajustes do mod.}
+
+# "E agora?" (tecla D): título, pista e solução. O número não muda. Ver hints.cc.
+{666}{}{COMO?}
+{667}{}{MISSÃO}
+{990}{}{|A água do seu refúgio dura mais %d dias.}
+{1000}{}{Saia daqui!}
+{1001}{}{A contagem para a explosão já começou.}
+{1002}{}{Volte pelo caminho de onde veio até a superfície. Saia pela borda do mapa antes de o tempo acabar. Não pare para lutar.}
+{1003}{}{O chip de água}
+{1004}{}{Você conseguiu o chip. Falta entregar.}
+{1005}{}{1. Desça até o terceiro andar.|2. Fale com o Supervisor e entregue o Chip de Água.}
+{1006}{}{O ladrão de água}
+{1007}{}{Quem rouba água age enquanto o refúgio dorme.}
+{1008}{}{1. Aperte Z e espere passar da meia-noite.|2. Fique no terceiro andar, perto da caixa de onde some a água.|3. O ladrão aparece até as 6 da manhã. Fale com ele.}
+{1009}{}{Os rebeldes}
+{1010}{}{O grupo que quer sair do refúgio tem uma líder.}
+{1011}{}{1. Procure Theresa, no segundo andar.|2. Conte que lá fora é perigoso e convença o grupo a esperar.|3. Volte ao Supervisor.}
+{1012}{}{Saindo de casa}
+{1013}{}{A saída fica do outro lado da caverna. Há ratos no caminho.}
+{1014}{}{1. Siga a caverna até a grade desenhada no chão e passe por ela.|2. No mapa do mundo, viaje para o leste, rumo ao Refúgio 15.|3. Shady Sands fica no meio do caminho. Pare lá antes: você vai precisar de uma Corda.}
+{1015}{}{Refúgio 15}
+{1016}{}{O refúgio está enterrado. A entrada é por dentro de uma construção.}
+{1017}{}{1. Entre na casinha de metal.|2. Com a seta, clique no buraco que há no chão.|Leve uma Corda: o elevador lá de baixo está quebrado.}
+{1018}{}{O elevador quebrado}
+{1019}{}{O elevador caiu, mas o poço continua lá. Falta uma coisa para descer.}
+{1020}{}{Você precisa de uma Corda.|1. Volte a Shady Sands. Há uma no chão da casa que fica no canto de baixo da horta.|2. Seth, o guarda da entrada, também troca a dele.}
+{1021}{}{O elevador quebrado}
+{1022}{}{Você já tem o que precisa para descer. Está na mochila.}
+{1023}{}{1. Com a seta, segure o clique na parte clara do poço, longe das pessoas.|2. Desça até o desenho da mochila e solte.|3. Escolha a Corda.|4. Clique no poço para descer. Seu companheiro vai junto.}
+{1024}{}{Mais um poço}
+{1025}{}{Há outro elevador neste andar, e outra corda também.}
+{1026}{}{1. Procure o armário marrom em uma das salas do corredor.|2. Pegue a Corda que está dentro dele.|3. Use a Corda no outro poço, como você fez antes.}
+{1027}{}{Continue descendo}
+{1028}{}{O chip ficaria na sala de comando, no último andar.}
+{1029}{}{Com a seta, clique no poço onde você prendeu a corda. No segundo andar há outro poço, e uma Corda no armário marrom.}
+{1030}{}{A sala de comando}
+{1031}{}{O chip de água ficaria no fim deste andar.}
+{1032}{}{A sala está soterrada. O chip não está aqui.|Procure nas cidades maiores, ao sul: primeiro Junktown, depois o Hub.}
+{1033}{}{O acampamento}
+{1034}{}{Garl, o chefe, decide o que acontece com Tandi.}
+{1035}{}{1. Fale com Garl. Dá para negociar ou desafiá-lo para uma luta um contra um.|2. Também dá para tirá-la da cela sem ser visto, ou enfrentar todos.|3. Leve Tandi até Aradesh, em Shady Sands.}
+{1036}{}{Tandi sumiu}
+{1037}{}{Quem levou Tandi acampa perto daqui. Alguém na vila conhece essa gente.}
+{1038}{}{1. Fale com Seth, o guarda da entrada, sobre os invasores. Ele marca o lugar no mapa.|2. O acampamento fica ao sul de Shady Sands.|3. Lá, fale com Garl, o chefe.}
+{1039}{}{Os escorpiões}
+{1040}{}{Os Escorpiões Radioativos saem de uma caverna. Seth sabe onde ela fica.}
+{1041}{}{1. Fale com Seth, o guarda da entrada, e peça para ir às cavernas.|2. Acabe com todos lá dentro.|3. Guarde as Caudas de Escorpião: elas servem para fazer Antídoto.}
+{1042}{}{O antídoto}
+{1043}{}{Razlo, o médico, só precisa de um pouco do veneno.}
+{1044}{}{1. Leve uma Cauda de Escorpião a Razlo e fale com ele.|2. Pegue o Antídoto que ele fizer.|3. Use o Antídoto em Jarvis, o irmão de Seth, que está de cama.}
+{1045}{}{Antes de viajar}
+{1046}{}{O elevador do Refúgio 15 está quebrado. Não vá sem uma Corda.}
+{1047}{}{1. Há uma Corda no chão da casa que fica no canto de baixo da horta.|2. Seth, o guarda da entrada, também troca a dele.}
+{1048}{}{Companhia}
+{1049}{}{Nesta vila há alguém que sabe atirar e aceita viajar com você.}
+{1050}{}{1. Procure Ian, de jaqueta de couro, em uma casa perto da entrada.|2. Chame-o para ir junto. Ele pede 100 Tampas, mas dá para convencê-lo na conversa.}
+{1051}{}{Uma prova}
+{1052}{}{Killian só pode agir contra Gizmo com uma prova.}
+{1053}{}{1. Leve o gravador ou a escuta que Killian entregou.|2. Com o gravador: fale com Gizmo, no cassino, e aceite matar Killian. Com a escuta: deixe-a no escritório dele.|3. Volte e fale com Killian.}
+{1054}{}{Gizmo ou Killian}
+{1055}{}{Gizmo quer Killian morto. Você não é obrigado a aceitar.}
+{1056}{}{1. Vá à loja de Killian e conte o que Gizmo pediu.|2. Ele entrega um gravador para pegar Gizmo.|Atacar Killian põe a cidade toda contra você.}
+{1057}{}{Sinthia}
+{1058}{}{Um homem armado prendeu Sinthia em um quarto do hotel. Ele está nervoso.}
+{1059}{}{1. Salve o jogo.|2. Entre no quarto, não chegue perto e converse.|3. Não ameace. Ofereça ajuda até ele aceitar sair.|Se houver tiro, ela pode morrer.}
+{1060}{}{Os Skulz}
+{1061}{}{Lars precisa de alguém que conte o que a gangue faz.}
+{1062}{}{1. Fale com Sherry, a moça da gangue, e convença-a a depor.|2. Conte a Lars, o chefe dos guardas, na entrada da cidade.}
+{1063}{}{Companhia}
+{1064}{}{No bar de Junktown há um viajante que conhece bem o deserto.}
+{1065}{}{1. Vá ao Skum Pitt, o bar.|2. Fale com Tycho, o homem de máscara e sobretudo, e conte o que você procura.|3. Chame-o para ir junto.}
+{1066}{}{O Destroçador}
+{1067}{}{Ele é rápido, bate forte e tem a pele dura. Os olhos são o ponto fraco.}
+{1068}{}{1. Salve o jogo.|2. Atire de longe. Aperte N para o ataque mirado e escolha os olhos.|3. Depois, procure um mutante caído na toca e fale com ele.}
+{1069}{}{Caravanas sumidas}
+{1070}{}{Todos falam de um monstro. Beth, da loja de armas, conhece a história.}
+{1071}{}{1. Fale com Beth, no centro, e depois com Harold, na Cidade Velha.|2. Slappy, perto de Harold, leva você até a toca do Destroçador.|3. Volte e conte a Butch, dos Far Go Traders.}
+{1072}{}{O Iniciante}
+{1073}{}{O rapaz da Irmandade está preso em algum lugar da Cidade Velha.}
+{1074}{}{1. Procure a casa vigiada na Cidade Velha.|2. Passe pelos guardas. Eles não entregam o rapaz de graça.|3. Abra o quarto do fundo e fale com ele.|4. Volte a Talus, na Irmandade.}
+{1075}{}{O trabalho de Decker}
+{1076}{}{Decker manda matar gente. Você não precisa obedecer.}
+{1077}{}{Conte tudo ao Xerife Justin Greene, no centro do Hub. Ele ajuda a prender Decker.}
+{1078}{}{Quem sabe do chip?}
+{1079}{}{No Hub, quem vive de vender água sabe quem ainda tem um purificador.}
+{1080}{}{1. Vá à parte da água, no Hub, e fale com o Mestre Comerciante.|2. Pergunte do chip e de Necropolis.|3. Por 2000 Tampas, ele manda água ao Refúgio 13 e você ganha mais prazo.}
+{1081}{}{O chip está perto}
+{1082}{}{Este refúgio ainda funciona. O chip está no computador dele.}
+{1083}{}{1. Desça até o último andar.|2. Com a seta, clique no computador grande e pegue o chip.|3. Há necróticos brilhantes no caminho. A radiação deles é forte.}
+{1084}{}{A bomba de água}
+{1085}{}{Sem o chip, os necróticos ficam sem água. Dá para ajudar.}
+{1086}{}{1. Procure Sucata nos esgotos, embaixo do galpão.|2. Use a Sucata na bomba de água.|3. Falhou? Tente de novo. A perícia Consertar ajuda.}
+{1087}{}{Necropolis}
+{1088}{}{O chip está em um refúgio embaixo da cidade. Supermutantes vigiam o galpão de água.}
+{1089}{}{1. Os bueiros ligam as partes da cidade.|2. Vá até o galpão de água, a oeste. Harry, o mutante, pode ser enganado na conversa.|3. Desça pela escada do galpão até o refúgio.}
+{1090}{}{O Glow}
+{1091}{}{O buraco é fundo, e a radiação mata devagar. Prepare-se antes de descer.}
+{1092}{}{1. Salve o jogo e tome Rad-X.|2. Use uma Corda na viga de metal, na beira da cratera.|3. Clique na corda para descer.|4. Ao sair, tome RadAway.}
+{1093}{}{A prova da Ordem}
+{1094}{}{Alguém da Irmandade morreu aqui há muito tempo.}
+{1095}{}{Neste primeiro andar, reviste o corpo preso em uma armadura estranha. Pegue o Holodisco da Irmandade e leve a Cabbot.}
+{1096}{}{Dentro do Glow}
+{1097}{}{As portas e os elevadores têm cor. Quem trabalhava aqui tinha os cartões.}
+{1098}{}{1. Reviste os corpos e pegue os cartões.|2. Use o cartão na porta ou no elevador da mesma cor.|3. O gerador fica no último andar. Cuidado: com a energia ligada, os robôs acordam.|Fique de olho na radiação.}
+{1099}{}{Virar Iniciante}
+{1100}{}{Cabbot quer uma prova de que você esteve nas ruínas da Ordem.}
+{1101}{}{1. Junte uma Corda, Rad-X e RadAway.|2. Viaje ao Glow, bem longe, a sudeste.|3. No primeiro andar, reviste o corpo de armadura e pegue o holodisco.|4. Volte e fale com Cabbot.}
+{1102}{}{A Irmandade do Aço}
+{1103}{}{Eles não abrem a porta para qualquer um, mas aceitam quem prova o que vale.}
+{1104}{}{Fale com Cabbot, na entrada, e diga que quer fazer parte da Irmandade. Ele dá uma tarefa.}
+{1105}{}{Adytum}
+{1106}{}{Em Adytum, quem manda de verdade não é o prefeito.}
+{1107}{}{Antes de atacar os Blades, fale com Razor, a líder deles. Ela conta o que os Regulators fazem e pode provar.}
+{1108}{}{Os Seguidores}
+{1109}{}{Nicole, a líder daqui, vigia a Prole da Catedral.}
+{1110}{}{1. Fale com Nicole sobre a Prole e diga que quer ajudar.|2. Ela tem gente infiltrada na Catedral, que fica ao sul.}
+{1111}{}{A Catedral}
+{1112}{}{O Mestre não fica na igreja. Há uma passagem escondida nos fundos.}
+{1113}{}{1. Vista uma Túnica da Prole para andar sem briga.|2. Fale com Laura, dentro da Catedral. Ela conhece a porta secreta.|3. A passagem desce até o refúgio do Mestre.}
+{1114}{}{O Mestre}
+{1115}{}{Há mais de um jeito de acabar com ele, e nem todos precisam de tiro.}
+{1116}{}{1. No último andar há uma bomba. Use nela a Chave que fica na Base Militar.|2. Ou mostre ao Mestre o disco de Vree, da Irmandade: os mutantes não podem ter filhos.|3. Com a bomba armada, saia em 4 minutos.}
+{1117}{}{A Base Militar}
+{1118}{}{A porta da base está trancada, e os guardas são Supermutantes.}
+{1119}{}{1. Salve o jogo. A Armadura de Força ajuda muito aqui.|2. Acabe com os guardas ou afaste-os.|3. Abra a porta com Arrombamento. Uma Gazua melhora a chance.}
+{1120}{}{Os tanques}
+{1121}{}{Um computador controla a máquina que cria os mutantes.}
+{1122}{}{1. Ache o computador no andar dos tanques.|2. Use nele o Cartão de Segurança, que os técnicos carregam.|3. Peça a autodestruição e saia em 5 minutos.}
+{1123}{}{Leve o chip para casa}
+{1124}{}{Você tem o chip de água. Seu refúgio conta com você.}
+{1125}{}{Viaje ao Refúgio 13. Passe pela caverna, desça até o terceiro andar e fale com o Supervisor.}
+{1126}{}{O chip de água}
+{1127}{}{O Supervisor apontou o Refúgio 15, que fica a leste.}
+{1128}{}{1. Viaje para o leste. Shady Sands fica no meio do caminho.|2. Lá, arrume uma Corda: o elevador do Refúgio 15 está quebrado.|3. Siga para o Refúgio 15.}
+{1129}{}{O chip de água}
+{1130}{}{Falta ver o último andar do Refúgio 15.}
+{1131}{}{1. São duas descidas, e cada uma gasta uma Corda.|2. Leve uma de Shady Sands. A outra está lá, no armário marrom do segundo andar.}
+{1132}{}{O chip de água}
+{1133}{}{O chip não está no Refúgio 15. Cidades maiores devem saber de outro.}
+{1134}{}{1. Pergunte a Ian, em Shady Sands, ou a outros viajantes. Eles marcam lugares no mapa.|2. Junktown e o Hub ficam bem ao sul.}
+{1135}{}{O chip de água}
+{1136}{}{O Hub é o maior mercado da região. Alguém lá sabe do chip.}
+{1137}{}{1. Viaje ao Hub, ao sul de Junktown.|2. Procure os Comerciantes de Água.}
+{1138}{}{O chip de água}
+{1139}{}{Necropolis ainda tem água limpa. Deve haver um chip funcionando lá.}
+{1140}{}{1. Viaje a Necropolis, a leste do Hub.|2. Leve Stimpaks e munição: há Supermutantes no galpão de água.|3. O chip está no refúgio embaixo da cidade.}
+{1141}{}{Volte para casa}
+{1142}{}{A Base Militar e o Mestre acabaram.}
+{1143}{}{Volte ao Refúgio 13. O Supervisor espera você na entrada.}
+{1144}{}{Os Supermutantes}
+{1145}{}{Alguém está criando Supermutantes em uma base, bem longe, a noroeste.}
+{1146}{}{1. Procure a Irmandade do Aço, a oeste de Junktown. Eles têm armas e armaduras.|2. Conte ao General Maxson o que você sabe.|3. Viaje à Base Militar, no canto noroeste do mapa.}
+{1147}{}{O Mestre}
+{1148}{}{Quem comanda os mutantes se esconde embaixo de uma igreja.}
+{1149}{}{1. Viaje à Catedral, ao sul do Boneyard.|2. Nos fundos dela há uma passagem para baixo.|3. Laura, lá dentro, conhece o caminho.}
+{1150}{}{O que fazer}
+{1151}{}{Fale com as pessoas. Cada cidade tem quem precise de ajuda.}
+{1152}{}{1. Aperte P para ver suas missões.|2. Visite lugares novos no mapa do mundo.}
+{1153}{}{Leve Tandi para casa}
+{1154}{}{Tandi está com você. O pai dela espera notícias.}
+{1155}{}{Volte a Shady Sands e fale com Aradesh, o líder da vila.}
+{1156}{}{Os escorpiões}
+{1157}{}{Os Escorpiões Radioativos que atacam a vila estão nesta caverna.}
+{1158}{}{1. Lute perto da entrada, com um de cada vez.|2. Se for envenenado, use um Antídoto.|3. Guarde as Caudas de Escorpião.|4. Quando não sobrar nenhum, conte a Aradesh.}
+
+# Dicas que aparecem na hora do problema: título e texto.
+{900}{}{Trancado}
+{901}{}{1. Aperte S e escolha Arrombamento.|2. Clique na porta ou no baú.|3. Falhou? Tente de novo. Se a fechadura emperrar, volte no dia seguinte.|Uma Gazua ajuda. Às vezes também existe uma chave.}
+{902}{}{O elevador quebrado}
+{903}{}{O elevador caiu, mas dá para descer pelo poço com uma Corda. Você não tem nenhuma.|Aperte D para saber onde achar.}
+{904}{}{Companheiro}
+{905}{}{1. Fale com ele para dar ordens.|2. Para dar arma, munição ou Stimpak: NEGOCIAR, ponha só na sua mesa e clique em OFERTA.|3. Ele segue você nos andares e nas viagens.|Cuidado para não acertá-lo nas lutas.}
+{906}{}{Radiação}
+{907}{}{1. Saia logo do lugar radioativo.|2. Tome RadAway ou procure um médico. Ela não some sozinha.|3. Antes de voltar, tome Rad-X.}
+{908}{}{Membro ferido}
+{909}{}{Braço quebrado atrapalha o uso de armas, e perna quebrada deixa você lento.|1. Aperte S, escolha Médico e clique em você.|2. Não deu? Procure um médico na cidade.}
+{910}{}{Está escuro}
+{911}{}{No escuro é mais difícil acertar.|1. Aperte I e ponha a Cápsula Sinalizadora na mão.|2. Clique nela, no painel, para acender.|3. Depois, jogue ou largue no chão.}
+{912}{}{Mochila pesada}
+{913}{}{Você carrega quase tudo o que aguenta.|1. Venda ou troque o que não usa.|2. Dê coisas a um companheiro.|3. Ou guarde em um baú ou armário.}
+{914}{}{E agora?}
+{915}{}{1. Aperte D quando não souber o que fazer.|2. O jogo olha onde você está e o que você tem, e dá uma pista.|3. Não ajudou? Clique em COMO?, e ele conta a solução.}
+{930}{}{O elevador caiu, mas dá para descer com a sua Corda.|1. Segure o clique na parte clara do poço.|2. Desça até o desenho da mochila e solte.|3. Escolha a Corda.|4. Clique no poço para descer.}

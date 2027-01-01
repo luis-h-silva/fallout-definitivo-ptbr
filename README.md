@@ -53,6 +53,7 @@ Para remover, use *Configurações do Windows > Aplicativos* ou o `DESINSTALAR.b
 - CTRL + clique move a pilha inteira ao saquear e negociar.
 - Salva sozinho ao entrar num mapa novo, sem passar por cima dos seus jogos.
 - Guia do jogo para quem está começando (ESC, depois GUIA) e dicas durante a partida, que pausam o jogo e podem ser desligadas.
+- Travou? A tecla D dá uma pista sobre o lugar e a missão, e só conta a solução se você pedir.
 
 **Estabilidade**
 - Mais de dez causas de crash ou travamento corrigidas, listadas no [CHANGELOG](CHANGELOG.md).

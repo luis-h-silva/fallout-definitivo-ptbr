@@ -38,6 +38,7 @@ Partes do motor que são deste mod:
 | `game/intface.cc` | `intface_fix_hand()` põe na mão do personagem a arma escolhida no painel. Sem isso, o ataque à distância não começa e o jogo não avisa. |
 | `plib/gnw/input.cc` | Digitação com acentos. Vale só enquanto um campo está aberto (`gIsTextInput`). |
 | `game/guide.cc` | Guia do jogo e dicas. Os textos ficam em `MODPTBR.MSG` (600 a 813), e o que já foi mostrado, em `TIPS_SEEN` no `fallout-ptbr.ini`. A dica pausa o jogo e não pode aparecer com outra janela aberta. |
+| `game/hints.cc` | Tecla D, "e agora?". Cada pista tem uma condição e três textos em `MODPTBR.MSG` (1000 + 3 × número): título, pista e solução. Vale a primeira da lista que servir. Antes de escrever uma, confira no roteiro do jogo que valor a missão recebe de verdade: várias nunca são marcadas. |
 | `selftest.cc` | Robô de teste. Só entra na compilação com `-DSELFTEST=ON`. |
 
 ## Comandos

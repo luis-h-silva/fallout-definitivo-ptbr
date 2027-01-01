@@ -83,6 +83,8 @@ Conforto
  - F6 salva rápido, F7 carrega rápido (já existiam no original).
  - Guia do jogo para quem está começando: ESC, depois GUIA (ou tecla G no
    mesmo menu).
+ - Tecla D: dá uma pista sobre o lugar e a missão. A solução só aparece se
+   você pedir, no botão COMO?.
  - Dicas durante a partida. O jogo pausa enquanto a dica está na tela. Para
    desligar: botão SEM DICAS, ou Dicas durante o jogo nos ajustes do mod.
 

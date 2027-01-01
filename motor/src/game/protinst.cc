@@ -10,6 +10,7 @@
 #include "game/display.h"
 #include "game/game.h"
 #include "game/gsound.h"
+#include "game/guide.h"
 #include "game/intface.h"
 #include "game/item.h"
 #include "game/map.h"
@@ -1185,6 +1186,10 @@ int obj_use(Object* a1, Object* a2)
         return obj_use_door(a1, a2, 0);
     }
 
+    if (a1 == obj_dude && a2->pid == PROTO_ID_ELEVATOR_SHAFT) {
+        guide_note(GUIDE_NOTE_SHAFT);
+    }
+
     if (obj_sid(a2, &sid) != -1) {
         scr_set_objs(sid, a1, a2);
         exec_script_proc(sid, SCRIPT_PROC_USE);
@@ -1319,6 +1324,7 @@ int obj_use_door(Object* a1, Object* a2, int a3)
     if (obj_is_locked(a2)) {
         const char* sfx = gsnd_build_open_sfx_name(a2, SCENERY_SOUND_EFFECT_LOCKED);
         gsound_play_sfx_file(sfx);
+        if (a1 == obj_dude) guide_note(GUIDE_NOTE_LOCKED);
     }
 
     if (obj_sid(a2, &sid) != -1) {
@@ -1407,6 +1413,8 @@ int obj_use_container(Object* critter, Object* item)
         gsound_play_sfx_file(sfx);
 
         if (critter == obj_dude) {
+            guide_note(GUIDE_NOTE_LOCKED);
+
             MessageListItem messageListItem;
             // It is locked.
             messageListItem.num = 487;

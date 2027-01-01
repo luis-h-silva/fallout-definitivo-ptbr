@@ -19,6 +19,7 @@
 #include "game/gmovie.h"
 #include "game/graphlib.h"
 #include "game/gsound.h"
+#include "game/hints.h"
 #include "game/guide.h"
 #include "game/intface.h"
 #include "game/item.h"
@@ -1240,6 +1241,11 @@ int world_map(WorldMapContext ctx)
                 case KEY_UPPERCASE_A:
                 case KEY_LOWERCASE_A:
                     autofollow = !autofollow;
+                    break;
+                case KEY_UPPERCASE_D:
+                case KEY_LOWERCASE_D:
+                    // PT-BR: what now?
+                    hints_ask_on_map(world_win);
                     break;
                 case KEY_CTRL_P:
                 case KEY_ALT_P:

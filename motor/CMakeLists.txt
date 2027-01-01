@@ -128,6 +128,8 @@ target_sources(${EXECUTABLE_NAME} PUBLIC
     "src/game/modopt.cc"
     "src/game/guide.cc"
     "src/game/guide.h"
+    "src/game/hints.cc"
+    "src/game/hints.h"
     "src/game/modopt.h"
     "src/game/mainmenu.h"
     "src/game/map_defs.h"

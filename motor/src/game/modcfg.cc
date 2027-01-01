@@ -88,7 +88,7 @@ void modSettingsLoad()
         readBool(&config, "OTHER_SETTINGS", "HIGHLIGHT", &(s->highlight));
         readBool(&config, "OTHER_SETTINGS", "SKIP_INTRO", &(s->skipIntro));
         readBool(&config, "OTHER_SETTINGS", "TIPS", &(s->tips));
-        readInt(&config, "OTHER_SETTINGS", "TIPS_SEEN", 0, 0xFFFF, &(s->tipsSeen));
+        readInt(&config, "OTHER_SETTINGS", "TIPS_SEEN", 0, 0x7FFFFFFF, &(s->tipsSeen));
         readBool(&config, "OTHER_SETTINGS", "LOG", &(s->log));
     }
 

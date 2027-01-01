@@ -32,6 +32,8 @@
 #include <unordered_set>
 #include <vector>
 
+#include "game/guide.h"
+#include "game/hints.h"
 #include "game/modcfg.h"
 #include "game/actions.h"
 #include "game/anim.h"
@@ -2655,8 +2657,99 @@ static void selftest_memory(int first, int last)
 #endif
 }
 
+static void selftest_tip(int message, bool is_expected, const char* what)
+{
+    bool is_found = guide_find_tip(message) == message;
+    fprintf(stderr, "%s: tip %d, %s\n", is_found == is_expected ? "TIP ok" : "SELFTEST FAIL: tip", message, what);
+}
+
+// Tips for what happens to the player.
+static void selftest_tips()
+{
+    heartbeat = nowMs();
+    setPhase(PHASE_IDLE);
+    if (map_load_idx(MAP_VAULTBUR) == -1) return;
+    boost(true);
+
+    selftest_tip(902, false, "nobody has touched the shaft");
+    for (Object* obj = obj_find_first_at(0); obj != NULL; obj = obj_find_next_at()) {
+        if (obj->pid == PROTO_ID_ELEVATOR_SHAFT) {
+            obj_use(obj_dude, obj);
+            break;
+        }
+    }
+    selftest_tip(902, true, "the shaft without a rope");
+
+    if (map_load_idx(MAP_JUNKKILL) == -1) return;
+    boost(true);
+    selftest_tip(900, false, "nothing is locked");
+    for (Object* obj = obj_find_first(); obj != NULL; obj = obj_find_next()) {
+        if (PID_TYPE(obj->pid) == OBJ_TYPE_SCENERY && obj_is_a_portal(obj) && obj_lock(obj) == 0) {
+            obj_use_door(obj_dude, obj, 0);
+            break;
+        }
+    }
+    selftest_tip(900, true, "a locked door");
+
+    int rads = critter_get_rads(obj_dude);
+    critter_adjust_rads(obj_dude, -rads);
+    selftest_tip(906, false, "no radiation");
+    critter_adjust_rads(obj_dude, 50);
+    selftest_tip(906, true, "radiation");
+    critter_adjust_rads(obj_dude, -50);
+
+    int results = obj_dude->data.critter.combat.results;
+    obj_dude->data.critter.combat.results &= ~(DAM_CRIP | DAM_BLIND);
+    selftest_tip(908, false, "nothing is broken");
+    obj_dude->data.critter.combat.results |= DAM_CRIP_LEG_LEFT;
+    selftest_tip(908, true, "a broken leg");
+    obj_dude->data.critter.combat.results = results;
+
+    Object* item;
+    if (obj_pid_new(&item, PROTO_ID_POWER_ARMOR) == 0) {
+        obj_disconnect(item, NULL);
+        item_add_force(obj_dude, item, 20);
+        selftest_tip(912, true, "too many things");
+        item_remove_mult(obj_dude, item, 20);
+        obj_erase_object(item, NULL);
+    }
+}
+
+// Every hint has its texts, they fit in the card, and every map has something to
+// tell.
+static void selftest_hints(int first, int last)
+{
+    for (int index = 0; index < hints_count(); index++) {
+        for (int part = 0; part < 3; part++) {
+            char text[512];
+            if (guide_get_text(hints_message(index) + part, text, sizeof(text)) == NULL || strlen(text) > 260) {
+                fprintf(stderr, "SELFTEST FAIL: hint %d has no text or it is too long\n", hints_message(index) + part);
+            }
+        }
+    }
+
+    for (int map = first; map <= last; map++) {
+        heartbeat = nowMs();
+        setPhase(PHASE_IDLE);
+        if (map_load_idx(map) == -1) continue;
+        boost(true);
+        fprintf(stderr, "HINT map %d %s: here %d, quest %d\n", map, map_get_short_name(map), hints_find_local(), hints_find_main());
+        if (hints_find_main() == -1) fprintf(stderr, "SELFTEST FAIL: nothing to tell on map %d\n", map);
+        setPhase(PHASE_COMBAT);
+        frames(5);
+        hints_ask();
+    }
+
+    selftest_tips();
+}
+
 static void selftest_tour(const char* kind, int first, int last)
 {
+    if (strcmp(kind, "hints") == 0) {
+        selftest_hints(first, last);
+        return;
+    }
+
     if (strcmp(kind, "memory") == 0) {
         selftest_memory(first, last);
         return;

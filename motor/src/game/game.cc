@@ -22,6 +22,7 @@
 #include "game/gmouse.h"
 #include "game/gmovie.h"
 #include "game/gsound.h"
+#include "game/hints.h"
 #include "game/intface.h"
 #include "game/inventry.h"
 #include "game/item.h"
@@ -673,6 +674,14 @@ int game_handle_input(int eventCode, bool isInCombatMode)
                 gmouse_set_cursor(MOUSE_CURSOR_USE_CROSSHAIR);
                 gmouse_3d_set_mode(mode);
             }
+        }
+        break;
+    case KEY_UPPERCASE_D:
+    case KEY_LOWERCASE_D:
+        // PT-BR: what now?
+        if (intface_is_enabled()) {
+            gsound_play_sfx_file("ib1p1xx1");
+            hints_ask();
         }
         break;
     case KEY_UPPERCASE_Z:

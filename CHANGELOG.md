@@ -5,6 +5,8 @@
 ### Guia e dicas
 - Guia do jogo com seis páginas: primeiros passos, botões e teclas, luta, personagem, viagem e o que o mod acrescenta. Fica no menu do ESC, nas opções do mod e no convite que aparece em jogo novo.
 - Dicas durante a partida, no papel com o desenho do Vault Boy do próprio jogo. Cada uma aparece uma vez, na primeira hora em que serve: item no chão, luta, nível novo, vida baixa e outras.
+- Tecla D: "e agora?". O jogo olha onde você está, as missões e a mochila, e dá uma pista curta. Se não bastar, o botão COMO? conta a solução, e MISSÃO mostra o próximo passo da história principal. São 53 pistas, conferidas uma a uma nos roteiros do jogo. Funciona também no mapa do mundo.
+- Oito dicas novas abrem sozinhas, uma vez cada: porta trancada, poço do elevador, primeiro companheiro, radiação, membro quebrado, lugar escuro, mochila pesada e a própria tecla D.
 - As dicas dizem o que fazer passo a passo, com a tecla certa, e a parte do painel de que elas falam pisca: o inventário, a arma, os pontos de ação ou a ficha.
 - No mapa do mundo, uma dica explica como viajar, outra aparece quando você chega a um lugar e outra no desenho da cidade. O triângulo verde pisca, porque é nele que se clica para entrar, e o jogo original não conta isso.
 - Na primeira troca, uma dica mostra como negociar, e as duas mesas piscam. OFERTA com as mesas vazias não respondia nada; agora o jogo diz o que falta.

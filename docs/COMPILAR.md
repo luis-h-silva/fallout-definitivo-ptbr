@@ -72,6 +72,7 @@ O intervalo precisa ser no formato `0-65`. Com outro formato ele para na hora, c
 | `SELFTEST_TOUR=beds` | Acerta o relógio para a noite em cada mapa e mostra quem anda até a cama e quem aparece lá. |
 | `SELFTEST_TOUR=fixes` | Confere algumas correções dos roteiros funcionando: Jarvis, Destroçador e as fechaduras com falha crítica. |
 | `SELFTEST_TOUR=story` | Joga a história principal até o final, salvando e carregando no caminho. Com `SELFTEST_MAPS=1-65`, a Catedral vem antes da Base Militar. |
+| `SELFTEST_TOUR=hints` | Confere os textos da tecla D e pede uma pista em cada mapa. |
 | `SELFTEST_TOUR=memory` | Repete mapas, conversas e salvamentos oito vezes e mostra a memória em uso depois de cada volta. |
 | `SELFTEST_TOUR=load` | Carrega o salvamento automático que já está na pasta. |
 | `SELFTEST_IN=2` | Joga com essa inteligência. |

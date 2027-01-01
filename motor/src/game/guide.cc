@@ -26,6 +26,7 @@
 #include "game/modcfg.h"
 #include "game/object.h"
 #include "game/options.h"
+#include "game/party.h"
 #include "game/proto_types.h"
 #include "game/stat.h"
 #include "game/tile.h"
@@ -101,6 +102,9 @@ namespace fallout {
 #define GUIDE_MESSAGE_BUTTON_NO_TIPS 662
 #define GUIDE_MESSAGE_TIPS_ARE_OFF 663
 #define GUIDE_MESSAGE_TEXT 700
+// Title and text of later tips.
+#define GUIDE_MESSAGE_LATER_TIPS 900
+#define GUIDE_MESSAGE_SHAFT_ROPE 930
 #define GUIDE_MESSAGES_PER_PAGE 20
 
 // The order is the priority. Shown ones are bits of `TIPS_SEEN`, so do not
@@ -121,6 +125,14 @@ typedef enum GuideTip {
     GUIDE_TIP_TOWN_MAP,
     GUIDE_TIP_QUESTIONS,
     GUIDE_TIP_BARTER,
+    GUIDE_TIP_LOCK,
+    GUIDE_TIP_SHAFT,
+    GUIDE_TIP_COMPANION,
+    GUIDE_TIP_RADIATION,
+    GUIDE_TIP_CRIPPLED,
+    GUIDE_TIP_DARK,
+    GUIDE_TIP_HEAVY,
+    GUIDE_TIP_ASK,
     GUIDE_TIP_COUNT,
 } GuideTip;
 
@@ -132,6 +144,19 @@ typedef enum GuideFrm {
 } GuideFrm;
 
 static MessageList guide_message_file;
+
+// Things which have just happened, bits of `GuideNote`.
+static int notes = 0;
+
+// A card with any text.
+typedef struct GuideCard {
+    const char* title;
+    const char* text;
+    int picture;
+    // Message of the button which shows the next card, or -1.
+    int more;
+    int marks;
+} GuideCard;
 
 // When the last tip was closed.
 static unsigned int tip_time = 0;
@@ -248,6 +273,24 @@ static bool is_tip_needed(int tip)
             && intface_get_current_item(&item) == 0
             && item != NULL
             && item_get_type(item) == ITEM_TYPE_WEAPON;
+    case GUIDE_TIP_LOCK:
+        return !in_combat && (notes & GUIDE_NOTE_LOCKED) != 0;
+    case GUIDE_TIP_SHAFT:
+        return !in_combat && (notes & GUIDE_NOTE_SHAFT) != 0;
+    case GUIDE_TIP_COMPANION:
+        return !in_combat && getPartyMemberCount() > 1;
+    case GUIDE_TIP_RADIATION:
+        return !in_combat && critter_get_rads(obj_dude) >= 10;
+    case GUIDE_TIP_CRIPPLED:
+        return !in_combat && (obj_dude->data.critter.combat.results & (DAM_CRIP | DAM_BLIND)) != 0;
+    case GUIDE_TIP_DARK:
+        return !in_combat
+            && inven_pid_quantity_carried(obj_dude, PROTO_ID_FLARE) > 0
+            && obj_get_visible_light(obj_dude) < 65536 * 2 / 5;
+    case GUIDE_TIP_HEAVY:
+        return !in_combat && item_total_weight(obj_dude) * 10 > stat_level(obj_dude, STAT_CARRY_WEIGHT) * 9;
+    case GUIDE_TIP_ASK:
+        return !in_combat && walk_time != 0 && elapsed_time(walk_time) > 150000;
     }
     return false;
 }
@@ -278,8 +321,23 @@ static int get_tip_marks(int tip)
     return 0;
 }
 
+static int get_tip_title(int tip)
+{
+    if (tip >= GUIDE_TIP_LOCK) {
+        return GUIDE_MESSAGE_LATER_TIPS + (tip - GUIDE_TIP_LOCK) * 2;
+    }
+    return tip < 10 ? GUIDE_MESSAGE_TIP + tip : GUIDE_MESSAGE_MORE_TIPS + tip - 10;
+}
+
 static int get_tip_message(int tip)
 {
+    if (tip >= GUIDE_TIP_LOCK) {
+        if (tip == GUIDE_TIP_SHAFT && inven_pid_quantity_carried(obj_dude, PROTO_ID_ROPE) > 0) {
+            return GUIDE_MESSAGE_SHAFT_ROPE;
+        }
+        return get_tip_title(tip) + 1;
+    }
+
     switch (tip) {
     case GUIDE_TIP_WOUNDED:
         if (!has_stimpak()) {
@@ -418,7 +476,7 @@ static int draw_card_text(unsigned char* dest, int pitch, const char* message, i
 // it's cut from the window with perks.
 //
 // Returns window or -1.
-static int open_card(int tip)
+static int open_card(int tip, const GuideCard* card)
 {
     // skilldex.lst
     static const int pictures[GUIDE_TIP_COUNT] = {
@@ -437,11 +495,22 @@ static int open_card(int tip)
         117, // scout.frm
         42, // speech.frm
         43, // barter.frm
+        37, // lockpick.frm
+        113, // explorer.frm
+        82, // presence.frm
+        12, // radiated.frm
+        35, // doctor.frm
+        81, // nightviz.frm
+        20, // carryamt.frm
+        106, // speaker.frm
     };
 
     char title[64];
     char text[512];
-    if (get_text(tip < 10 ? GUIDE_MESSAGE_TIP + tip : GUIDE_MESSAGE_MORE_TIPS + tip - 10, title, sizeof(title)) == NULL
+    if (card != NULL) {
+        snprintf(title, sizeof(title), "%s", card->title);
+        snprintf(text, sizeof(text), "%s", card->text);
+    } else if (get_text(get_tip_title(tip), title, sizeof(title)) == NULL
         || get_text(get_tip_message(tip), text, sizeof(text)) == NULL) {
         return -1;
     }
@@ -459,7 +528,7 @@ static int open_card(int tip)
     CacheEntry* picture_handle;
     int picture_width;
     int picture_height;
-    unsigned char* picture = art_lock(art_id(OBJ_TYPE_SKILLDEX, pictures[tip], 0, 0, 0), &picture_handle, &picture_width, &picture_height);
+    unsigned char* picture = art_lock(art_id(OBJ_TYPE_SKILLDEX, card != NULL ? card->picture : pictures[tip], 0, 0, 0), &picture_handle, &picture_width, &picture_height);
     if (picture != NULL
         && frame_width == GUIDE_CARD_FRAME_WIDTH
         && frame_height == GUIDE_CARD_FRAME_HEIGHT
@@ -568,7 +637,7 @@ static void draw_button_place(unsigned char* dest, int pitch, int width, int hei
 }
 
 // Shows the card and waits, returns message of the chosen button.
-static int show_card(int tip)
+static int show_card(int tip, const GuideCard* card = NULL)
 {
     static const int graphic_ids[3] = {
         8, // lilredup.frm - little red button up
@@ -578,11 +647,18 @@ static int show_card(int tip)
 
     int button_messages[3];
     int buttons_count = 0;
-    if (tip == GUIDE_TIP_NEW_PLAYER) {
-        button_messages[buttons_count++] = GUIDE_MESSAGE_BUTTON_GUIDE;
+    if (card != NULL) {
+        if (card->more != -1) {
+            button_messages[buttons_count++] = card->more;
+        }
+        button_messages[buttons_count++] = GUIDE_MESSAGE_BUTTON_CLOSE;
+    } else {
+        if (tip == GUIDE_TIP_NEW_PLAYER) {
+            button_messages[buttons_count++] = GUIDE_MESSAGE_BUTTON_GUIDE;
+        }
+        button_messages[buttons_count++] = GUIDE_MESSAGE_BUTTON_CLOSE;
+        button_messages[buttons_count++] = GUIDE_MESSAGE_BUTTON_NO_TIPS;
     }
-    button_messages[buttons_count++] = GUIDE_MESSAGE_BUTTON_CLOSE;
-    button_messages[buttons_count++] = GUIDE_MESSAGE_BUTTON_NO_TIPS;
 
     CacheEntry* handles[3];
     unsigned char* graphics[3];
@@ -599,12 +675,12 @@ static int show_card(int tip)
 
     if (map_win == -1) {
         Rect areas[INTERFACE_MARKS_COUNT];
-        int areas_count = intface_get_mark_areas(get_tip_marks(tip), areas);
+        int areas_count = intface_get_mark_areas(card != NULL ? card->marks : get_tip_marks(tip), areas);
         marks.assign(areas, areas + areas_count);
     }
 
     int rc = -1;
-    int win = open_card(tip);
+    int win = open_card(tip, card);
     if (win != -1) {
         bool bk_was_enabled = false;
         bool mouse_3d_was_on = false;
@@ -739,6 +815,72 @@ static void show_tip(int tip)
     }
 }
 
+void guide_note(int note)
+{
+    notes |= note;
+}
+
+bool guide_show_card(const char* title, const char* text, int picture, int more)
+{
+    GuideCard card = { title, text, picture, more, 0 };
+    bool is_more = show_card(-1, &card) == more && more != -1;
+    tip_time = get_time();
+    return is_more;
+}
+
+// The same card as a tip, but only when it is asked for.
+static bool repeat_tip(int tip, int picture, int more)
+{
+    char title[64];
+    char text[512];
+    if (get_text(get_tip_title(tip), title, sizeof(title)) == NULL
+        || get_text(get_tip_message(tip), text, sizeof(text)) == NULL) {
+        return more != -1;
+    }
+
+    GuideCard card = { title, text, picture, more, get_tip_marks(tip) };
+    bool is_more = show_card(-1, &card) == more && more != -1;
+    tip_time = get_time();
+    return is_more;
+}
+
+bool guide_tell_urgent()
+{
+    if (isInCombat()) {
+        if (is_tip_needed(GUIDE_TIP_WOUNDED)) {
+            repeat_tip(GUIDE_TIP_WOUNDED, 34, -1);
+        } else if (is_tip_needed(GUIDE_TIP_NO_AMMO)) {
+            repeat_tip(GUIDE_TIP_NO_AMMO, 28, -1);
+        } else if (is_tip_needed(GUIDE_TIP_NO_POINTS)) {
+            repeat_tip(GUIDE_TIP_NO_POINTS, 75, -1);
+        } else {
+            repeat_tip(GUIDE_TIP_TURN, 19, -1);
+        }
+        return true;
+    }
+
+    if (is_tip_needed(GUIDE_TIP_POISON)) {
+        return !repeat_tip(GUIDE_TIP_POISON, 11, GUIDE_MESSAGE_BUTTON_QUEST);
+    }
+
+    if (critter_get_hits(obj_dude) * 5 < stat_level(obj_dude, STAT_MAXIMUM_HIT_POINTS) * 2) {
+        return !repeat_tip(GUIDE_TIP_REST, 25, GUIDE_MESSAGE_BUTTON_QUEST);
+    }
+
+    return false;
+}
+
+void guide_begin_map(int win)
+{
+    marks.clear();
+    map_win = win;
+}
+
+void guide_end_map()
+{
+    map_win = -1;
+}
+
 void guide_tell_new_player()
 {
     if (is_tip_new(GUIDE_TIP_NEW_PLAYER)) {
@@ -818,11 +960,25 @@ void guide_check_tips()
     is_forced = getenv("SELFTEST_TIPS") != NULL;
 #endif
 
+    // What the player has just tried to do cannot wait.
+    static const int notes_tips[] = { GUIDE_TIP_SHAFT, GUIDE_TIP_LOCK };
+    for (int tip : notes_tips) {
+        if (is_tip_new(tip) && is_tip_needed(tip)) {
+            show_tip(tip);
+            return;
+        }
+    }
+
     if (tip_time != 0 && elapsed_time(tip_time) < GUIDE_TIP_PAUSE && !is_forced) {
         return;
     }
 
-    for (int tip = 0; tip < GUIDE_TIP_WORLD_MAP; tip++) {
+    for (int tip = 0; tip < GUIDE_TIP_COUNT; tip++) {
+        // These are told by their screens.
+        if (tip >= GUIDE_TIP_WORLD_MAP && tip <= GUIDE_TIP_BARTER) {
+            continue;
+        }
+
         // Some of them count time, so always ask.
         bool is_needed = is_tip_needed(tip) || is_forced;
         if (is_needed && is_tip_new(tip)) {
@@ -831,6 +987,19 @@ void guide_check_tips()
         }
     }
 }
+
+#ifdef FALLOUT_SELFTEST
+// Returns the message with the title of the tip if it is the time for it.
+int guide_find_tip(int message)
+{
+    for (int tip = 0; tip < GUIDE_TIP_COUNT; tip++) {
+        if (get_tip_title(tip) == message) {
+            return is_tip_needed(tip) ? message : -1;
+        }
+    }
+    return -1;
+}
+#endif
 
 static void draw_text(unsigned char* buf, int x, int y, int width, const char* text, int color)
 {
