@@ -344,4 +344,33 @@ void exportClearAllVariables()
     }
 }
 
+std::vector<ExportedValue> exportGetAllVariables()
+{
+    std::vector<ExportedValue> values;
+    for (int index = 0; index < 1013; index++) {
+        ExternalVariable* exportedVariable = &(varHashTable[index]);
+        if (exportedVariable->name[0] == '\0') continue;
+        ExportedValue exported = { exportedVariable->name, exportedVariable->value, false };
+        exported.isText = (exportedVariable->value.opcode & VALUE_TYPE_MASK) == VALUE_TYPE_STRING;
+        if (exported.isText && exportedVariable->stringValue != NULL) {
+            exported.text = exportedVariable->stringValue;
+        }
+        values.push_back(exported);
+    }
+    return values;
+}
+
+void exportStoreText(const char* identifier, const char* text)
+{
+    ExternalVariable* exportedVariable = findVar(identifier);
+    if (exportedVariable == NULL) return;
+
+    if ((exportedVariable->value.opcode & VALUE_TYPE_MASK) == VALUE_TYPE_STRING && exportedVariable->stringValue != NULL) {
+        myfree(exportedVariable->stringValue, __FILE__, __LINE__);
+    }
+    exportedVariable->value.opcode = VALUE_TYPE_DYNAMIC_STRING;
+    exportedVariable->stringValue = (char*)mymalloc(strlen(text) + 1, __FILE__, __LINE__);
+    strcpy(exportedVariable->stringValue, text);
+}
+
 } // namespace fallout

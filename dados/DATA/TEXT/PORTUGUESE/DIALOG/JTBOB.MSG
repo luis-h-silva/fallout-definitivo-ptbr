@@ -26,7 +26,7 @@
 {125}{}{Por que você deve tanto dinheiro a eles?}
 {126}{}{Quanto dinheiro você deve?}
 {127}{}{Hmmm. Valeu pela informação.}
-{128}{}{Ah, não muito. Uns dois mil. Joguei só quatro ou cinco horas. Bom, talvez um pouco mais. Eles me deram uns pagarés, e não tenho o suficiente aqui para cobrir. Preciso voltar ao Hub e pegar dinheiro. Tenho medo de que me espanquem se eu tentar sair.}
+{128}{}{Ah, não muito. Uns dois mil. Joguei só quatro ou cinco horas. Bom, talvez um pouco mais. Eles me deram uns vales, e não tenho o suficiente aqui para cobrir. Preciso voltar ao Hub e pegar dinheiro. Tenho medo de que me espanquem se eu tentar sair.}
 {129}{}{Por que você deve tanto dinheiro a eles?}
 {130}{}{Para quem do cassino você deve esse dinheiro?}
 {131}{}{Hmmm. Valeu pela informação.}

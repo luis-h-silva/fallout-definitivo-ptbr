@@ -596,7 +596,7 @@
 {18808}{}{Chip de Água}
 {18809}{}{Nicole}
 {18810}{}{O Boneyard}
-{18900}{}{Uma cidade pequena ao sul. São boa gente, embora um pouco paranoicos. Alguns deles trabalham conosco de vez em quando.}
+{18900}{}{Uma cidade pequena ao sul. São gente boa, embora um pouco paranoicos. Alguns deles trabalham conosco de vez em quando.}
 {18901}{}{Somos os Seguidores do Apocalipse. É nosso dever trazer de novo paz e conhecimento ao mundo e garantir que as armas de guerra nunca mais marquem a terra.}
 {18902}{}{A Catedral é um grande edifício ao sul do Boneyard. A Prole é um culto que adora um deus sombrio e maligno. Precisam ser detidos antes que espalhem a religião deles pela violência.}
 {18903}{}{Consanguíneos e chacais. Atacam tudo que veem pela frente que não seja parente deles. Moram a oeste daqui, numa fortaleza cercada de armadilhas.}

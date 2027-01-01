@@ -728,7 +728,9 @@ static void op_destroy_object(Program* program)
 static void op_display_msg(Program* program)
 {
     char* string = programStackPopString(program);
-    display_print(string);
+    if (string[0] != '\0') {
+        display_print(string);
+    }
 
     bool showScriptMessages = false;
     configGetBool(&game_config, GAME_CONFIG_DEBUG_KEY, GAME_CONFIG_SHOW_SCRIPT_MESSAGES_KEY, &showScriptMessages);
@@ -3224,6 +3226,10 @@ static void op_giq_option(Program* program)
         }
     } else {
         if (intelligence < iq) {
+            // PT-BR: characters who can barely speak have their own answers.
+            if (intelligence > 3 && proc.opcode == VALUE_TYPE_INT && msg.opcode == VALUE_TYPE_INT) {
+                gDialogRememberOption(iq, messageListId, msg.integerValue, proc.integerValue, reaction);
+            }
             program->flags &= ~PROGRAM_FLAG_0x20;
             return;
         }

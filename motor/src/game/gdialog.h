@@ -35,6 +35,7 @@ int gDialogStart();
 int gDialogSayMessage();
 int gDialogOption(int messageListId, int messageId, const char* proc, int reaction);
 int gDialogOptionStr(int messageListId, const char* text, const char* proc, int reaction);
+void gDialogRememberOption(int intelligence, int messageListId, int messageId, int proc, int reaction);
 int gDialogOptionProc(int messageListId, int messageId, int proc, int reaction);
 int gDialogOptionProcStr(int messageListId, const char* text, int proc, int reaction);
 int gDialogReply(Program* program, int messageListId, int messageId);

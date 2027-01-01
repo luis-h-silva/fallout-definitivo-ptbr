@@ -175,6 +175,10 @@ typedef struct Program {
     bool exited;
     ProgramStack* stackValues;
     ProgramStack* returnStackValues;
+
+    // PT-BR: address of the procedure which runs when the script is loaded. Not zero
+    // when it goes on from a saved game, and has to be left out.
+    int startToSkip;
 } Program;
 
 typedef char*(InterpretMangleFunc)(char* fileName);
@@ -189,6 +193,7 @@ int interpretOutput(const char* format, ...);
 void interpretError(const char* format, ...);
 void interpretFreeProgram(Program* program);
 Program* allocateProgram(const char* path);
+int interpretGetProcedureAddress(Program* program, int procedureIndex);
 char* interpretGetString(Program* program, opcode_t opcode, int offset);
 char* interpretGetName(Program* program, int offset);
 int interpretAddString(Program* program, char* string);

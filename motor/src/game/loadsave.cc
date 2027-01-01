@@ -31,6 +31,7 @@
 #include "game/queue.h"
 #include "game/roll.h"
 #include "game/scripts.h"
+#include "game/scrstate.h"
 #include "game/skill.h"
 #include "game/stat.h"
 #include "game/tile.h"
@@ -217,7 +218,7 @@ static SaveGameHandler* master_save_list[LOAD_SAVE_HANDLER_COUNT] = {
     skill_use_slot_save,
     partyMemberSave,
     intface_save,
-    DummyFunc,
+    script_state_save,
 };
 
 // 0x5059FC
@@ -1712,6 +1713,8 @@ static int LoadSlot(int slot)
 
     debug_printf("LOADSAVE: Load file header size read: %d bytes.\n", db_ftell(flptr) - pos);
 
+    script_state_prepare(flptr);
+
     for (int index = 0; index < LOAD_SAVE_HANDLER_COUNT; index += 1) {
         long pos = db_ftell(flptr);
         LoadGameHandler* handler = master_load_list[index];
@@ -1720,6 +1723,7 @@ static int LoadSlot(int slot)
             int v12 = db_ftell(flptr);
             debug_printf("LOADSAVE: Load function #%d data size read: %d bytes.\n", index, db_ftell(flptr) - pos);
             db_fclose(flptr);
+            script_state_cancel();
             game_reset();
             loadingGame = 0;
             return -1;
@@ -2395,6 +2399,10 @@ static int PrepLoad(DB_FILE* stream)
 // 0x471474
 static int EndLoad(DB_FILE* stream)
 {
+    if (script_state_is_resuming()) {
+        script_state_resume();
+        scr_exec_map_update_scripts();
+    }
     PlayCityMapMusic();
     critter_pc_set_name(LSData[slot_cursor].characterName);
     intface_redraw();

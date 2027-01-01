@@ -50,7 +50,7 @@
 {149}{}{Quero que você me leve até os seus superiores.}
 {150}{}{Nada, só estou de passagem.}
 {151}{}{Voltei para chutar a sua bunda.}
-{152}{Harry_20}{Hã..Tá. Então circular.}
+{152}{Harry_20}{Hã... Tá. Então circular.}
 {153}{Harry_21}{Ei, você normal! Você vir com Harry!}
 {154}{Harry_22}{Hmm...Tá. Levar você pro Tene.}
 {155}{Harry_23}{Hmmm...sim. Você normal primário. O Tene ficar feliz. Levar embora, levar embora.}

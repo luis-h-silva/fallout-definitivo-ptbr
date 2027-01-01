@@ -1,10 +1,12 @@
 #include "game/scripts.h"
+#include "game/scrstate.h"
 
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 #include <time.h>
 
+#include <algorithm>
 #include <vector>
 
 #include "game/actions.h"
@@ -1151,10 +1153,17 @@ int exec_script_proc(int sid, int action)
 
     if (programLoaded) {
         scr_build_lookup_table(script);
+
+        // PT-BR: this script goes on from where it was in the saved game.
+        if (script_state_has(sid, script->scr_script_idx)) {
+            program->startToSkip = interpretGetProcedureAddress(program, 1);
+        }
+
         runProgram(program);
         interpretSetCPUBurstSize(5000);
         updatePrograms();
         interpretSetCPUBurstSize(10);
+        if (scr_ptr(sid, &script) != -1 && script->program == program) program->startToSkip = 0;
     } else {
         executeProcedure(program, proc);
     }
@@ -1706,91 +1715,39 @@ static int scr_write_ScriptNode(ScriptListExtent* a1, DB_FILE* stream)
 // 0x493904
 int scr_save(DB_FILE* stream)
 {
+    // PT-BR: written again. Scripts which are not saved here (the ones of companions,
+    // and of everything that they and the player carry) were moved to the end of the
+    // list and then counted wrong when there were more than 16 of them, and the saved
+    // game could not be loaded anymore. Now only the others are written, and the list
+    // stays as it is.
     for (int scriptType = 0; scriptType < SCRIPT_TYPE_COUNT; scriptType++) {
-        ScriptList* scriptList = &(scriptlists[scriptType]);
-
-        int scriptCount = scriptList->length * SCRIPT_LIST_EXTENT_SIZE;
-        if (scriptList->tail != NULL) {
-            scriptCount += scriptList->tail->length - SCRIPT_LIST_EXTENT_SIZE;
-        }
-
-        ScriptListExtent* scriptExtent = scriptList->head;
-        ScriptListExtent* lastScriptExtent = NULL;
-        while (scriptExtent != NULL) {
-            for (int index = 0; index < scriptExtent->length; index++) {
-                Script* script = &(scriptExtent->scripts[index]);
-
-                lastScriptExtent = scriptList->tail;
-                if ((script->scr_flags & SCRIPT_FLAG_0x08) != 0) {
-                    scriptCount--;
-
-                    int backwardsIndex = lastScriptExtent->length - 1;
-                    if (lastScriptExtent == scriptExtent && backwardsIndex <= index) {
-                        break;
-                    }
-
-                    while (lastScriptExtent != scriptExtent || backwardsIndex > index) {
-                        Script* backwardsScript = &(lastScriptExtent->scripts[backwardsIndex]);
-                        if ((backwardsScript->scr_flags & SCRIPT_FLAG_0x08) == 0) {
-                            break;
-                        }
-
-                        backwardsIndex--;
-
-                        if (backwardsIndex < 0) {
-                            ScriptListExtent* previousScriptExtent = scriptList->head;
-                            while (previousScriptExtent->next != lastScriptExtent) {
-                                previousScriptExtent = previousScriptExtent->next;
-                            }
-
-                            lastScriptExtent = previousScriptExtent;
-                            backwardsIndex = lastScriptExtent->length - 1;
-                        }
-                    }
-
-                    if (lastScriptExtent != scriptExtent || backwardsIndex > index) {
-                        Script temp;
-                        memcpy(&temp, script, sizeof(Script));
-                        memcpy(script, &(lastScriptExtent->scripts[backwardsIndex]), sizeof(Script));
-                        memcpy(&(lastScriptExtent->scripts[backwardsIndex]), &temp, sizeof(Script));
-
-                        scriptCount++;
-                    }
+        std::vector<Script*> scripts;
+        for (ScriptListExtent* extent = scriptlists[scriptType].head; extent != NULL; extent = extent->next) {
+            for (int index = 0; index < extent->length; index++) {
+                if ((extent->scripts[index].scr_flags & SCRIPT_FLAG_0x08) == 0) {
+                    scripts.push_back(&(extent->scripts[index]));
                 }
             }
-            scriptExtent = scriptExtent->next;
         }
 
-        if (db_fwriteInt(stream, scriptCount) == -1) {
+        if (db_fwriteInt(stream, (int)scripts.size()) == -1) {
             return -1;
         }
 
-        if (scriptCount > 0) {
-            ScriptListExtent* scriptExtent = scriptList->head;
-            while (scriptExtent != lastScriptExtent) {
-                if (scr_write_ScriptNode(scriptExtent, stream) == -1) {
-                    return -1;
+        for (size_t start = 0; start < scripts.size(); start += SCRIPT_LIST_EXTENT_SIZE) {
+            ScriptListExtent extent;
+            memset(&extent, 0, sizeof(extent));
+            extent.length = (int)std::min(scripts.size() - start, (size_t)SCRIPT_LIST_EXTENT_SIZE);
+            for (int index = 0; index < SCRIPT_LIST_EXTENT_SIZE; index++) {
+                if (index < extent.length) {
+                    extent.scripts[index] = *(scripts[start + index]);
+                } else {
+                    // The place is written even when it is not in use.
+                    extent.scripts[index].scr_id = -1;
                 }
-                scriptExtent = scriptExtent->next;
             }
-
-            if (lastScriptExtent != NULL) {
-                int index;
-                for (index = 0; index < lastScriptExtent->length; index++) {
-                    Script* script = &(lastScriptExtent->scripts[index]);
-                    if ((script->scr_flags & SCRIPT_FLAG_0x08) != 0) {
-                        break;
-                    }
-                }
-
-                if (index > 0) {
-                    int length = lastScriptExtent->length;
-                    lastScriptExtent->length = index;
-                    if (scr_write_ScriptNode(lastScriptExtent, stream) == -1) {
-                        return -1;
-                    }
-                    lastScriptExtent->length = length;
-                }
+            if (scr_write_ScriptNode(&extent, stream) == -1) {
+                return -1;
             }
         }
     }
@@ -2470,6 +2427,10 @@ void scr_exec_map_enter_scripts()
 // 0x494A70
 void scr_exec_map_update_scripts()
 {
+    // PT-BR: they still have no memory of what was going on in the saved game. They
+    // are called again in the end.
+    if (script_state_is_resuming()) return;
+
     int script_type;
     ScriptListExtent* script_list_extent;
     int script_index;
@@ -2602,6 +2563,34 @@ char* scr_get_msg_str_speech(int messageListId, int messageId, int a3)
     return messageListItem.text;
 }
 
+// PT-BR: seven scripts use more variables than what the list of scripts says. The
+// last ones were the first ones of somebody else, or nothing at all when the list says
+// zero. Here the script gets a bigger place, with what it already had.
+static void scr_fit_local_var(Script* script, int variable)
+{
+    if (variable < script->scr_num_local_vars || variable < 0 || variable >= 100) return;
+
+    int count = script->scr_num_local_vars;
+    int offset = map_malloc_local_var(variable + 1);
+    if (script->scr_local_var_offset != -1) {
+        for (int index = 0; index < count; index++) {
+            ProgramValue value;
+            if (map_get_local_var(script->scr_local_var_offset + index, value) == 0) {
+                map_set_local_var(offset + index, value);
+            }
+        }
+
+        // What comes after the old place moves back.
+        if (count > 0) {
+            scr_remove_local_vars(script);
+            offset -= count;
+        }
+    }
+
+    script->scr_local_var_offset = offset;
+    script->scr_num_local_vars = variable + 1;
+}
+
 // 0x494EA4
 int scr_get_local_var(int sid, int variable, ProgramValue& value)
 {
@@ -2624,6 +2613,8 @@ int scr_get_local_var(int sid, int variable, ProgramValue& value)
         // NOTE: Uninline.
         scr_find_str_run_info(script->scr_script_idx, &(script->run_info_flags), sid);
     }
+
+    scr_fit_local_var(script, variable);
 
     if (script->scr_num_local_vars > 0) {
         if (script->scr_local_var_offset == -1) {
@@ -2653,6 +2644,8 @@ int scr_set_local_var(int sid, int variable, ProgramValue& value)
         // NOTE: Uninline.
         scr_find_str_run_info(script->scr_script_idx, &(script->run_info_flags), sid);
     }
+
+    scr_fit_local_var(script, variable);
 
     if (script->scr_num_local_vars <= 0) {
         return -1;
@@ -2788,5 +2781,18 @@ void scripts_selftest_check()
     }
 }
 #endif
+
+std::vector<Script*> scr_get_all()
+{
+    std::vector<Script*> scripts;
+    for (int type = 0; type < SCRIPT_TYPE_COUNT; type++) {
+        for (ScriptListExtent* extent = scriptlists[type].head; extent != NULL; extent = extent->next) {
+            for (int index = 0; index < extent->length; index++) {
+                scripts.push_back(&(extent->scripts[index]));
+            }
+        }
+    }
+    return scripts;
+}
 
 } // namespace fallout

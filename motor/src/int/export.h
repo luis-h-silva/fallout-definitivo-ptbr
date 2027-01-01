@@ -1,6 +1,9 @@
 #ifndef FALLOUT_INT_EXPORT_H_
 #define FALLOUT_INT_EXPORT_H_
 
+#include <string>
+#include <vector>
+
 #include "int/intrpret.h"
 
 namespace fallout {
@@ -13,6 +16,17 @@ void exportClose();
 Program* exportFindProcedure(const char* identifier, int* addressPtr, int* argumentCountPtr);
 int exportExportProcedure(Program* program, const char* identifier, int address, int argumentCount);
 void exportClearAllVariables();
+
+// PT-BR: to save and load the variables which scripts share.
+struct ExportedValue {
+    std::string name;
+    ProgramValue value;
+    bool isText;
+    std::string text;
+};
+
+std::vector<ExportedValue> exportGetAllVariables();
+void exportStoreText(const char* identifier, const char* text);
 
 } // namespace fallout
 

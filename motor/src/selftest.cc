@@ -8,6 +8,8 @@
 
 #include "selftest.h"
 
+#include "platform_compat.h"
+
 #ifndef _WIN32
 #include <pthread.h>
 #endif
@@ -24,6 +26,7 @@
 #include <set>
 #include <string>
 #include <thread>
+#include <unordered_set>
 #include <vector>
 
 #include "game/modcfg.h"
@@ -45,6 +48,7 @@
 #include "game/proto.h"
 #include "game/queue.h"
 #include "game/scripts.h"
+#include "game/scrstate.h"
 #include "game/stat.h"
 #include "game/textobj.h"
 #include "game/tile.h"
@@ -688,6 +692,14 @@ static const ScreenStep* screenSteps(size_t* countPtr)
     return isGame ? gameSteps : menuSteps;
 }
 
+// SELFTEST_PICTURES=1 - keeps what is on the screen at this moment, 20 times.
+void selftest_picture(const char* name)
+{
+    static int count = 0;
+    if (getenv("SELFTEST_PICTURES") == NULL || count >= 20) return;
+    pictureName = std::string(name) + "-" + std::to_string(count++);
+}
+
 // The picture is on the screen in `renderer`, but it was not shown yet.
 void selftest_frame(SDL_Renderer* renderer)
 {
@@ -855,6 +867,8 @@ static void boost(bool smart)
         stat_set_base(obj_dude, stat, smart ? 8 + rnd(3) : 1 + rnd(5));
     }
     critter_adjust_hits(obj_dude, 999);
+    // SELFTEST_IN=4 - conversations of somebody who is not very smart.
+    if (getenv("SELFTEST_IN") != NULL) stat_set_base(obj_dude, STAT_INTELLIGENCE, atoi(getenv("SELFTEST_IN")));
 }
 
 struct Npc {
@@ -1489,6 +1503,52 @@ static std::map<int, int> party_bodies()
     return items;
 }
 
+// Everything a saved game has to bring back.
+static std::vector<std::string> state_now()
+{
+    std::vector<std::string> lines;
+    script_state_describe(lines);
+    for (Object* obj = obj_find_first(); obj != NULL; obj = obj_find_next()) {
+        int type = PID_TYPE(obj->pid);
+        if (type != OBJ_TYPE_CRITTER && type != OBJ_TYPE_ITEM && type != OBJ_TYPE_SCENERY) continue;
+        std::string line = "object " + std::to_string(obj == obj_dude ? 0 : obj->id) + " " + std::to_string(obj->pid);
+        if (type == OBJ_TYPE_CRITTER) {
+            CritterCombatData& combat = obj->data.critter.combat;
+            line += " hp " + std::to_string(obj->data.critter.hp) + " team " + std::to_string(combat.team) + " ai " + std::to_string(combat.aiPacket) + " results " + std::to_string(combat.results);
+        }
+        line += " at " + std::to_string(obj->tile) + " " + std::to_string(obj->elevation) + " hidden " + std::to_string(obj->flags & OBJECT_HIDDEN);
+        if (type != OBJ_TYPE_SCENERY) {
+            std::map<int, int> items;
+            Inventory* inventory = &(obj->data.inventory);
+            for (int index = 0; index < inventory->length; index++) items[inventory->items[index].item->pid] += inventory->items[index].quantity;
+            for (auto& it : items) line += " " + std::to_string(it.second) + "x" + std::to_string(it.first);
+        }
+        lines.push_back(line);
+    }
+    for (int var = 0; var < num_game_global_vars; var++) lines.push_back("gvar " + std::to_string(var) + " = " + std::to_string(game_get_global_var(var)));
+    for (int var = 0; var < num_map_global_vars; var++) lines.push_back("mvar " + std::to_string(var) + " = " + std::to_string(map_global_vars[var]));
+    for (Script* script : scr_get_all()) {
+        for (int var = 0; var < script->scr_num_local_vars && script->scr_local_var_offset >= 0; var++) {
+            lines.push_back("lvar " + std::to_string(SID_TYPE(script->scr_id) == SCRIPT_TYPE_SYSTEM ? 0 : script->scr_id) + " " + std::to_string(var) + " = " + std::to_string(map_local_vars[script->scr_local_var_offset + var]));
+        }
+    }
+    std::sort(lines.begin(), lines.end());
+    return lines;
+}
+
+static int stateChanges = 0;
+
+static void state_compare(const std::vector<std::string>& before, const std::vector<std::string>& after)
+{
+    std::vector<std::string> lost;
+    std::vector<std::string> found;
+    std::set_difference(before.begin(), before.end(), after.begin(), after.end(), std::back_inserter(lost));
+    std::set_difference(after.begin(), after.end(), before.begin(), before.end(), std::back_inserter(found));
+    for (const std::string& line : lost) fprintf(stderr, "STATE - %s, %s\n", line.c_str(), where);
+    for (const std::string& line : found) fprintf(stderr, "STATE + %s, %s\n", line.c_str(), where);
+    stateChanges += (int)std::max(lost.size(), found.size());
+}
+
 static void party_save_and_load(const char* when, bool isLoading)
 {
     std::map<int, std::map<int, int>> items;
@@ -1931,6 +1991,38 @@ static void window_empty(Object* owner)
     }
 }
 
+// The player carries one of each item of the game, saves and loads.
+static void selftest_carry_everything()
+{
+    snprintf(where, sizeof(where), "one of each item");
+    setPhase(PHASE_IDLE);
+    if (map_load_idx(MAP_SHADYW) == -1) return;
+    window_empty(obj_dude);
+    int scripts = 0;
+    for (int pid = 1; pid < proto_max_id(OBJ_TYPE_ITEM); pid++) {
+        Object* item;
+        if (obj_pid_new(&item, pid) != 0) continue;
+        if (item_inv_fid(item) == -1) {
+            obj_erase_object(item, NULL);
+            continue;
+        }
+        obj_disconnect(item, NULL);
+        if (item_add_force(obj_dude, item, 1) != 0) {
+            obj_erase_object(item, NULL);
+            continue;
+        }
+        scripts += item->sid != -1 ? 1 : 0;
+    }
+
+    int count = obj_dude->data.inventory.length;
+    std::vector<std::string> before = state_now();
+    int result = AutoSaveGame() == 1 ? selftest_load_autosave() : -2;
+    fprintf(stderr, "%s everything: %d items, %d with a script, result %d\n", result == -1 || result == -2 ? "SELFTEST FAIL:" : "CARRY", count, scripts, result);
+    if (result != -1 && result != -2) state_compare(before, state_now());
+    fprintf(stderr, "STATE changes %d\n", stateChanges);
+    window_empty(obj_dude);
+}
+
 static void selftest_windows(int first, int last)
 {
     for (int map = first; map <= last; map++) {
@@ -2088,6 +2180,185 @@ static void selftest_texts()
     textPanels.clear();
 }
 
+// Places where the scripts put the player, from a file with "MAP TILE ELEVATION
+// SCRIPT" in each line: has to be free and not a closed hole.
+static void selftest_spots()
+{
+    FILE* stream = fopen("/tmp/spots.txt", "r");
+    if (stream == NULL) return;
+
+    char name[32], script[32];
+    int tile, elevation, count = 0;
+    int current = -1;
+    while (fscanf(stream, "%31s %d %d %31s", name, &tile, &elevation, script) == 4) {
+        int map = map_match_map_name(name);
+        if (map != current) {
+            setPhase(PHASE_IDLE);
+            if (map == -1 || map_load_idx(map) == -1) continue;
+            current = map;
+        }
+        heartbeat = nowMs();
+        count++;
+
+        Object* blocking = obj_blocking_at(obj_dude, tile, elevation);
+        std::vector<int> area = { tile };
+        std::unordered_set<int> seen = { tile };
+        for (size_t index = 0; index < area.size() && area.size() < 400; index++) {
+            for (int rotation = 0; rotation < 6; rotation++) {
+                int next = tile_num_in_direction(area[index], rotation, 1);
+                if (next == area[index] || seen.count(next) != 0) continue;
+                seen.insert(next);
+                Object* wall = obj_blocking_at(obj_dude, next, elevation);
+                if (wall == NULL || PID_TYPE(wall->pid) == OBJ_TYPE_CRITTER || obj_is_a_portal(wall)) area.push_back(next);
+            }
+        }
+        bool isBad = blocking != NULL || area.size() < 30;
+        fprintf(stderr, "%s %s tile %d elev %d from %s: %s, area %d\n", isBad ? "SELFTEST FAIL: spot" : "SPOT", name, tile, elevation, script, blocking != NULL ? object_name(blocking) : "free", (int)area.size());
+    }
+    fclose(stream);
+    fprintf(stderr, "SPOTS %d\n", count);
+}
+
+static ProgramValue& zero_value()
+{
+    static ProgramValue value;
+    value.opcode = VALUE_TYPE_INT;
+    return value;
+}
+
+static Object* find_by_script(const char* name)
+{
+    for (Object* obj = obj_find_first(); obj != NULL; obj = obj_find_next()) {
+        Script* script;
+        if (obj->sid == -1 || scr_ptr(obj->sid, &script) == -1) continue;
+        char scriptName[32] = "";
+        scr_list_str(script->scr_script_idx, scriptName, sizeof(scriptName));
+        size_t length = strlen(name);
+        if (compat_strnicmp(scriptName, name, length) == 0 && (scriptName[length] == '.' || scriptName[length] == '\0')) return obj;
+    }
+    return NULL;
+}
+
+static void fix_check(const char* name, bool isGood)
+{
+    fprintf(stderr, "%s %s\n", isGood ? "FIX ok" : "SELFTEST FAIL: fix", name);
+}
+
+// Some of the corrections of `scrfix.cc` at work.
+static void selftest_fixes()
+{
+    setPhase(PHASE_IDLE);
+
+    // Curing Jarvis is a quest of the Pip-Boy.
+    Object* item;
+    Object* target = NULL;
+    for (int map = 0; map < 66 && target == NULL; map++) {
+        heartbeat = nowMs();
+        if (map_load_idx(map) != -1) target = find_by_script("JARVIS");
+    }
+    if (target != NULL && obj_pid_new(&item, 49) != -1) {
+        obj_disconnect(item, NULL);
+        item_add_force(obj_dude, item, 1);
+        obj_use_item_on(obj_dude, target, item);
+        fix_check("Jarvis", game_get_global_var(GVAR_CURE_JARVIS) == 2);
+    }
+
+    // The death of the Deathclaw.
+    target = NULL;
+    char lair[16] = "DETHCLAW.MAP";
+    if (map_load(lair) != -1) target = find_by_script("DETHCLAW");
+    if (target != NULL) {
+        exec_script_proc(target->sid, SCRIPT_PROC_DESTROY);
+        fix_check("Deathclaw", game_get_global_var(GVAR_KILL_DEATHCLAW) == 2);
+    } else {
+        fix_check("Deathclaw is not there", false);
+    }
+
+    // Locks with critical failures: the script has to survive all of them.
+    static const struct {
+        const char* script;
+        int pid;
+    } doors[] = { { "SETDOOR", 84 }, { "GLOBLDOR", 77 }, { "GLORDDOR", 77 }, { "GLOYLDOR", 77 } };
+    boost(false);
+    // There is no critical failure on the first day of the game.
+    set_game_time(5 * GAME_TIME_TICKS_PER_DAY);
+    for (int map = 0; map < 66; map++) {
+        heartbeat = nowMs();
+        if (map_load_idx(map) == -1) continue;
+        for (auto& door : doors) {
+            target = find_by_script(door.script);
+            if (target == NULL) continue;
+            int broken = 0;
+            for (int attempt = 0; attempt < 400; attempt++) {
+                heartbeat = nowMs();
+                critter_adjust_hits(obj_dude, 999);
+                while (inven_pid_quantity_carried(obj_dude, door.pid) < 3) {
+                    if (obj_pid_new(&item, door.pid) == -1) break;
+                    obj_disconnect(item, NULL);
+                    item_add_force(obj_dude, item, 1);
+                }
+                int before = inven_pid_quantity_carried(obj_dude, door.pid);
+                item = inven_pid_is_carried_ptr(obj_dude, door.pid);
+                if (item != NULL) obj_use_item_on(obj_dude, target, item);
+                if (inven_pid_quantity_carried(obj_dude, door.pid) < before) broken++;
+                Script* script;
+                if (scr_ptr(target->sid, &script) == -1) break;
+                // The lock of Set's door comes after its trap.
+                zero_value().integerValue = strcmp(door.script, "SETDOOR") == 0 ? 1 : 0;
+                map_set_local_var(script->scr_local_var_offset + 0, zero_value());
+                zero_value().integerValue = 0;
+                for (int var = 1; var < 4 && var < script->scr_num_local_vars; var++) map_set_local_var(script->scr_local_var_offset + var, zero_value());
+                obj_lock(target);
+            }
+            Script* script;
+            bool isAlive = scr_ptr(target->sid, &script) != -1 && script->program != NULL && (script->program->flags & PROGRAM_FLAG_0x04) == 0 && broken > 0;
+            fprintf(stderr, "FIX %s map %d: %d broken tools\n", door.script, map, broken);
+            fix_check(door.script, isAlive);
+        }
+    }
+}
+
+// People going to bed: who should walk at night.
+static void selftest_beds(int first, int last)
+{
+    static const int hours[] = { 1858, 1958, 2058, 2158 };
+    for (int map = first; map <= last; map++) {
+        char name[32] = "";
+        if (map_get_name_idx(name, map) == -1) continue;
+        setPhase(PHASE_IDLE);
+        if (map_load_idx(map) == -1) continue;
+        fprintf(stderr, "BEDS %d %s\n", map, name);
+        for (int hour : hours) {
+            int now = 600 * (hour / 100 * 60 + hour % 100);
+            int day = game_time() / GAME_TIME_TICKS_PER_DAY + 1;
+            set_game_time(day * GAME_TIME_TICKS_PER_DAY + now);
+            std::map<Object*, int> before;
+            std::map<Object*, int> steps;
+            std::map<Object*, int> jumps;
+            for (Object* obj = obj_find_first(); obj != NULL; obj = obj_find_next()) {
+                if (PID_TYPE(obj->pid) == OBJ_TYPE_CRITTER && obj != obj_dude && obj->sid != -1) before[obj] = obj->tile;
+            }
+            for (int frame = 0; frame < 900; frame++) {
+                heartbeat = nowMs();
+                frames(1);
+                inc_game_time(8);
+                std::unordered_set<Object*> alive;
+                for (Object* obj = obj_find_first(); obj != NULL; obj = obj_find_next()) alive.insert(obj);
+                for (auto& it : before) {
+                    if (alive.count(it.first) == 0 || it.first->tile == it.second) continue;
+                    if (tile_dist(it.first->tile, it.second) <= 1) steps[it.first]++; else jumps[it.first]++;
+                    it.second = it.first->tile;
+                }
+            }
+            for (auto& it : before) {
+                int walked = steps.count(it.first) ? steps[it.first] : 0;
+                int jumped = jumps.count(it.first) ? jumps[it.first] : 0;
+                if (walked > 3 || jumped > 0) fprintf(stderr, "BED %s %d %s walked %d jumped %d\n", name, hour, object_name(it.first), walked, jumped);
+            }
+        }
+    }
+}
+
 static void selftest_tour(const char* kind, int first, int last)
 {
     // Widths of letters, for tools which work with texts.
@@ -2099,6 +2370,17 @@ static void selftest_tour(const char* kind, int first, int last)
                 fprintf(stderr, "WIDTH %d %d %d\n", font, ch, text_width(text));
             }
         }
+        return;
+    }
+
+    // Loads the automatic save which is already in the folder.
+    if (strcmp(kind, "carry") == 0) {
+        selftest_carry_everything();
+        return;
+    }
+
+    if (strcmp(kind, "load") == 0) {
+        fprintf(stderr, "LOAD %d\n", selftest_load_autosave());
         return;
     }
 
@@ -2116,6 +2398,21 @@ static void selftest_tour(const char* kind, int first, int last)
                 }
             }
         }
+        return;
+    }
+
+    if (strcmp(kind, "spots") == 0) {
+        selftest_spots();
+        return;
+    }
+
+    if (strcmp(kind, "fixes") == 0) {
+        selftest_fixes();
+        return;
+    }
+
+    if (strcmp(kind, "beds") == 0) {
+        selftest_beds(first, last);
         return;
     }
 
@@ -2431,6 +2728,7 @@ int selftest_main()
         snprintf(where, sizeof(where), "map %d %s save/load", map, name);
         setPhase(PHASE_IDLE);
         if (!isInCombat()) {
+            std::vector<std::string> before = state_now();
             if (AutoSaveGame() != 1) {
                 fprintf(stderr, "SELFTEST FAIL save %d %s\n", map, name);
                 failures++;
@@ -2439,6 +2737,7 @@ int selftest_main()
                 failures++;
             } else {
                 saves++;
+                state_compare(before, state_now());
             }
             setPhase(PHASE_UI);
             frames(40);
@@ -2452,6 +2751,7 @@ int selftest_main()
     for (auto& it : linesMissing) {
         fprintf(stderr, "SELFTEST MISSING list %d num %d (%s)\n", it.first.first, it.first.second, it.second.c_str());
     }
+    fprintf(stderr, "STATE changes %d\n", stateChanges);
     fprintf(stderr, "HAND errors %d\n", handErrors);
     fprintf(stderr, "SELFTEST DONE seed %d maps %d failures %d conversations %d saves %d inputs %ld lines %d missing %d\n", seed, tested, failures, conversations, saves, inputs, (int)linesSeen.size(), (int)linesMissing.size());
     fflush(stderr);

@@ -14,6 +14,7 @@ unsigned int selftest_ticks();
 int selftest_input(int keyCode);
 bool selftest_quick_load();
 void selftest_window(bool isOpening, const char* name);
+void selftest_picture(const char* name);
 bool selftest_quick_move();
 bool selftest_shake_mouse();
 int selftest_main();

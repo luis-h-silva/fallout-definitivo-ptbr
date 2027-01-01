@@ -24,7 +24,7 @@
 {123}{}{ horas, mas não encontra o bastante para saciar totalmente a sua sede. Você sofreu  }
 {124}{}{ pontos de dano à saúde.}
 {125}{}{Você consegue evitar a desidratação graças às suas reservas de água.}
-#{12600}{}{Radescorpiões caçam ratos-toupeira entre os muros de uma cidade em ruínas.}
+#{12600}{}{Escorpiões Radioativos caçam ratos-toupeira entre os muros de uma cidade em ruínas.}
 {126}{}{Você topou com uns Escorpiões Radioativos caçando Ratos-Toupeira.}
 {127}{}{Humanoides magros e hostis, de pele esverdeada, se aproximam.}
 {128}{}{Sucata e pedras estão espalhadas por todo lado.}

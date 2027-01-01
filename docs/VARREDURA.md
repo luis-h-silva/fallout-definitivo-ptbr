@@ -16,6 +16,10 @@ O que o robô de teste e a conferência dos textos acharam no jogo todo, com a g
 | Viagens | 150 pelo mapa-múndi, com encontros e entrada nas cidades |
 | Vídeos e finais | 13 vídeos e 60 combinações de final |
 | Telas | 64 telas do menu e do jogo, com foto, letra e velocidade |
+| Salvar e carregar | em cada um dos 66 mapas, o estado de tudo (pessoas, itens, variáveis de missão, memória dos roteiros) comparado antes e depois |
+| Pouca inteligência | as conversas dos 66 mapas com inteligência 2, 4 e 5, além da normal |
+| Roteiros | os 950 do jogo lidos por um programa, à procura de condições impossíveis, respostas que levam ao lugar errado e funções com o tipo errado |
+| Chegada por roteiro | os 207 lugares para onde um roteiro leva o jogador: nenhum é parede ou buraco fechado |
 | Textos | 36.324 linhas, comparadas uma a uma com o inglês |
 
 O robô roda com verificação de memória. Resultado: nenhum crash, nenhum travamento, nenhum texto faltando. Os defeitos abaixo foram corrigidos, e a varredura foi refeita depois.
@@ -51,7 +55,7 @@ O robô roda com verificação de memória. Resultado: nenhum crash, nenhum trav
 | Baixa | Pip-Boy, uma mensagem | Dois-pontos repetidos. |
 | Baixa | Encontros no deserto | Três descrições em inglês. Não vimos o jogo usar nenhuma delas. |
 
-A comparação do motor com o executável original achou mais defeitos, quase todos de regra do jogo. Estão em [DIFERENCAS.md](DIFERENCAS.md).
+A comparação do motor com o executável original achou mais defeitos, quase todos de regra do jogo. A leitura dos roteiros achou os de missões e conversas. Os dois estão em [DIFERENCAS.md](DIFERENCAS.md).
 
 ## Defeitos do jogo original que ficam como estão
 
@@ -81,7 +85,7 @@ Dois erros de numeração do original já vinham corrigidos na tradução: dez f
 
 ## O que esta varredura não garante
 
-- **Missões.** O robô escolhe respostas ao acaso. Ele prova que a conversa não trava e que todo texto existe, mas não que cada missão termina como deveria.
+- **Missões.** O robô escolhe respostas ao acaso. Ele prova que a conversa não trava e que todo texto existe, mas não que cada missão termina como deveria. Os roteiros foram conferidos por leitura, e nenhum robô jogou a história do começo ao fim.
 - **Placa de vídeo e som de verdade.** Os testes usam processador e som simulado.
 - **Tradução boa.** Texto em inglês, faltando ou cortado é achado. Frase estranha, só lendo.
 

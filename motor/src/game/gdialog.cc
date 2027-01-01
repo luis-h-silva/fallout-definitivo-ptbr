@@ -2,6 +2,7 @@
 
 #include <assert.h>
 #include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
 
 #include <string>
@@ -249,6 +250,21 @@ int dialogue_scr_id = -1;
 
 // 0x50501C
 static Object* peon_table_obj = NULL;
+
+// PT-BR: answers which were not shown because the player is not smart enough.
+struct HardOption {
+    int intelligence;
+    int messageListId;
+    int messageId;
+    int proc;
+    int reaction;
+};
+
+static std::vector<HardOption> hardOptions;
+
+// Space between the lines of the answers, and between one answer and the next.
+static int optionLineHeight = 10;
+static int optionGap = 2;
 
 // 0x505020
 static Object* barterer_table_obj = NULL;
@@ -660,12 +676,15 @@ void gdialog_enter(Object* target, int a2)
     dialog_target = target;
     dialogue_just_started = 1;
 
-    if (target->sid != -1) {
-        exec_script_proc(target->sid, SCRIPT_PROC_TALK);
+    // CE: Two people leave the game at the end of their conversation: the
+    // object no longer exists after this.
+    int sid = target->sid;
+    if (sid != -1) {
+        exec_script_proc(sid, SCRIPT_PROC_TALK);
     }
 
     Script* script;
-    if (scr_ptr(target->sid, &script) == -1) {
+    if (scr_ptr(sid, &script) == -1) {
         gmouse_3d_on();
         map_enable_bk_processes();
         scr_exec_map_update_scripts();
@@ -1006,6 +1025,8 @@ int gDialogStart()
 {
     curReviewSlot = 0;
     gdNumOptions = 0;
+    // CE: See `gDialogGo`.
+    dialogBlock.replyText[0] = '\0';
     return 0;
 }
 
@@ -1077,6 +1098,11 @@ int gDialogOptionStr(int messageListId, const char* text, const char* proc, int 
     return gdAddOptionStr(messageListId, text, reaction);
 }
 
+void gDialogRememberOption(int intelligence, int messageListId, int messageId, int proc, int reaction)
+{
+    hardOptions.push_back({ intelligence, messageListId, messageId, proc, reaction });
+}
+
 // 0x43E758
 int gDialogOptionProc(int messageListId, int messageId, int proc, int reaction)
 {
@@ -1096,6 +1122,7 @@ int gDialogOptionProcStr(int messageListId, const char* text, int proc, int reac
 // 0x43E7E0
 int gDialogReply(Program* program, int messageListId, int messageId)
 {
+    hardOptions.clear();
     gdAddReviewReply(messageListId, messageId);
 
     dialogBlock.program = program;
@@ -1111,6 +1138,7 @@ int gDialogReply(Program* program, int messageListId, int messageId)
 // 0x43E81C
 int gDialogReplyStr(Program* program, int messageListId, const char* text)
 {
+    hardOptions.clear();
     gdAddReviewReplyStr(text);
 
     dialogBlock.program = program;
@@ -1129,10 +1157,43 @@ int gDialogReplyStr(Program* program, int messageListId, const char* text)
 int gDialogGo()
 {
     if (dialogBlock.replyMessageListId == -1) {
-        return 0;
+        // CE: Answers added after `gsay_message` appear below the text of that
+        // message, but only when it comes from a previous answer. In the very
+        // beginning of a conversation they were ignored and it ended there:
+        // talking to Laura again, she says that she has the information and
+        // there was no way to ask for it.
+        if (gdNumOptions < 1 || dialogBlock.replyText[0] == '\0') {
+            return 0;
+        }
     }
 
+#ifdef FALLOUT_SELFTEST
+    // SELFTEST_ANSWERS="list reply answer answer..." - shows these in any conversation.
+    if (getenv("SELFTEST_ANSWERS") != NULL) {
+        int numbers[2 + DIALOG_OPTION_ENTRIES_CAPACITY] = {};
+        int count = 0;
+        char* rest = getenv("SELFTEST_ANSWERS");
+        while (count < 2 + DIALOG_OPTION_ENTRIES_CAPACITY && *rest != '\0') numbers[count++] = (int)strtol(rest, &rest, 10);
+        gDialogReply(dialogBlock.program, numbers[0], numbers[1]);
+        for (int index = 2; index < count; index++) gDialogOptionProc(numbers[0], numbers[index], 0, 50);
+    }
+#endif
+
     int rc = 0;
+
+    // PT-BR: in some twenty places every answer asks for more intelligence than what it
+    // takes to get there, and the conversation ended out of nothing, even in the middle
+    // of a quest. The easiest answer is there now.
+    if (gdNumOptions < 1 && !hardOptions.empty()) {
+        int easiest = hardOptions[0].intelligence;
+        for (const HardOption& option : hardOptions) easiest = std::min(easiest, option.intelligence);
+        for (const HardOption& option : hardOptions) {
+            if (option.intelligence == easiest) {
+                gDialogOptionProc(option.messageListId, option.messageId, option.proc, option.reaction);
+            }
+        }
+    }
+    hardOptions.clear();
 
     if (gdNumOptions < 1) {
         dialogBlock.options[gdNumOptions].proc = 0;
@@ -1629,6 +1690,52 @@ static void reply_arrow_restore(int btn, int keyCode)
     gmouse_set_cursor(MOUSE_CURSOR_ARROW);
 }
 
+static int gDialogOptionLines(const char* text)
+{
+    // The same way text_to_rect_func breaks the lines.
+    int lines = 0;
+    std::string rest = text;
+    while (!rest.empty()) {
+        lines++;
+        if (text_width(rest.c_str()) <= 383) break;
+        size_t end = rest.find(' ', 1);
+        if (end == std::string::npos) break;
+        size_t next = rest.find(' ', end + 1);
+        while (next != std::string::npos && text_width(rest.substr(0, next).c_str()) < 383) {
+            end = next;
+            next = rest.find(' ', end + 1);
+        }
+        rest = rest.substr(end + 1);
+    }
+    return lines;
+}
+
+static void gDialogFitOptions()
+{
+    static const int kSpaces[][2] = { { 0, 2 }, { 0, 1 }, { 0, 0 }, { 1, 1 }, { 1, 0 }, { 2, 0 } };
+
+    int lines = 0;
+    for (int index = 0; index < gdNumOptions; index++) {
+        lines += gDialogOptionLines(dialogBlock.options[index].text);
+    }
+
+    for (const int* space : kSpaces) {
+        optionLineHeight = text_height() - space[0];
+        optionGap = space[1];
+
+        // The last line needs its whole height.
+        int lastLine = 5 + (lines - 1) * optionLineHeight + (gdNumOptions - 1) * optionGap;
+#ifdef FALLOUT_SELFTEST
+        if (lastLine <= 112 - text_height() && space != kSpaces[0]) selftest_picture("respostas");
+#endif
+        if (lastLine <= 112 - text_height()) return;
+    }
+
+#ifdef FALLOUT_SELFTEST
+    fprintf(stderr, "SELFTEST FAIL: %d answers in %d lines do not fit, list %d\n", gdNumOptions, lines, dialogBlock.replyMessageListId);
+#endif
+}
+
 // 0x43F1C8
 static void gDialogProcessHighlight(int index)
 {
@@ -1650,6 +1757,12 @@ static void gDialogProcessHighlight(int index)
         optionRect.lry = 111;
     }
     gDialogRefreshOptionsRect(gOptionWin, &optionRect);
+
+    if (index >= 0 && index < gdNumOptions - 1) {
+        optionRect.lry = std::max(optionRect.lry, dialogBlock.options[index + 1].field_14 + text_height() - optionLineHeight - optionGap);
+    } else {
+        optionRect.lry = 112;
+    }
 
     optionRect.ulx = 5;
     optionRect.lrx = 388;
@@ -1677,7 +1790,7 @@ static void gDialogProcessHighlight(int index)
         &optionRect,
         dialogOptionEntry->text,
         NULL,
-        text_height(),
+        optionLineHeight,
         393,
         color);
 
@@ -1701,6 +1814,12 @@ static void gDialogProcessUnHighlight(int index)
         optionRect.lry = 111;
     }
     gDialogRefreshOptionsRect(gOptionWin, &optionRect);
+
+    if (index >= 0 && index < gdNumOptions - 1) {
+        optionRect.lry = std::max(optionRect.lry, dialogBlock.options[index + 1].field_14 + text_height() - optionLineHeight - optionGap);
+    } else {
+        optionRect.lry = 112;
+    }
 
     int color = colorTable[992] | 0x2000000;
     if (perk_level(PERK_EMPATHY) != 0) {
@@ -1729,7 +1848,7 @@ static void gDialogProcessUnHighlight(int index)
         &optionRect,
         dialogOptionEntry->text,
         NULL,
-        text_height(),
+        optionLineHeight,
         393,
         color);
 
@@ -1800,23 +1919,6 @@ static void gDialogProcessUpdate()
     for (int index = 0; index < gdNumOptions; index++) {
         GameDialogOptionEntry* dialogOptionEntry = &(dialogBlock.options[index]);
 
-        if (hasEmpathy) {
-            switch (dialogOptionEntry->reaction) {
-            case GAME_DIALOG_REACTION_GOOD:
-                color = colorTable[31] | 0x2000000;
-                break;
-            case GAME_DIALOG_REACTION_NEUTRAL:
-                color = colorTable[992] | 0x2000000;
-                break;
-            case GAME_DIALOG_REACTION_BAD:
-                color = colorTable[31744] | 0x2000000;
-                break;
-            default:
-                debug_printf("\nError: dialog: Empathy Perk: invalid reaction!");
-                break;
-            }
-        }
-
         if (dialogOptionEntry->messageListId >= 0) {
             char* text = scr_get_msg_str_speech(dialogOptionEntry->messageListId, dialogOptionEntry->messageId, 0);
             snprintf(dialogOptionEntry->text, sizeof(dialogOptionEntry->text), "%c %s", '\x95', text);
@@ -1846,6 +1948,31 @@ static void gDialogProcessUpdate()
                 return;
             }
         }
+    }
+
+    // PT-BR: the last answers were left out when they did not fit, and nobody knew
+    // that they were there. The lines get closer, only in these places.
+    gDialogFitOptions();
+
+    for (int index = 0; index < gdNumOptions; index++) {
+        GameDialogOptionEntry* dialogOptionEntry = &(dialogBlock.options[index]);
+
+        if (hasEmpathy) {
+            switch (dialogOptionEntry->reaction) {
+            case GAME_DIALOG_REACTION_GOOD:
+                color = colorTable[31] | 0x2000000;
+                break;
+            case GAME_DIALOG_REACTION_NEUTRAL:
+                color = colorTable[992] | 0x2000000;
+                break;
+            case GAME_DIALOG_REACTION_BAD:
+                color = colorTable[31744] | 0x2000000;
+                break;
+            default:
+                debug_printf("\nError: dialog: Empathy Perk: invalid reaction!");
+                break;
+            }
+        }
 
         if (optionRect.uly < optionRect.lry) {
             int y = optionRect.uly;
@@ -1861,11 +1988,11 @@ static void gDialogProcessUpdate()
                 &optionRect,
                 dialogOptionEntry->text,
                 NULL,
-                text_height(),
+                optionLineHeight,
                 393,
                 color);
 
-            optionRect.uly += 2;
+            optionRect.uly += optionGap;
 
             int max_y;
             if (index < gdNumOptions - 1) {
@@ -1897,6 +2024,10 @@ static void gDialogProcessUpdate()
 
     win_draw(gReplyWin);
     win_draw(gOptionWin);
+
+#ifdef FALLOUT_SELFTEST
+    if (getenv("SELFTEST_PICTURES") != NULL) renderPresent();
+#endif
 }
 
 // 0x43F8D4

@@ -79,7 +79,55 @@ Cada diferença foi lida nos dois lados antes de entrar aqui. O critério:
 | Baixa | Golpe que erra um alvo que não sabe desviar | O ataque não era mostrado. |
 | Baixa | Arma arremessada com animação cheia | Ficava invisível no chão. |
 
+| Alta | Carregar um jogo | O jogo salvo não tinha as variáveis dos roteiros. Ao carregar, cada roteiro começava de novo e "entrava no mapa" outra vez: cerca de 800 valores perdidos no jogo todo. Agora eles vão no fim do `SAVE.DAT`, onde o jogo original não olha. |
+| Alta | Valor do tipo errado num roteiro | Alguns roteiros passam um número onde o jogo espera um objeto. O original usava o número como endereço e podia fechar. Agora vale como "nada", e o roteiro continua. |
+| Alta | Roteiro que destrói o item em uso | O jogo continuava usando o item já apagado. Acontecia ao dar água ou comida ao Trent. |
+| Alta | Mapa com mais de 16 roteiros que não são salvos | O arquivo do mapa saía com a contagem errada e não carregava mais. Achado pelo robô, quase impossível numa partida. |
+| Média | Conversa em que todas as respostas pedem mais inteligência do que o personagem tem | Acabava de repente. Agora aparece a resposta mais fácil. São 18 lugares. |
+| Média | Resposta que não cabe na janela da conversa | Ficava de fora. Agora as linhas ficam mais juntas e todas aparecem. |
+| Média | Conversa que começa por uma fala e continua com respostas | As respostas eram ignoradas. Era o caso da Laura, na Catedral, da segunda conversa em diante. |
+| Média | Começo do final | As duas narrações sobre a ordem entre o Mestre e os Tanques estavam trocadas. |
+
 Os defeitos do original corrigidos antes desta comparação estão em [VARREDURA.md](VARREDURA.md).
+
+## Roteiros do jogo
+
+Erros dos roteiros originais, corrigidos na memória quando o jogo lê cada um. A tabela está em [`scrfix.cc`](../motor/src/game/scrfix.cc). Cada entrada confere o tamanho do arquivo e o valor antigo, e não mexe em roteiro alterado por outro mod.
+
+Como foram achados: uma leitura dos 950 roteiros procurou variáveis comparadas com valores que ninguém nunca põe nelas, respostas que apontam para o lugar errado, falas que não existem e funções chamadas com o tipo errado. As listas de correções da comunidade (TeamX 1.3.5, Fixt e Fallout Et Tu) serviram para conferir. Nenhum arquivo delas foi usado.
+
+| Gravidade | Onde | O que acontecia | Agora |
+|---|---|---|---|
+| Alta | Porta do Set e três portas do Glow | Falha crítica na fechadura tirava da mochila "o objeto número 77", que não existe. | Tira a gazua. |
+| Alta | Mestre | Depois de "vou deixar você ir", a conversa recomeçava até virar luta. | Ele puxa conversa uma vez só. |
+| Alta | Mercadores de água, no Hub | Quem perguntava o preço da água e não pagava perdia o direito de pedir emprego. | A pergunta do emprego fica na conversa. |
+| Alta | Prole da Catedral que cura | "Sim" e "não" ao preço estavam trocados. | Certos. |
+| Média | Cerca de 30 personagens de Shady Sands, Junktown e Refúgio 13 | À noite, o roteiro mandava andar "até si mesmo" em vez de até a cama, e o prazo de dez minutos começava com um minuto de atraso. Eles sumiam e apareciam no quarto. | Andam. Se o caminho está trancado ou você está longe, continuam aparecendo lá. |
+| Média | Guarda da água, no Refúgio 13 | Entre 6h20 e 6h30, ficava fora do mapa pelo resto do dia. | Volta ao posto às 6h30. |
+| Média | Maxson, "1000 tampas" | Quem negociava bem não recebia, e quem negociava mal recebia 500. | Recebe quem negocia bem. |
+| Média | Razor | Acusava de matar os Gun Runners quem só tinha conversado com o Zimmerman. | Só acusa quem fez. |
+| Média | Guarda da ponte dos Gun Runners | Atacava os inimigos dos Blades. | Ataca os inimigos dos Gun Runners. |
+| Média | Pip-Boy: Jarvis, Killian e Destroçador | As missões existem na lista, mas nenhum roteiro as marcava. | Aparecem quando são dadas e são riscadas quando acabam. |
+| Média | Destroçador do Hub | A morte dele ia para uma variável que ninguém lê. Os policiais, o Rutger e os encontros não sabiam. | Todos sabem. |
+| Média | Doutor Morbid | "Só estou jogando conversa fora" cobrava um exame. | Ele se despede. |
+| Média | Beth | Repetia a mesma fofoca e nunca falava da morte do Decker. | Conta uma de cada vez. |
+| Média | Loxley, sobre as novidades | Só falava das caravanas com quem tinha matado o Mestre primeiro. | Fala enquanto o assunto está aberto. |
+| Média | Patrick | "Há alguma cidade por perto?" voltava ao assunto anterior, o Hub não ia para o mapa, e o destino de todas as cidades era o de Necrópole. | Certo. |
+| Média | Alto Ancião | "Eles invadiram Necrópole" nunca aparecia como argumento. | Aparece depois da invasão. |
+| Média | Mutantes do portão da Base Militar | Depois de deixar você entrar, esperavam chegar a um lugar e iam para outro. | Saem do mapa. |
+| Baixa | Cleo | "Error" no meio da conversa sobre o Loxley. | A pergunta sobre as caravanas. |
+| Baixa | Jain | Dizia uma frase do jogador. | Diz a dela. |
+| Baixa | Computador dos Tanques, registros | "Comando inválido" acima da lista. | "Especifique o registro." |
+| Baixa | Computador dos robôs | O personagem inteligente dizia "Hnng". | Pergunta quem é. |
+| Baixa | Calder | Oferecia uma flor depois de acusar você de matar todo mundo. | Não oferece. |
+| Baixa | Gabriel | Agradecia pelo fim dos Reguladores com eles ainda lá. | Cumprimenta. |
+| Baixa | Técnico mutante da Base Militar | Não sabia da morte do Mestre. | Sabe. |
+| Baixa | Aradesh, Jennifer e Taylor | Liam a reação na variável errada e nunca percebiam quem não gostavam. | Percebem. |
+| Baixa | MacRae e Zack | Não lembravam do jogador. | Lembram. |
+| Baixa | Maxson e Cleo | Uma resposta sobre o Mestre e a pergunta sobre a Jasmine nunca apareciam. | Aparecem. |
+| Baixa | Fazenda do Irwin, xadrez com o ZAX e segurança do Glow | A experiência vinha em silêncio. | O jogo avisa quanto você ganhou. |
+| Baixa | Porta explodida do Glow | A descrição pedia duas ações ao mesmo tempo e nunca aparecia. | Aparece. |
+| Baixa | Portas do Glow e do Set | "Você percebe uma armadilha" não aparecia, e a porta trancada dizia que já estava aberta. | Certo. |
 
 ## Mudanças conscientes dos autores do motor
 
@@ -109,6 +157,11 @@ Tela cheia, textos e botões em HD, português, guia e dicas, salvamento automá
 | Comando `obj_can_hear_obj` | No original a condição está invertida, e ninguém nunca ouve ninguém. Fica assim, porque os guardas foram feitos com isso. Só a parte que travava foi tirada. |
 | Tempo de viagem | O arredondamento difere em uma parte em 84. Não faz diferença, ficou como está. |
 | Comando `metarule` com número desconhecido | O original não devolve nada e desarruma a pilha do roteiro. O motor devolve zero. Fica. |
+
+| Dois finais impossíveis | O final bom dos Seguidores e o do Harold dependem de variáveis que só roteiros cortados do jogo mudavam. Fica assim, porque abrir esses finais seria criar conteúdo. |
+| Paladinos no ataque à Catedral | O Alto Ancião tem uma resposta que mandaria paladinos para a Catedral, e ela nunca aparece. Os roteiros deles não funcionam lá. Fica assim. |
+| Treino do MacRae | Ele treina o personagem por um dia, e nada muda na ficha. O código que daria o bônus não está no roteiro. |
+| Seis missões da lista do Pip-Boy, como "Ajude Saul" e "Torne-se um Blade" | Nenhum roteiro as marca, e não está claro quando deveriam aparecer. Ficam fora da lista, como no original. |
 
 ## O que ficou de fora
 

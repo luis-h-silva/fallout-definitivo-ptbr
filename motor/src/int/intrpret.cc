@@ -7,6 +7,7 @@
 #include <stdlib.h>
 #include <string.h>
 
+#include "game/scrfix.h"
 #include "game/scripts.h"
 #include "int/export.h"
 #include "int/intlib.h"
@@ -426,6 +427,11 @@ void interpretFreeProgram(Program* program)
     myfree(program, __FILE__, __LINE__); // "..\int\INTRPRET.C", 377
 }
 
+int interpretGetProcedureAddress(Program* program, int procedureIndex)
+{
+    return fetchLong(program->procedures + 4 + sizeof(Procedure) * procedureIndex, 16);
+}
+
 // 0x45BA44
 Program* allocateProgram(const char* path)
 {
@@ -438,10 +444,14 @@ Program* allocateProgram(const char* path)
     }
 
     int fileSize = db_filelength(stream);
-    unsigned char* data = (unsigned char*)mymalloc(fileSize, __FILE__, __LINE__); // ..\int\INTRPRET.C, 398
+    unsigned char* data = (unsigned char*)mymalloc(fileSize + SCRIPT_FIX_ROOM, __FILE__, __LINE__); // ..\int\INTRPRET.C, 398
+    memset(data + fileSize, 0, SCRIPT_FIX_ROOM);
 
     db_fread(data, 1, fileSize, stream);
     db_fclose(stream);
+
+    // CE: Known mistakes of the original scripts, see `script_fixes`.
+    script_fix(path, data, fileSize);
 
     Program* program = (Program*)mymalloc(sizeof(Program), __FILE__, __LINE__); // ..\int\INTRPRET.C, 402
     memset(program, 0, sizeof(Program));
@@ -1902,6 +1912,15 @@ static void op_critical_start(Program* program)
 static void op_jmp(Program* program)
 {
     program->instructionPointer = programStackPopInteger(program);
+
+    // PT-BR: the variables are ready now, and the next thing would be the start of the
+    // script. It takes its number of arguments and leaves its result.
+    if (program->startToSkip != 0 && program->instructionPointer == program->startToSkip) {
+        program->startToSkip = 0;
+        programStackPopInteger(program);
+        programStackPushInteger(program, 0);
+        program->instructionPointer = programReturnStackPopInteger(program);
+    }
 }
 
 // 0x45EC6C
@@ -3161,11 +3180,23 @@ ProgramValue programStackPopValue(Program* program)
     return programValue;
 }
 
+// CE: Some of the game's own scripts pass a number where an object is expected,
+// or the other way around: critical failure on the lock of Set's door and of
+// three doors in the Glow destroys "object 77". In the original game the value
+// went through as it was, sometimes crashing the game. Ending the script instead
+// is not much better, because it does not run anymore until the map is loaded
+// again. Take it as nothing and go on, all functions are prepared for that.
+static void programReportType(Program* program, const char* expected, const ProgramValue& programValue)
+{
+    debug_printf("\n%s: %s: %s expected, got %x\n", program->name, findCurrentProc(program), expected, programValue.opcode);
+}
+
 int programStackPopInteger(Program* program)
 {
     ProgramValue programValue = programStackPopValue(program);
     if (programValue.opcode != VALUE_TYPE_INT) {
-        interpretError("integer expected, got %x", programValue.opcode);
+        programReportType(program, "integer", programValue);
+        return programValue.opcode == VALUE_TYPE_FLOAT ? (int)programValue.floatValue : -1;
     }
     return programValue.integerValue;
 }
@@ -3173,8 +3204,12 @@ int programStackPopInteger(Program* program)
 float programStackPopFloat(Program* program)
 {
     ProgramValue programValue = programStackPopValue(program);
-    if (programValue.opcode != VALUE_TYPE_INT) {
-        interpretError("float expected, got %x", programValue.opcode);
+    if (programValue.opcode != VALUE_TYPE_FLOAT) {
+        if (programValue.opcode == VALUE_TYPE_INT) {
+            return (float)programValue.integerValue;
+        }
+        programReportType(program, "float", programValue);
+        return 0.0f;
     }
     return programValue.floatValue;
 }
@@ -3183,7 +3218,10 @@ char* programStackPopString(Program* program)
 {
     ProgramValue programValue = programStackPopValue(program);
     if ((programValue.opcode & VALUE_TYPE_MASK) != VALUE_TYPE_STRING) {
-        interpretError("string expected, got %x", programValue.opcode);
+        static char empty[1];
+        programReportType(program, "string", programValue);
+        empty[0] = '\0';
+        return empty;
     }
     return interpretGetString(program, programValue.opcode, programValue.integerValue);
 }
@@ -3200,7 +3238,8 @@ void* programStackPopPointer(Program* program)
     }
 
     if (programValue.opcode != VALUE_TYPE_PTR) {
-        interpretError("pointer expected, got %x", programValue.opcode);
+        programReportType(program, "pointer", programValue);
+        return NULL;
     }
     return programValue.pointerValue;
 }

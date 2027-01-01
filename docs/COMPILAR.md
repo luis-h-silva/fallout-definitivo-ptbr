@@ -67,6 +67,15 @@ O intervalo precisa ser no formato `0-65`. Com outro formato ele para na hora, c
 | `SELFTEST_TOUR=party` | Ian, Tycho, Katja e Dogmeat passam por todos os mapas, com lutas, salvando e carregando também no meio da luta. |
 | `SELFTEST_TOUR=windows` | Arrasta itens ao acaso no inventário, em baús, corpos e roubos, e confere que nada some nem aparece. A troca é conferida nas conversas. |
 | `SELFTEST_TOUR=arrivals` | Chega por todas as saídas de mapa e elevadores, com companheiros, e confere que ninguém fica preso. |
+| `SELFTEST_TOUR=carry` | Põe um item de cada tipo na mochila, salva, carrega e compara. |
+| `SELFTEST_TOUR=spots` | Confere os lugares para onde os roteiros levam o jogador. A lista vem de `/tmp/spots.txt`, com mapa, hexágono, andar e roteiro em cada linha. |
+| `SELFTEST_TOUR=beds` | Acerta o relógio para a noite em cada mapa e mostra quem anda até a cama e quem aparece lá. |
+| `SELFTEST_TOUR=fixes` | Confere algumas correções dos roteiros funcionando: Jarvis, Destroçador e as fechaduras com falha crítica. |
+| `SELFTEST_TOUR=load` | Carrega o salvamento automático que já está na pasta. |
+| `SELFTEST_IN=2` | Joga com essa inteligência. |
+| `SELFTEST_OLDLOAD=1` | Carrega como o jogo original, sem a memória dos roteiros, para comparar. |
+| `SELFTEST_ANSWERS="lista fala resposta resposta"` | Mostra essa fala com essas respostas em qualquer conversa. |
+| `SELFTEST_PICTURES=nome` | Grava a foto das telas cujo nome começa assim. |
 | `SELFTEST_TOUR=endings` | Passa todos os vídeos e finais com combinações ao acaso. |
 | `SELFTEST_TIPS=1` | Mostra as dicas uma atrás da outra, sem esperar a hora de cada uma. |
 | `SCENE="MAPA.MAP Nome"` | Sem robô: abre o mapa já na conversa com o personagem. Com `@death`, abre a tela de morte. Com `@speech`, mostra falas sobrepostas e na borda da tela. |

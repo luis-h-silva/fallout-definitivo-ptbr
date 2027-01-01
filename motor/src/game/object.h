@@ -59,6 +59,8 @@ int obj_turn_on_outline(Object* obj, Rect* rect);
 int obj_turn_off_outline(Object* obj, Rect* rect);
 int obj_toggle_flat(Object* obj, Rect* rect);
 void obj_forget_critter(Object* critter);
+void obj_watch_begin(Object* object);
+bool obj_watch_end();
 int obj_erase_object(Object* a1, Rect* a2);
 int obj_inven_free(Inventory* inventory);
 bool obj_action_can_talk_to(Object* obj);

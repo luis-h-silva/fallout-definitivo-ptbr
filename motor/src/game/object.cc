@@ -64,6 +64,12 @@ static void obj_render_outline(Object* object, Rect* rect);
 static void obj_render_object(Object* object, Rect* rect, int light);
 static int obj_preload_sort(const void* a1, const void* a2);
 
+#define OBJ_WATCH_MAX 8
+
+// CE: See `obj_watch_begin`.
+static Object* obj_watch_list[OBJ_WATCH_MAX];
+static int obj_watch_count = 0;
+
 // 0x505B70
 static bool objInitialized = false;
 
@@ -466,6 +472,7 @@ static int obj_read_obj(Object* obj, DB_FILE* stream)
     obj->owner = NULL;
 
     if (proto_read_protoUpdateData(obj, stream) != 0) {
+        debug_printf("\nError: cannot read object id %d pid %x fid %x tile %d at %ld\n", obj->id, obj->pid, obj->fid, obj->tile, db_ftell(stream));
         return -1;
     }
 
@@ -584,6 +591,7 @@ static int obj_load_func(DB_FILE* stream)
             if (inventory->length != 0) {
                 inventory->items = (InventoryItem*)mem_malloc(sizeof(InventoryItem) * inventory->capacity);
                 if (inventory->items == NULL) {
+                    debug_printf("\nError: object id %d pid %x has %d items in %d places\n", objectListNode->obj->id, objectListNode->obj->pid, inventory->length, inventory->capacity);
                     return -1;
                 }
 
@@ -607,6 +615,7 @@ static int obj_load_func(DB_FILE* stream)
                         }
                     } else {
                         if (obj_load_obj(stream, &(inventoryItem->item), elevation, objectListNode->obj) == -1) {
+                            debug_printf("\nError: cannot read item %d of %d, object id %d pid %x\n", inventoryItemIndex, inventory->length, objectListNode->obj->id, objectListNode->obj->pid);
                             return -1;
                         }
                     }
@@ -3527,6 +3536,24 @@ static int obj_create_object(Object** objectPtr)
     return 0;
 }
 
+// CE: Starts watching `object`, for code which runs a script and then goes on
+// using the object. The script is free to destroy it. Every call needs its
+// `obj_watch_end`.
+void obj_watch_begin(Object* object)
+{
+    if (obj_watch_count < OBJ_WATCH_MAX) {
+        obj_watch_list[obj_watch_count] = object;
+    }
+    obj_watch_count++;
+}
+
+// Stops watching the last object and returns `true` if it still exists.
+bool obj_watch_end()
+{
+    obj_watch_count--;
+    return obj_watch_count >= OBJ_WATCH_MAX || obj_watch_list[obj_watch_count] != NULL;
+}
+
 // 0x47EEDC
 static void obj_destroy_object(Object** objectPtr)
 {
@@ -3536,6 +3563,12 @@ static void obj_destroy_object(Object** objectPtr)
 
     if (*objectPtr == NULL) {
         return;
+    }
+
+    for (int index = 0; index < obj_watch_count && index < OBJ_WATCH_MAX; index++) {
+        if (obj_watch_list[index] == *objectPtr) {
+            obj_watch_list[index] = NULL;
+        }
     }
 
     mem_free(*objectPtr);

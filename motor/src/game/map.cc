@@ -28,6 +28,7 @@
 #include "game/queue.h"
 #include "game/roll.h"
 #include "game/scripts.h"
+#include "game/scrstate.h"
 #include "game/textobj.h"
 #include "game/tile.h"
 #include "game/worldmap.h"
@@ -1049,7 +1050,8 @@ int map_load_file(DB_FILE* stream)
             script->scr_oid = object->id;
             script->owner = object;
             scr_spatials_disable();
-            exec_script_proc(map_script_id, SCRIPT_PROC_MAP_ENTER);
+            // PT-BR: nobody enters the map when a saved game goes on.
+            if (!script_state_is_resuming()) exec_script_proc(map_script_id, SCRIPT_PROC_MAP_ENTER);
             scr_spatials_enable();
         }
 
@@ -1077,7 +1079,7 @@ int map_load_file(DB_FILE* stream)
         debug_printf("\n   Error: scr_load_all_scripts failed!");
     }
 
-    scr_exec_map_enter_scripts();
+    if (!script_state_is_resuming()) scr_exec_map_enter_scripts();
     scr_exec_map_update_scripts();
     tile_enable_refresh();
 

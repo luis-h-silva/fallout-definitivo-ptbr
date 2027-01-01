@@ -188,10 +188,14 @@ void endgame_slideshow()
     int v1;
 
     if (endgame_init() != -1) {
+        // CE: The variable says that the Master died while the Vats were
+        // still there. Original code has the two narrations swapped: whoever
+        // killed the Master first hears about destroying the Vats first, and
+        // the other way around.
         if (game_get_global_var(GVAR_VATS_STATUS)) {
-            endgame_pan_desert(1, "nar_11");
-        } else {
             endgame_pan_desert(1, "nar_10");
+        } else {
+            endgame_pan_desert(1, "nar_11");
         }
 
         if (game_get_global_var(GVAR_NECROPOLIS_INVADED)) {

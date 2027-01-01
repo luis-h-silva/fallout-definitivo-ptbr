@@ -23,6 +23,31 @@
 - O jogo podia congelar quando a linha de tiro passava por duas criaturas grandes juntas, como escorpiões e Brahmins. O defeito era do original.
 - Um personagem que pegava uma arma que não sabe usar travava as animações de todos, inclusive as suas.
 
+### Carregar um jogo
+- Carregar continua do ponto em que você salvou. O jogo de 1997 não guarda o que os personagens têm na cabeça: ao carregar, todos começavam de novo, como se você tivesse acabado de entrar. Mutantes que tinham deixado você passar atacavam, gente voltava para outro cômodo, comerciantes recebiam o dinheiro de volta, missões pela metade se desfaziam e o mesmo guarda aparecia em dobro. Nos testes, entre salvar e carregar só mudam contadores de tempo, em todos os 66 mapas.
+- Os jogos salvos antigos continuam funcionando. O efeito novo vale a partir do primeiro salvamento feito com esta versão.
+
+### Missões e conversas
+O jogo original tem erros nos roteiros dos personagens. Reli os 950 roteiros procurando condições que nunca acontecem, respostas que levam ao lugar errado e falas trocadas. A lista completa está em [docs/DIFERENCAS.md](docs/DIFERENCAS.md#roteiros-do-jogo). O que mais aparece:
+
+- As pessoas andam até a cama à noite e voltam andando de manhã, em Shady Sands, em Junktown e no Refúgio 13. Antes, sumiam na sua frente. Eram cerca de 30 personagens com o mesmo erro.
+- O final conta a ordem certa: quem matou o Mestre antes de destruir os Tanques ouvia que tinha feito o contrário.
+- Três missões que dava para fazer, mas nunca apareciam no Pip-Boy: curar Jarvis, matar Killian e destruir o Destroçador.
+- O Mestre deixa você ir embora quando diz que vai deixar. Antes, a conversa recomeçava sem parar até virar luta.
+- Maxson paga quem negocia bem. Antes, quem ia bem na negociação não recebia nada, e quem ia mal recebia 500 tampas.
+- Nos mercadores de água, dá para pedir emprego mesmo depois de perguntar o preço da água e não ter dinheiro.
+- O Razor não acusa mais você de matar os Gun Runners só por ter conversado com o Zimmerman.
+- A Prole da Catedral cura quem aceita o preço. Antes, aceitar encerrava a conversa e eles não falavam mais com você.
+- A Laura volta a responder perguntas na segunda conversa.
+- A Beth conta uma novidade de cada vez, em vez de repetir a mesma.
+- O Patrick marca o Hub no mapa e fala da cidade que você perguntou.
+- Conversas que acabavam de repente quando a inteligência do personagem não bastava para nenhuma resposta mostram a mais fácil. Eram 18 lugares, alguns no meio de missões.
+- Respostas que não cabiam na janela ficavam de fora sem aviso. Agora as linhas se ajustam e todas aparecem.
+- Errar feio a fechadura da porta do Set, em Necrópole, e de três portas do Glow podia fechar o jogo ou inutilizar a porta.
+- Dar água ou comida ao Trent, no deserto, podia fechar o jogo.
+
+Nenhum arquivo de roteiro é distribuído. O mod corrige os números na memória, ao ler o roteiro da sua cópia do jogo, e só quando ele é exatamente o original. Roteiro alterado por outro mod fica como está.
+
 ### Regras do jogo iguais às do original
 O motor usado pelo mod foi escrito por fãs, e alguns trechos estavam diferentes do jogo de 1997. Comparei os dois executáveis, função por função. A lista completa, separada entre erro e mudança de propósito, está em [docs/DIFERENCAS.md](docs/DIFERENCAS.md). O que mais muda na partida:
 

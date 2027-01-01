@@ -984,6 +984,22 @@ static int protinst_default_use_item(Object* a1, Object* a2, Object* item)
     return -1;
 }
 
+// CE: Runs `use_obj_on_p_proc`. Returns `false` if the script has destroyed the
+// item or the target: Trent drinks the water and destroys the flask, original
+// code went on using it.
+static bool protinst_exec_use_obj_on(int sid, Object* source, Object* arg, Object* target, Object* item)
+{
+    obj_watch_begin(target);
+    obj_watch_begin(item);
+
+    scr_set_objs(sid, source, arg);
+    exec_script_proc(sid, SCRIPT_PROC_USE_OBJ_ON);
+
+    bool item_exists = obj_watch_end();
+    bool target_exists = obj_watch_end();
+    return item_exists && target_exists;
+}
+
 // 0x48B394
 int protinst_use_item_on(Object* a1, Object* a2, Object* item)
 {
@@ -1015,8 +1031,9 @@ int protinst_use_item_on(Object* a1, Object* a2, Object* item)
                 return protinst_default_use_item(a1, a2, item);
             }
 
-            scr_set_objs(sid, a1, item);
-            exec_script_proc(sid, SCRIPT_PROC_USE_OBJ_ON);
+            if (!protinst_exec_use_obj_on(sid, a1, item, a2, item)) {
+                return 0;
+            }
 
             if (scr_ptr(sid, &script) == -1) {
                 return -1;
@@ -1026,8 +1043,9 @@ int protinst_use_item_on(Object* a1, Object* a2, Object* item)
                 return protinst_default_use_item(a1, a2, item);
             }
         } else {
-            scr_set_objs(sid, a1, a2);
-            exec_script_proc(sid, SCRIPT_PROC_USE_OBJ_ON);
+            if (!protinst_exec_use_obj_on(sid, a1, a2, a2, item)) {
+                return 0;
+            }
 
             if (scr_ptr(sid, &script) == -1) {
                 return -1;
@@ -1038,8 +1056,9 @@ int protinst_use_item_on(Object* a1, Object* a2, Object* item)
                     return protinst_default_use_item(a1, a2, item);
                 }
 
-                scr_set_objs(sid, a1, item);
-                exec_script_proc(sid, SCRIPT_PROC_USE_OBJ_ON);
+                if (!protinst_exec_use_obj_on(sid, a1, item, a2, item)) {
+                    return 0;
+                }
 
                 Script* script;
                 if (scr_ptr(sid, &script) == -1) {
