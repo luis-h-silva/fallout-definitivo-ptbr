@@ -137,8 +137,9 @@ PROBLEMAS
 ---------
 "Não encontrei o arquivo MASTER.DAT": o ZIP foi extraído no lugar errado. O
   falloutwHR.exe precisa ficar ao lado do MASTER.DAT.
-O jogo abriu em inglês: falta a pasta Versao Definitiva PT-BR ao lado do
-  falloutwHR.exe. Extraia o ZIP inteiro de novo.
+O jogo abriu em inglês: o falloutwHR.exe não foi trocado ou falta a pasta
+  Versao Definitiva PT-BR ao lado dele. Feche o jogo e extraia o ZIP inteiro
+  de novo, aceitando substituir.
 O jogo fechou sozinho: ele grava falha-ptbr.txt na pasta do mod. Mande esse
   arquivo e conte o que estava fazendo.
 A Steam atualizou ou verificou os arquivos: extraia o ZIP de novo.

@@ -33,6 +33,18 @@ O programa não tem assinatura digital paga, então o Windows pode mostrar "O Wi
 
 ## O que muda
 
+### Nunca jogou? O mod ajuda
+
+- Travou? Aperte **D**. O jogo olha onde você está, as missões e a mochila, e dá uma pista curta.
+- A solução só aparece se você clicar em **COMO?**. O botão **MISSÃO** mostra o próximo passo da história.
+- Dicas aparecem na hora certa, uma vez cada: primeira luta, porta trancada, troca, companheiro, radiação e outras. Elas pausam o jogo.
+- O guia completo fica no ESC, em **GUIA**.
+- Já conhece o jogo? Dá para desligar as dicas.
+
+<table>
+<tr><td><img src="docs/imagens/11-tecla-d.jpg" alt="Pista da tecla D"></td><td><img src="docs/imagens/12-guia.jpg" alt="Guia do jogo"></td></tr>
+</table>
+
 **Tela**
 - Tela cheia sem moldura, sem trocar o modo de vídeo do Windows. Também tem janela com e sem moldura.
 - Imagem em HD: uma rede neural pequena, feita para este mod, redesenha vídeos, menus e cenário na placa de vídeo, em tempo real. Se a placa não der conta, o jogo percebe na abertura e usa a ampliação comum.
@@ -52,8 +64,6 @@ O programa não tem assinatura digital paga, então o Windows pode mostrar "O Wi
 - SHIFT esquerdo destaca itens, baús e corpos com itens.
 - CTRL + clique move a pilha inteira ao saquear e negociar.
 - Salva sozinho ao entrar num mapa novo, sem passar por cima dos seus jogos.
-- Guia do jogo para quem está começando (ESC, depois GUIA) e dicas durante a partida, que pausam o jogo e podem ser desligadas.
-- Travou? A tecla D dá uma pista sobre o lugar e a missão, e só conta a solução se você pedir.
 
 **Estabilidade**
 - Mais de dez causas de crash ou travamento corrigidas, listadas no [CHANGELOG](CHANGELOG.md).
@@ -67,7 +77,7 @@ O programa não tem assinatura digital paga, então o Windows pode mostrar "O Wi
 ## Problemas
 
 - **"Não encontrei o arquivo MASTER.DAT":** o ZIP foi extraído no lugar errado. O `falloutwHR.exe` precisa ficar ao lado do `MASTER.DAT`.
-- **Abriu em inglês:** falta a pasta `Versao Definitiva PT-BR` ao lado do `falloutwHR.exe`. Extraia o ZIP inteiro de novo.
+- **Abriu em inglês:** o `falloutwHR.exe` não foi trocado ou falta a pasta `Versao Definitiva PT-BR` ao lado dele. Feche o jogo e extraia o ZIP inteiro de novo, aceitando substituir. No menu, o canto de baixo mostra a versão do mod.
 - **Fechou sozinho:** o jogo grava `falha-ptbr.txt` na pasta do mod. Abra uma [issue](../../issues) com esse arquivo e conte o que estava fazendo.
 - **Sem som:** se o menu avisar que o Windows não abriu nenhuma saída de som, use *Reiniciar* no Windows. Desligar e ligar pode não resolver.
 - **O launcher demora ou para de responder depois de clicar em Play:** espere, sem clicar de novo. Ele só fecha quando o Windows termina de abrir o jogo, e o antivírus pode atrasar isso. Para pular o launcher, veja o [LEIA-ME](pacote/LEIA-ME.txt).
